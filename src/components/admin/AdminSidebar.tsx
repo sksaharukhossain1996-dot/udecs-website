@@ -73,7 +73,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   } = useStore();
 
   const navItems: { id: AdminTab; labelBn: string; labelEn: string; icon: any; roleMin?: string }[] = [
-    { id: 'overview', labelBn: 'Command center', labelEn: 'Command center', icon: LayoutDashboard },
+    { id: 'overview', labelBn: 'Overview', labelEn: 'Overview', icon: LayoutDashboard },
     { id:'erp',labelBn:'ERP - Inventory & Finance',labelEn:'ERP - Inventory & Finance',icon:Boxes,roleMin:'admin'},
     { id: 'crm', labelBn: 'CRM - গ্রাহক সম্পর্ক', labelEn: 'CRM - Customer Relationships', icon: ContactRound },
     { id: 'website_control', labelBn: 'ওয়েবসাইট সেটিংস ও কন্ট্রোল', labelEn: 'Website Settings & Control', icon: Globe },
@@ -91,14 +91,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'collaboration', labelBn: 'টিম কোলাবরেশন নোটস', labelEn: 'Live Collaboration', icon: NotebookPen },
     { id: 'gmail', labelBn: 'Gmail হাব ও গ্রাহক মেল', labelEn: 'Gmail Workspace Hub', icon: Mail },
     { id: 'notifications', labelBn: 'নোটিফিকেশন ও SMS হাব', labelEn: 'Notifications & SMS', icon: Bell },
-    {id:'ai_agent_hub',labelBn:'AI-Agent Hub',labelEn:'AI-Agent Hub',icon:Bot,roleMin:'admin'},
     {id:'software_health',labelBn:'Software Health',labelEn:'Software Health',icon:Activity,roleMin:'admin'},
     { id: 'audit', labelBn: 'সিস্টেম অডিট ট্রেইল লগ', labelEn: 'System Audit Trail', icon: History },
     { id: 'settings', labelBn: 'PayU ও সিস্টেম সেটিংস', labelEn: 'PayU & Settings', icon: Settings },
   ];
 
   if(CUSTOMER_SUPPORT_ENABLED) navItems.push({id:'customers',labelBn:'Customer portal',labelEn:'Customer portal',icon:UserCheck});
-  const groups=[{label:'Business',ids:['overview','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','ai_agent_hub','software_health','audit','settings','customers']}];
+  const groups=[{label:'Business',ids:['overview','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','software_health','audit','settings','customers']}];
   const findLoaded=()=>{const q=query.trim().toLowerCase();setMatches(q?Array.from(document.querySelectorAll('#udecs-current-view tr, #udecs-current-view article, .admin-content tr, .admin-content article')).filter((el,i,a)=>a.indexOf(el)===i&&(el.textContent||'').toLowerCase().includes(q)).slice(0,20).map(el=>(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,240)):[]);};
   const select=(tab:AdminTab)=>{setMatches([]);onSelectTab(tab);setMobileOpen(false);};
   return (<>
