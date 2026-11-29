@@ -232,7 +232,7 @@ async function loadMine(){try{const r=await api('/api/orders/mine','GET');window
 const _r2=render;render=function(){const h=location.hash;
  if(h==='#/checkout'){document.documentElement.lang=lang;_r2();$('#view').innerHTML=checkoutView();$('#nav').style.display='none';trDom();if(!FB)fbInit();loadPd().then(()=>{if(location.hash==='#/checkout'&&!window._pdr){window._pdr=1;render()}}).catch(()=>{});return}
  if(h==='#/checkout-preview'){_r2();const b=window._pv;$('#nav').style.display='none';$('#view').innerHTML=hdr('Order preview')+`<div class="card glass"><b>Preview mode</b><div class="mut" style="margin:6px 0">Ordering is not switched on yet, so nothing was sent. This is exactly what will be sent to our order server:</div><div style="font-size:12px;line-height:1.6">${b?`${b.items.length} item(s), total ${inr(b.expectedTotal)}<br>${b.customerName}, ${b.customerPhone}<br>${b.shippingAddress}, ${b.city}, ${b.state} ${b.pincode}<br>Payment: ${b.paymentMethod==='cod'?'Cash on Delivery':'UPI / Cards'}`:'No order'}</div></div>`;return}
- if(h==='#/placed'){_r2();const o=window._done||{};$('#nav').style.display='none';$('#view').innerHTML=hdr('Order placed')+`<div class="card glass"><b>Thank you</b><div class="mut" style="margin:6px 0">Order ${o.id||''} is confirmed. We will message you on WhatsApp.</div><button class="btn" onclick="go('#/orders')">${t('orders')}</button></div>`;return}
+ if(h==='#/placed'){_r2();const o=window._done||{};$('#nav').style.display='none';$('#view').innerHTML=hdr('Order placed')+`<div class="card glass"><b>Thank you</b><div class="mut" style="margin:6px 0">Order ${o.id||''} is confirmed. Track it in My orders.</div><button class="btn" onclick="go('#/orders')">${t('orders')}</button></div>`;return}
  if(h==='#/orders'){_r2();if(!FB){fbInit();}
   if(!okUser(CU)){$('#view').innerHTML=hdr(t('orders'))+`<div class="card glass"><b>Sign in to see your orders</b><div style="margin-top:12px"><button class="btn" onclick="gsign()">Continue with Google</button></div></div>`;trDom();return}
   if(!window._mine){loadMine();$('#view').innerHTML=hdr(t('orders'))+`<div class="empty"><p>Loading...</p></div>`;return}
@@ -262,3 +262,5 @@ addEventListener('hashchange',()=>{if(location.hash!=='#/orders')window._mine=nu
 
 <!-- live9 -->
 <!-- live10 -->
+
+<!-- copy1 -->
