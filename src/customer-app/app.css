@@ -113,3 +113,43 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .lb:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#2f8f5b;margin-right:5px;vertical-align:1px}
 .lb-gold{background:linear-gradient(135deg,#e8cb86,#b88a3b);border-color:#b88a3b}.lb-gold:before{display:none}
 .lb-warn:before{background:#d98a1f}.lb-off{color:#8b8575}.lb-off:before{background:#b8b2a2}
+
+/* Smart Shopping navy premium v2 */
+.smart{border-radius:24px!important;padding:20px 18px 18px!important;position:relative;overflow:hidden}
+.smart h2{font-family:Georgia,'Times New Roman',serif!important;font-size:13px!important;letter-spacing:3px!important;font-weight:600!important}
+.smart:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,236,185,.28),transparent);transform:skewX(-18deg);animation:sh 6s ease-in-out infinite;pointer-events:none}
+@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.smart-ask{border-radius:14px!important;padding:7px 7px 7px 14px!important}
+.smart-ask button{border-radius:11px!important;font-family:Georgia,serif;letter-spacing:.8px;font-size:13px!important;padding:10px 18px!important;box-shadow:0 4px 12px -4px #b88a3bcc,inset 0 1px 0 #fff6}
+.smart-tiles{gap:10px!important}
+.smart-tiles button,.smart-tiles .smart-photo{border-radius:16px!important;padding:12px 11px!important;position:relative}
+.smart-tiles button svg,.smart-tiles .smart-photo svg{width:34px!important;height:34px!important;padding:8px;border-radius:50%;box-sizing:border-box;stroke-width:1.6}
+.smart-tiles button b,.smart-tiles .smart-photo b{font-family:Georgia,serif;font-size:13px!important;font-weight:700;margin-top:4px}
+.smart-tiles button small,.smart-tiles .smart-photo small{font-size:10.5px!important;line-height:1.3}
+.smart{background:radial-gradient(120% 90% at 100% 0%,#1d3566 0%,transparent 55%),linear-gradient(160deg,#0f2147 0%,#091226 100%)!important;border:1px solid transparent!important;
+ box-shadow:0 0 0 1px #b8913f,0 0 0 4px #0a1429,0 0 0 5px #6f5521,0 26px 44px -20px #050b1acc,inset 0 1px 0 #ffffff26!important}
+.smart:before{background:radial-gradient(circle,#f0d28a66,transparent 68%)!important;width:200px!important;height:200px!important}
+.smart h2{background:linear-gradient(90deg,#f6e2a8,#d4a947,#f6e2a8);-webkit-background-clip:text;background-clip:text;color:transparent!important}.smart h2 svg{color:#e8c870!important}
+.smart-ask{background:#ffffff0d!important;border:1px solid #d4a94755!important;box-shadow:inset 0 1px 6px #0006!important}
+.smart-ask button{background:linear-gradient(135deg,#f6e2a8 0%,#d4a947 45%,#a8802f 100%)!important;color:#0c1730!important;font-weight:800!important}
+.smart-tiles button,.smart-tiles .smart-photo{background:linear-gradient(180deg,#ffffff14,#ffffff06)!important;border:1px solid #d4a94740!important;box-shadow:0 10px 18px -14px #000,inset 0 1px 0 #ffffff22!important}
+.smart-tiles button svg,.smart-tiles .smart-photo svg{color:#0c1730!important;background:linear-gradient(145deg,#f6e2a8,#c9a043);box-shadow:0 3px 10px -3px #d4a947aa,inset 0 1px 0 #fff8}
+/* Smart Shopping navy premium v3 */
+.smart{border:1.5px solid transparent!important;border-radius:26px!important;padding:22px 18px 18px!important;
+ background:radial-gradient(90% 70% at 105% -10%,#2a4a8a99 0%,transparent 60%),radial-gradient(70% 60% at -10% 110%,#7a5a1e40 0%,transparent 60%),linear-gradient(165deg,#10224a 0%,#0a1530 55%,#070e20 100%) padding-box,
+ linear-gradient(135deg,#fff0c2 0%,#d9ae4f 22%,#7a5a1e 45%,#e8c870 62%,#fff0c2 78%,#b8893a 100%) border-box!important;
+ box-shadow:0 30px 50px -26px #02060fe6,0 10px 24px -14px #0a1429,0 0 0 1px #00000040,inset 0 1px 0 #ffffff30,inset 0 -30px 40px -30px #00000099!important}
+.smart:before{background:radial-gradient(circle,#f3d98f55,transparent 66%)!important}
+.smart h2{font-variant:small-caps;letter-spacing:3.4px!important;font-size:14px!important;text-shadow:0 1px 0 #00000060}
+.smart h2 svg{width:16px!important;height:16px!important}
+.smart-ask{background:linear-gradient(180deg,#ffffff1f,#ffffff0a)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #e8c87055!important;border-radius:16px!important;box-shadow:inset 0 1px 0 #ffffff30,inset 0 -8px 14px -10px #0008,0 8px 18px -12px #000!important}
+.smart-ask input{font-family:Georgia,serif;font-style:italic;font-size:13.5px!important;color:#fff!important}.smart-ask input::placeholder{color:#ffffff99!important;font-style:italic}
+.smart-ask button{background:linear-gradient(135deg,#fff0c2 0%,#e0b556 38%,#a97d2c 100%)!important;border:0!important;box-shadow:0 6px 14px -5px #d9ae4fcc,inset 0 1px 0 #fffb,inset 0 -2px 3px #7a5a1e66!important}
+.smart-tiles button,.smart-tiles .smart-photo{border:1px solid transparent!important;border-radius:18px!important;padding:13px 11px 12px!important;
+ background:linear-gradient(170deg,#1b2f5c,#0c1731) padding-box,linear-gradient(160deg,#f3dc9c88,#8a6a2c33 45%,#e8c87077) border-box!important;
+ backdrop-filter:blur(6px);box-shadow:0 14px 22px -16px #000,inset 0 1px 0 #ffffff26,inset 0 -14px 18px -16px #000a!important}
+.smart-tiles button svg,.smart-tiles .smart-photo svg{width:32px!important;height:32px!important;padding:8px!important;stroke-width:1.5!important;color:#2a1c05!important;
+ background:radial-gradient(circle at 30% 25%,#fff6d6,#e3bb60 55%,#9a7126)!important;box-shadow:0 0 0 2px #0c1731,0 0 0 3px #e8c87099,0 5px 10px -3px #000a,inset 0 1px 0 #fff9!important}
+.smart-tiles button b,.smart-tiles .smart-photo b{font-size:12.5px!important;letter-spacing:.3px;color:#fff6dc!important}
+.smart-tiles button small,.smart-tiles .smart-photo small{color:#ffffffa6!important;font-size:10.5px!important}
+.smart:after{background:linear-gradient(100deg,transparent,rgba(255,236,185,.18),transparent)!important}
