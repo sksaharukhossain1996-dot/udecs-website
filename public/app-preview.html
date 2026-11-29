@@ -193,10 +193,10 @@ const trDom=()=>{if(lang==='en')return;const A=X.en,B=X[lang];if(!B)return;const
 const _render=render;render=function(){_render();trDom()};
 addEventListener('hashchange',()=>{window._pc=null;render()});
 /* ---- real checkout (preview mode: order is NOT sent until LIVE_ORDERS=true) ---- */
-const LIVE_ORDERS=false,ORD='https://udecs-orders-api.sksaharukhossain1996.workers.dev',FBC={"apiKey": "AIzaSyANRNCASxjGE-IZSLdCws_6W4VpjemO1aI", "authDomain": "udecs-store.firebaseapp.com", "projectId": "udecs-store", "appId": "1:859203239571:web:9ebdafe1c6a28ad2a41766", "storageBucket": "udecs-store.firebasestorage.app", "messagingSenderId": "859203239571"};
+const LIVE_ORDERS=true,ORD='https://udecs-orders-api.sksaharukhossain1996.workers.dev',FBC={"apiKey": "AIzaSyANRNCASxjGE-IZSLdCws_6W4VpjemO1aI", "authDomain": "udecs-store.firebaseapp.com", "projectId": "udecs-store", "appId": "1:859203239571:web:9ebdafe1c6a28ad2a41766", "storageBucket": "udecs-store.firebasestorage.app", "messagingSenderId": "859203239571"};
 let FB=null,CU=null;
 const ld=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=j;document.head.appendChild(e)});
-async function fbInit(){if(FB)return FB;const b='https://www.gstatic.com/firebasejs/10.12.2/';await ld(b+'firebase-app-compat.js');await ld(b+'firebase-auth-compat.js');const a=firebase.apps.find(x=>x.name==='udecs-app')||firebase.initializeApp(FBC,'udecs-app');FB=a.auth();try{await FB.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch(e){}FB.onAuthStateChanged(u=>{CU=u;if(['#/checkout','#/orders'].includes(location.hash))render()});return FB}
+async function fbInit(){if(FB)return FB;const b='https://www.gstatic.com/firebasejs/10.12.2/';await ld(b+'firebase-app-compat.js');await ld(b+'firebase-auth-compat.js');const a=firebase.apps.length?firebase.app():firebase.initializeApp(FBC);FB=a.auth();try{await FB.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}FB.onAuthStateChanged(u=>{CU=u;if(['#/checkout','#/orders'].includes(location.hash))render()});return FB}
 const okUser=u=>!!(u&&u.uid&&u.email&&u.emailVerified);
 async function gsign(){try{const a=await fbInit();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await a.signInWithPopup(p)}catch(e){toast('Sign-in failed. Try again.')}}
 async function gout(){if(FB)await FB.signOut();CU=null;render()}
@@ -220,7 +220,9 @@ async function placeReal(){if(BUSY)return;const v=coval();cosave();if(!okUser(CU
  const tot=S.cart.reduce((a,l)=>a+find(l.id).p*l.q,0);v.customerPhone=v.customerPhone.replace(/^\+?91/,'');
  const body={items:S.cart.map(l=>({productId:l.id,quantity:l.q})),...v,currency:'INR',paymentMethod:PM,expectedTotal:tot};
  if(!LIVE_ORDERS){window._pv=body;go('#/checkout-preview');return}
- BUSY=true;try{const key=(localStorage.getItem('u_rk')||(crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,'')));localStorage.setItem('u_rk',key);const r=await api('/api/orders/create','POST',body,key);localStorage.removeItem('u_rk');S.cart=[];save();window._done=r.order;go('#/placed')}catch(x){toast(x.message)}finally{BUSY=false}}
+ BUSY=true;try{const key=(localStorage.getItem('u_rk')||(crypto.randomUUID().replace(/-/g,'')+crypto.randomUUID().replace(/-/g,'')));localStorage.setItem('u_rk',key);const r=await api('/api/orders/create','POST',body,key);localStorage.removeItem('u_rk');S.cart=[];save();window._done=r.order;if(PM==='payu'){await payuGo(r.order)}else go('#/placed')}catch(x){toast(x.message)}finally{BUSY=false}}
+const PAYU='https://udecs-payu-api.sksaharukhossain1996.workers.dev/api/payu/customer/form';
+async function payuGo(o){window._done=o;go('#/placed');try{const tk=await CU.getIdToken();const r=await fetch(PAYU,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({orderId:o.id})});const d=await r.json();if(!r.ok)throw Error(d.error||'PayU unavailable');if(d.action!=='https://secure.payu.in/_payment'||d.fields.udf1!==o.id||d.fields.amount!==Number(o.totalAmount).toFixed(2))throw Error('Gateway total mismatch. Do not pay.');const f=document.createElement('form');f.method='post';f.action=d.action;for(const[k,v]of Object.entries(d.fields)){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=String(v);f.appendChild(i)}document.body.appendChild(f);f.submit()}catch(e){toast(e.message+'. Your order is saved; pay from My orders.')}}
 async function loadMine(){try{const r=await api('/api/orders/mine','GET');window._mine=r.orders||[]}catch(e){window._mine=[];window._mineErr=e.message}render()}
 const _r2=render;render=function(){const h=location.hash;
  if(h==='#/checkout'){document.documentElement.lang=lang;_r2();$('#view').innerHTML=checkoutView();$('#nav').style.display='none';trDom();if(!FB)fbInit();return}
@@ -241,3 +243,5 @@ addEventListener('hashchange',()=>{if(location.hash!=='#/orders')window._mine=nu
 <!-- co1 -->
 <!-- co2 -->
 <!-- co3 -->
+
+<!-- live1 -->
