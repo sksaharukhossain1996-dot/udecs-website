@@ -16,6 +16,7 @@ import {
 import { db, auth, googleProvider } from './config';
 import { signInWithPopup, signOut, GoogleAuthProvider, User } from 'firebase/auth';
 import { handleFirestoreError, OperationType } from './errors';
+import { subscribeToProductsDelta } from './productSync';
 import { Product, Order, SiteContent, CompanyInfo, AuditLog } from '../types';
 import { clearGmailToken } from '../services/gmailService';
 
@@ -93,6 +94,13 @@ export function subscribeToProducts(
   onUpdate: (products: Product[]) => void,
   onError?: (err: any) => void
 ) {
+  return subscribeToProductsDelta(onUpdate, () => {}, () => subscribeToProductsFull(onUpdate, onError));
+}
+
+export function subscribeToProductsFull(
+  onUpdate: (products: Product[]) => void,
+  onError?: (err: any) => void
+) {
   const path = 'products';
   return onSnapshot(
     collection(db, path),
@@ -157,6 +165,7 @@ export async function deleteProductFromFirestore(productId: string): Promise<voi
   const path = `products/${productId}`;
   try {
     await runTransaction(db,async tx=>{const ref=doc(db,'products',productId);const before=await tx.get(ref);if(!before.exists())return;const indexWrite=await prepareIndexMutation(tx,db,doc,productId,before.data(),null);tx.delete(ref);tx.delete(doc(db,'productsPrivate',productId));indexWrite();});
+    window.dispatchEvent(new Event('udecs-products-resync'));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
