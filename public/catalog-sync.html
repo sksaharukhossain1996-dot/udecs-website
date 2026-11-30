@@ -118,11 +118,11 @@ a("apply").onclick = async () => {
         const privRef = b(h, "productsPrivate", r.id);
         if (r.mode === "create") {
           if (o.exists()) throw Error(`Already exists: ${r.id}`);
-          t.set(n, sp.q);
+          t.set(n, { ...sp.q, updatedAt: new Date().toISOString() });
           if (Object.keys(sp.p).length) t.set(privRef, sp.p, { merge: true });
         } else {
           if (!o.exists() || d(stripPriv(o.data())) !== d(stripPriv(r.expected))) throw Error(`Changed baseline: ${r.id}`);
-          t.update(n, sp.q);
+          t.update(n, { ...sp.q, updatedAt: new Date().toISOString() });
           if (Object.keys(sp.p).length) t.set(privRef, sp.p, { merge: true });
         }
         indexWrite();

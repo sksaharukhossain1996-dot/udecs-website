@@ -53,7 +53,7 @@ async function runBatches(direction) {
       var pubClear = {}; for (var k in priv) pubClear[k] = deleteField();
       pubClear.hasOnlineLink = typeof priv.productLink === "string" && priv.productLink.length > 0;
       batch.set(doc(db, "productsPrivate", d.id), priv, { merge: true });
-      batch.update(doc(db, "products", d.id), pubClear);
+      pubClear.updatedAt = new Date().toISOString(); batch.update(doc(db, "products", d.id), pubClear);
         }
     n += 2; touched++;
     if (n >= 400) { say(`...${direction} in progress: ${touched} products`); await flush(); }
