@@ -176,19 +176,33 @@
       ? 'You are signed in as admin. Edit price or stock and press Save, or add / delete products.'
       : 'Sign in to add, edit or delete products. The list below is live from your store.';
     renderProducts();
-    if (isAdmin) loadOrders(); else { $('order-rows').innerHTML = '<tr><td colspan="5" class="muted">Sign in to load orders.</td></tr>'; $('ov-orders').textContent = '—'; $('ov-orders-s').textContent = 'Sign in to view'; }
+    if (isAdmin) { loadProducts(); loadOrders(); } else { $('order-rows').innerHTML = '<tr><td colspan="5" class="muted">Sign in to load orders.</td></tr>'; $('ov-orders').textContent = '—'; $('ov-orders-s').textContent = 'Sign in to view'; }
   });
 
   // ---------- Products (public read) ----------
-  async function loadProducts() {
+  // Read-saving: the product list is read only for a signed-in admin, and a copy is kept
+  // for 10 minutes in this tab, so refreshes and sign-in changes do not re-read ~1,100 products.
+  let productsLoading = false;
+  async function loadProducts(force) {
+    if (!isAdmin || productsLoading) return;
+    productsLoading = true;
     try {
-      const snap = await getDocs(collection(db, 'products'));
-      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      products.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      let cached = null;
+      try { cached = JSON.parse(sessionStorage.getItem('udecs_admin_products') || 'null'); } catch (_) {}
+      if (!force && cached && Date.now() - cached.t < 600000 && Array.isArray(cached.p)) {
+        products = cached.p;
+      } else {
+        const snap = await getDocs(collection(db, 'products'));
+        products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        products.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        try { sessionStorage.setItem('udecs_admin_products', JSON.stringify({ t: Date.now(), p: products })); } catch (_) {}
+      }
     } catch (e) {
+      productsLoading = false;
       $('prod-rows').innerHTML = '<tr><td colspan="7" class="muted">Could not load products: ' + esc(e.message) + '</td></tr>';
       return;
     }
+    productsLoading = false;
     renderProducts();
     const low = products.filter(p => (p.stock ?? 0) <= (p.minStockAlert ?? 10));
     $('ov-products').textContent = products.length;
@@ -220,6 +234,7 @@
     try {
       await updateDoc(doc(db, 'products', id), { price, stock, updatedAt: serverTimestamp() });
       const p = products.find(x => x.id === id); if (p) { p.price = price; p.stock = stock; }
+      try { sessionStorage.removeItem('udecs_admin_products'); } catch (_) {}
       msg('Saved: ' + (p ? p.name : id), 'okm'); renderProducts();
     } catch (e) { msg('Save failed: ' + e.message, 'err'); }
   };
@@ -229,7 +244,7 @@
     if (!confirm('Delete "' + (p ? p.name : id) + '" from the store? This cannot be undone.')) return;
     try {
       await runTransaction(db,async tx=>{const ref=doc(db,'products',id),before=await tx.get(ref);if(!before.exists())return;const apply=await prepareIndexMutation(tx,db,doc,id,before.data(),null);tx.delete(ref);apply();});
-      products = products.filter(x => x.id !== id);
+      products = products.filter(x => x.id !== id); try { sessionStorage.removeItem('udecs_admin_products'); } catch (_) {}
       msg('Deleted: ' + (p ? p.name : id), 'okm'); renderProducts();
       $('ov-products').textContent = products.length;
     } catch (e) { msg('Delete failed: ' + e.message, 'err'); }
@@ -261,7 +276,7 @@
       await runTransaction(db,async tx=>{const ref=doc(db,'products',sku),before=await tx.get(ref);if(before.exists())throw Error('SKU already exists');const apply=await prepareIndexMutation(tx,db,doc,sku,null,fields);tx.set(ref,fields);apply();});
       msg('Added: ' + name + '. It is live on the store now.', 'okm');
       $('f-name').value = ''; $('f-sku').value = ''; $('f-price').value = '';
-      await loadProducts();
+      await loadProducts(true);
     } catch (e) { msg('Add failed: ' + e.message, 'err'); }
     $('addsave').disabled = false;
   });
@@ -289,7 +304,6 @@
     }
   }
 
-  loadProducts();
 </script>
 </body>
 </html>
