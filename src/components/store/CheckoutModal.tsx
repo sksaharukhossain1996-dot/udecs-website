@@ -68,6 +68,7 @@ const deliveryCharge = (pincode: string, items: { product: any; quantity: number
 const UPI_ID = 'unickdigitaleqr.payu@indus'; // Official PayU QR selected by owner, 11 Nov 2026.
 const UPI_PAYEE_NAME = 'UNICK DIGITAL';
 const PAYU_MERCHANT_QR_IMAGE = '/1-payu-official-merchant-qr.png';
+const UDECS_PAY_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('udecspay');
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -140,12 +141,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const signInForOrder=async()=>{setLoginBusy(true);setLoginError('');try{await customerSignIn();}catch{setLoginError('Google sign-in did not finish. Please try again. No order was placed.');}finally{setLoginBusy(false);}};
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('payu');
+  const [udecsPayUrl,setUdecsPayUrl]=useState('');
   const whatsappLanguage='en' as const;const setWhatsappLanguage=()=>{};
   const [whatsappUpdates,setWhatsappUpdates]=useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const gatewayRef=useRef<HTMLDivElement>(null);const [payuError,setPayuError]=useState('');const [payuBusy,setPayuBusy]=useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
-  const [checkoutStep, setCheckoutStep] = useState<'details' | 'upi_pay' | 'payu_pay' | 'complete'>('details');
+  const [checkoutStep, setCheckoutStep] = useState<'details' | 'upi_pay' | 'payu_pay' | 'udecspay_pay' | 'complete'>('details');
 
 
 
@@ -224,6 +226,9 @@ GSTIN: ${formData.gstin || 'not provided'}`;
       return;
     }
     if(gatewayVerification||paymentMethod==='payu'){void executeOrderPlacement('payu');}
+    else if (paymentMethod === 'udecspay') {
+      void executeOrderPlacement('udecspay');
+    }
     else if (paymentMethod === 'upi') {
       // Place the order first (pending), then show the UPI QR with the order ref
       void executeOrderPlacement('upi');
@@ -232,7 +237,7 @@ GSTIN: ${formData.gstin || 'not provided'}`;
     }
   };
 
-  const executeOrderPlacement = async (method: 'upi'|'cod'|'payu') => {
+  const executeOrderPlacement = async (method: 'upi'|'cod'|'payu'|'udecspay') => {
     if(requestBusy.current)return;
     const user=customerAuth.currentUser;
     if(!isVerifiedGoogleCustomer(user)||formData.email!==user?.email){setLoginError('Sign in again and review your details. No order was placed.');return;}
@@ -247,16 +252,20 @@ GSTIN: ${formData.gstin || 'not provided'}`;
       else{
         if(attempt.current&&attempt.current.uid!==user!.uid)attempt.current=null;
         if(!attempt.current)attempt.current={uid:user!.uid,key:reference.key,input:{customerName:formData.name,customerPhone:formData.phone,shippingAddress:formData.address,city:formData.city,state:formData.state,pincode:formData.pincode,gstin:formData.gstin||undefined,currency:'INR',paymentMethod:method,whatsappLanguage,whatsappConsent:{accepted:!gatewayVerification&&whatsappUpdates,version:'udecs-order-whatsapp-v1'},expectedTotal:totalAmount,items:checkoutItems.map(i=>({productId:i.product.id,quantity:i.quantity,isWholesale:i.isWholesale}))}};
-        saved=(await api.create(attempt.current.input,attempt.current.key)).order;
+        const cr=await api.create(attempt.current.input,attempt.current.key);
+        saved=cr.order;
+        if(cr.payUrl)setUdecsPayUrl(String(cr.payUrl));
       }
+      if(!udecsPayUrl&&saved.udecsPayUrl)setUdecsPayUrl(String(saved.udecsPayUrl));
       if(customerAuth.currentUser?.uid!==user!.uid)throw Error('Customer account changed. Sign in to the original account to recover the saved order.');
       reference.confirmed();attempt.current=null;setWasRecovered(!!recovered.found);
-      setCompletedOrder(saved);setCheckoutStep(saved.paymentMethod==='payu'?'payu_pay':saved.paymentMethod==='upi'?'upi_pay':'complete');if(!recovered.found)clearCart();onOrderSuccess(saved);
+      setCompletedOrder(saved);setCheckoutStep(saved.paymentMethod==='payu'?'payu_pay':saved.paymentMethod==='upi'?'upi_pay':saved.paymentMethod==='udecspay'?'udecspay_pay':'complete');if(!recovered.found)clearCart();onOrderSuccess(saved);
     }catch(e){if(e instanceof Error&&/total changed|no longer available|unavailable|out of stock|Insufficient stock/i.test(e.message))attempt.current=null;setOrderError((e instanceof Error?e.message:'Order could not be confirmed')+'. Cart kept. Retry keeps the same order reference; it does not start a second order.');}
     finally{requestBusy.current=false;setIsProcessing(false);}
   };
 
   const openPayU=async()=>{if(!completedOrder||payuBusy)return;setPayuBusy(true);setPayuError('');try{const u=customerAuth.currentUser;if(!isVerifiedGoogleCustomer(u))throw Error('Sign in to the original Google account first');const r=await fetch('https://udecs-payu-api.sksaharukhossain1996.workers.dev/api/payu/customer/form',{method:'POST',headers:{Authorization:'Bearer '+await u!.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({orderId:completedOrder.id})});const d=await r.json();if(!r.ok)throw Error(d.error||'PayU unavailable');if(d.action!=='https://secure.payu.in/_payment'||d.fields.udf1!==completedOrder.id||d.fields.amount!==Number(completedOrder.totalAmount).toFixed(2))throw Error('Gateway total mismatch. Do not pay.');const f=document.createElement('form');f.method='post';f.action=d.action;for(const[k,v]of Object.entries(d.fields)){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=String(v);f.appendChild(i);}const b=document.createElement('button');b.type='submit';b.textContent='Continue to PayU - INR '+d.fields.amount;b.className='rounded border px-4 py-3';f.appendChild(b);gatewayRef.current?.replaceChildren(f);}catch(e){setPayuError(e instanceof Error?e.message:'Gateway unavailable');}finally{setPayuBusy(false);}};
+  if(checkoutStep==='udecspay_pay'&&completedOrder)return <div className="udecs-checkout fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section className="bg-white rounded p-6 max-w-lg space-y-4"><h3 className="text-xl font-bold">Pay with UDECS Pay</h3><p>{completedOrder.id}</p><p>Total INR {completedOrder.totalAmount}. Order saved, payment not confirmed.</p><p>You will finish this payment on our own UDECS Pay page (pay.udecs.store) by UPI, card or net banking. Review the exact total there before paying. Do not pay twice.</p>{udecsPayUrl?<a href={udecsPayUrl} className="block text-center rounded border px-4 py-3 font-semibold">Continue to UDECS Pay - INR {completedOrder.totalAmount}</a>:<p role="alert">Payment link unavailable. Contact UDECS with this order ID.</p>}<button className="rounded border px-4 py-3" onClick={onClose}>Close and view My Orders</button></section></div>;
   if(checkoutStep==='payu_pay'&&completedOrder)return <div className="udecs-checkout fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section className="bg-white rounded p-6 max-w-lg space-y-4"><h3 className="text-xl font-bold">PayU payment for saved order</h3><p>{completedOrder.id}</p><p>Total INR {completedOrder.totalAmount}. Order saved, payment not confirmed.</p><p>Review this exact total on PayU before paying. Do not pay twice. If charged but pending, contact UDECS with this order ID.</p><button disabled={payuBusy} onClick={()=>void openPayU()} className="rounded border px-4 py-3">{payuBusy?'Preparing saved payment...':'Prepare PayU payment'}</button><div ref={gatewayRef}/>{payuError&&<p role="alert">{payuError}</p>}<button className="rounded border px-4 py-3" onClick={onClose}>Close and view My Orders</button></section></div>;
   return (
     <div className="udecs-checkout fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1913]/60 backdrop-blur-xs animate-fadeIn overflow-y-auto">
@@ -434,6 +443,7 @@ GSTIN: ${formData.gstin || 'not provided'}`;
                   </h4>
 
                   <div className="space-y-2">
+                    {UDECS_PAY_PREVIEW&&!gatewayVerification&&<label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='udecspay'} onChange={()=>setPaymentMethod('udecspay')}/><span><b>UDECS Pay</b> - UPI, cards and net banking on our own payment page (pay.udecs.store). Review final total before paying.</span></label>}
                     <label className="flex items-center gap-3 p-3 bg-white border rounded"><input type="radio" name="payment" checked={gatewayVerification||paymentMethod==='payu'} onChange={()=>setPaymentMethod('payu')}/><span>PayU - UPI, cards and net banking. Review final total before paying.</span></label>
                     <label className={gatewayVerification?"hidden":"flex items-center gap-3 p-3 bg-white border border-[#CC9A2E] rounded cursor-pointer"}>
                       <input
@@ -553,7 +563,7 @@ Verification required
                   >
                     <Lock className="w-4 h-4 text-[#CC9A2E]" />
                     <span>
-                      {quoteShipping ? 'Send order request for shipping quote on WhatsApp' : gatewayVerification||paymentMethod==='payu' ? 'Save order and continue to PayU' : paymentMethod === 'upi'
+                      {quoteShipping ? 'Send order request for shipping quote on WhatsApp' : gatewayVerification||paymentMethod==='payu' ? 'Save order and continue to PayU' : paymentMethod === 'udecspay' ? 'Save order and continue to UDECS Pay' : paymentMethod === 'upi'
                         ? language === 'bn'
                           ? 'অর্ডার করুন ও UPI QR দেখুন'
                           : 'Place Order & Show UPI QR'
@@ -564,7 +574,7 @@ Verification required
                   </button>
 
                   <div className="mt-2 text-center text-[10px] text-[#565F52]">
-                    {quoteShipping ? 'Availability and shipping confirmed before payment. No payment or order is completed here.' : gatewayVerification||paymentMethod==='payu'?'Order saved before payment. Review final total on PayU.':paymentMethod==='cod'?'COD order · We confirm before dispatch · Pay cash on delivery':'PayU merchant QR · Payment pending verification · Order summary'}
+                    {quoteShipping ? 'Availability and shipping confirmed before payment. No payment or order is completed here.' : gatewayVerification||paymentMethod==='payu'?'Order saved before payment. Review final total on PayU.':paymentMethod==='udecspay'?'Order saved before payment. Review final total on UDECS Pay.':paymentMethod==='cod'?'COD order · We confirm before dispatch · Pay cash on delivery':'PayU merchant QR · Payment pending verification · Order summary'}
                   </div>
                 </div>
               </div>
