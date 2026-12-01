@@ -60,7 +60,7 @@ export interface OrderItem {
 
 export type OrderStatus = 'pending' | 'processing' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
-export type PaymentMethod = 'payu' | 'upi' | 'card' | 'netbanking' | 'cod';
+export type PaymentMethod = 'payu' | 'upi' | 'card' | 'netbanking' | 'cod' | 'udecspay';
 
 export interface Order {
   id: string;
