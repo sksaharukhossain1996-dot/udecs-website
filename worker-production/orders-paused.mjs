@@ -599,6 +599,43 @@ async function verifyOrder(o, callback, fetcher = fetch) {
   return r.json();
 }
 __name(verifyOrder, "verifyOrder");
+async function loadOrderAny(db, id, user) {
+  if (!validId(id)) fail("Invalid order");
+  return db.runTransaction(async (tx) => {
+    const d = await tx.get(db.collection("orders").doc(id));
+    if (!d.exists) fail("Order unavailable");
+    const o = { id, ...d.data() };
+    if (user && o.customerUid !== user.uid) fail("Wrong customer");
+    return o;
+  });
+}
+__name(loadOrderAny, "loadOrderAny");
+async function udecsPayVerify(env, o, fetcher = fetch) {
+  if (!env.UDECS_PAY_API_KEY || !o.udecsPayLinkId) throw Error("Payment verification unavailable");
+  const r = await fetcher("https://pay.udecs.store/api/v1/payments/" + o.udecsPayLinkId, { headers: { authorization: "Bearer " + env.UDECS_PAY_API_KEY } });
+  if (!r.ok) throw Error("Payment verification unavailable");
+  const j = await r.json();
+  return { state: j.status === "paid" ? "paid" : j.status === "failed" ? "failed" : "pending", reference: j.reference || j.id, amount: Number(j.amount).toFixed(2), id: j.id, paidAt: j.paidAt || null };
+}
+__name(udecsPayVerify, "udecsPayVerify");
+async function udecsPayApply(db, id, v) {
+  if (!validId(id) || v.state !== "paid" || !v.reference) return false;
+  return db.runTransaction(async (tx) => {
+    const ref = db.collection("orders").doc(id), d = await tx.get(ref);
+    if (!d.exists) fail("Order unavailable");
+    const o = d.data();
+    if (o.paymentMethod !== "udecspay" || o.udecsPayLinkId !== v.id || (Math.round(o.totalAmount * 100) / 100).toFixed(2) !== v.amount) fail("Payment mismatch");
+    if (o.paymentStatus === "paid") return true;
+    if (o.paymentStatus !== "pending" || o.orderStatus !== "pending" || o.reservationState !== "reserved") fail("Payment received but order requires owner review");
+    const audit = db.collection("payuOrderReceipts").doc("UPAY_" + v.id), existing = await tx.get(audit);
+    if (existing.exists) fail("Payment audit conflict");
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    tx.create(audit, { orderId: id, txnid: v.id, reference: v.reference, amount: v.amount, state: "paid", verifiedAt: now, via: "udecspay" });
+    tx.update(ref, { paymentStatus: "paid", orderStatus: "processing", payuReference: v.reference, paymentVerifiedAt: now, updatedAt: now });
+    return true;
+  });
+}
+__name(udecsPayApply, "udecsPayApply");
 var b64 = /* @__PURE__ */ __name((s) => btoa(s).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", ""), "b64");
 function encode(v) {
   if (v === null) return { nullValue: null };
@@ -755,7 +792,7 @@ function normalized(input) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) || !/^\+?[0-9 ()-]{7,30}$/.test(customerPhone)) fail2("INVALID", "Invalid contact");
   const shippingAddress = text(input.shippingAddress, 1, 500, "address"), city = text(input.city, 1, 120, "city"), state = text(input.state, 1, 120, "state"), pincode = text(input.pincode, 6, 6, "PIN");
   if (!/^\d{6}$/.test(pincode)) fail2("INVALID", "Invalid PIN");
-  if (!["cod", "upi", "payu"].includes(input.paymentMethod) || input.currency !== "INR") fail2("UNSUPPORTED", "INR payment method unavailable");
+  if (!["cod", "upi", "payu", "udecspay"].includes(input.paymentMethod) || input.currency !== "INR") fail2("UNSUPPORTED", "INR payment method unavailable");
   if (!Array.isArray(input.items) || input.items.length < 1) fail2("INVALID", "Invalid items");
   if (input.items.length > 10) fail2("INVALID", "Each order can contain up to 10 different products. Remove extra products before placing this order.");
   const seen = /* @__PURE__ */ new Set();
@@ -811,7 +848,7 @@ function orderService(db) {
         const subtotal = round(rows.reduce((s, i) => s + i.price * i.quantity, 0)), taxableAmount = verification ? 0 : round(rows.reduce((s, i) => s + (i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity : round(i.price * i.quantity / (1 + i.product.gstRate / 100))), 0)), totalGst = verification ? 0 : round(rows.reduce((s, i) => s + (i.product.supplier === "rajkot" && i.product.gstExtra ? round(i.price * i.quantity * i.product.gstRate / 100) : round(i.price * i.quantity - round(i.price * i.quantity / (1 + i.product.gstRate / 100)))), 0)), wb = data.state.toLowerCase().includes("bengal"), cgst = wb ? round(totalGst / 2) : 0, sgst = wb ? round(totalGst - cgst) : 0, igst = wb ? 0 : totalGst, shippingFee = verification || subtotal >= 1e3 && data.paymentMethod !== "cod" ? 0 : data.paymentMethod === "cod" ? 95 : 35, smallOrderDeliveryFee = 0, shoppingCharge = verification ? 0 : round(subtotal * 0.03), totalAmount = verification ? 50 : round(taxableAmount + totalGst + shippingFee + smallOrderDeliveryFee + shoppingCharge);
         if (Math.abs(totalAmount - data.expectedTotal) > 1e-3) fail2("PRICE_CHANGED", "Checkout total changed; review the new total before ordering");
         const now = (/* @__PURE__ */ new Date()).toISOString();
-        const order = { ...data, ...verification ? { gatewayVerification: true, nonDelivery: true, taxReportingExcluded: true } : {}, customerUid: principal2.uid, items: rows.map((i) => ({ productId: i.productId, name: i.product.name, sku: i.product.sku, hsn: i.product.hsn || "", quantity: i.quantity, unitPrice: i.price, gstRate: verification ? 0 : i.product.gstRate, gstExtra: i.product.supplier === "rajkot" && i.product.gstExtra === true, taxableValue: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity : i.price * i.quantity / (1 + i.product.gstRate / 100)), taxAmount: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity * i.product.gstRate / 100 : i.price * i.quantity - round(i.price * i.quantity / (1 + i.product.gstRate / 100))), invoiceLineTotal: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity + round(i.price * i.quantity * i.product.gstRate / 100) : i.price * i.quantity), totalPrice: i.price * i.quantity })), subtotal, taxableAmount, totalGst, cgst, sgst, igst, shippingFee, smallOrderDeliveryFee, shoppingCharge, shoppingChargeRate: verification || data.paymentMethod !== "payu" ? 0 : 0.023, chargeBasis: "items-subtotal-excluding-shipping", totalAmount, paymentStatus: "pending", orderStatus: data.paymentMethod === "cod" ? "processing" : "pending", payuTxnId: data.paymentMethod === "payu" ? "ORD_" + id.slice(10).replaceAll("-", "") : data.paymentMethod === "cod" ? "COD_ORDER_PLACED" : `UPI_${id.slice(-8)}`, courierName: "", trackingNumber: "", createdAt: now, updatedAt: now, stockReservations: rows.filter((i) => i.product.stockManaged !== false).map((i) => ({ productId: i.productId, quantity: i.quantity })), reservationState: "reserved" };
+        const order = { ...data, ...verification ? { gatewayVerification: true, nonDelivery: true, taxReportingExcluded: true } : {}, customerUid: principal2.uid, items: rows.map((i) => ({ productId: i.productId, name: i.product.name, sku: i.product.sku, hsn: i.product.hsn || "", quantity: i.quantity, unitPrice: i.price, gstRate: verification ? 0 : i.product.gstRate, gstExtra: i.product.supplier === "rajkot" && i.product.gstExtra === true, taxableValue: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity : i.price * i.quantity / (1 + i.product.gstRate / 100)), taxAmount: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity * i.product.gstRate / 100 : i.price * i.quantity - round(i.price * i.quantity / (1 + i.product.gstRate / 100))), invoiceLineTotal: verification ? 0 : round(i.product.supplier === "rajkot" && i.product.gstExtra ? i.price * i.quantity + round(i.price * i.quantity * i.product.gstRate / 100) : i.price * i.quantity), totalPrice: i.price * i.quantity })), subtotal, taxableAmount, totalGst, cgst, sgst, igst, shippingFee, smallOrderDeliveryFee, shoppingCharge, shoppingChargeRate: verification || data.paymentMethod !== "payu" ? 0 : 0.023, chargeBasis: "items-subtotal-excluding-shipping", totalAmount, paymentStatus: "pending", orderStatus: data.paymentMethod === "cod" ? "processing" : "pending", payuTxnId: data.paymentMethod === "payu" ? "ORD_" + id.slice(10).replaceAll("-", "") : data.paymentMethod === "cod" ? "COD_ORDER_PLACED" : data.paymentMethod === "udecspay" ? `UPAY_${id.slice(-8)}` : `UPI_${id.slice(-8)}`, udecsPayLinkId: "", udecsPayUrl: "", courierName: "", trackingNumber: "", createdAt: now, updatedAt: now, stockReservations: rows.filter((i) => i.product.stockManaged !== false).map((i) => ({ productId: i.productId, quantity: i.quantity })), reservationState: "reserved" };
         delete order.expectedTotal;
         rows.forEach((i, n) => {
           if (i.product.stockManaged !== false) tx.update(refs[n], { stock: i.product.stock - i.quantity, updatedAt: now });
@@ -966,7 +1003,13 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         return reply(200, { order: o });
       }
       if (path === "/api/orders/payment-status" && request.method === "POST") {
-        const b = await request.json(), service = paymentService(db), o = await service.load(b.orderId, user), v = await verifyOrder(o, void 0, fetcher);
+        const b = await request.json(), o = await loadOrderAny(db, b.orderId, user);
+        if (o.paymentMethod === "udecspay") {
+          const v = await udecsPayVerify(env, o, fetcher);
+          if (v.state === "paid") await udecsPayApply(db, o.id, v);
+          return reply(200, { order: publicOrder(await loadOrderAny(db, o.id, user)) });
+        }
+        const service = paymentService(db), v = await verifyOrder(o, void 0, fetcher);
         await service.apply(o.id, v);
         return reply(200, { order: publicOrder(await service.load(o.id, user)) });
       }
@@ -994,6 +1037,22 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         const data = JSON.parse(text2);
         if (data.paymentMethod === "payu" && env.CUSTOMER_PAYU_ENABLED !== "true") return reply(503, { error: "Customer PayU temporarily unavailable. No order created." });
         const result = await orderService(db).create(data, request.headers.get("Idempotency-Key"), user);
+        if (result.order.paymentMethod === "udecspay") {
+          const o = result.order;
+          if (!o.udecsPayLinkId) {
+            if (!env.UDECS_PAY_API_KEY) return reply(503, { error: "UDECS Pay is temporarily unavailable. Your order is saved; contact support with your order ID to complete payment." });
+            const pr = await fetcher("https://pay.udecs.store/api/v1/links", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + env.UDECS_PAY_API_KEY }, body: JSON.stringify({ businessId: "B001", amount: (Math.round(o.totalAmount * 100) / 100).toFixed(2), customerName: o.customerName, phone: o.customerPhone, email: o.customerEmail, description: "UDECS Store order " + o.id, expiryDays: 2 }) });
+            const pj = await pr.json().catch(() => ({}));
+            if (!pr.ok || !pj.id || !pj.url) return reply(503, { error: "UDECS Pay is temporarily unavailable. Your order is saved; contact support with your order ID to complete payment." });
+            await db.runTransaction(async (tx) => {
+              const ref = db.collection("orders").doc(o.id), cur = await tx.get(ref);
+              if (cur.exists && !cur.data().udecsPayLinkId) tx.update(ref, { udecsPayLinkId: pj.id, udecsPayUrl: pj.url, updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+            });
+            o.udecsPayLinkId = pj.id;
+            o.udecsPayUrl = pj.url;
+          }
+          return reply(result.replayed ? 200 : 201, { order: publicOrder(o), replayed: result.replayed, payUrl: o.udecsPayUrl });
+        }
         return reply(result.replayed ? 200 : 201, { order: publicOrder(result.order), replayed: result.replayed });
       }
       return reply(405, { error: "Method not allowed" });
