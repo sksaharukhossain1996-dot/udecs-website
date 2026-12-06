@@ -6,6 +6,7 @@ import { customerProductText, customerProductTitle } from '../../lib/wholesale';
 import { wholesaleMinimumQty, normalizeWholesaleQty } from '../../lib/wholesale';
 import React, { useState, useEffect, useRef } from 'react';
 import {getCustomerContact} from '../../customer-stage/customerService';
+import {toCheckoutAddresses} from '../../customer-stage/customerAddresses';
 import {customerAuth,customerSignIn,watchCustomerIdentity} from '../../customer-stage/customerIdentity';
 import {customerOrderClient} from '../../customer-stage/orderRuntime';
 import {retryKey, type OrderRequest} from '../../customer-stage/order-client';
@@ -127,7 +128,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [loginError,setLoginError]=useState('');
   const [registrationReady,setRegistrationReady]=useState(false);
   const [registrationChecked,setRegistrationChecked]=useState(false);
-  useEffect(()=>{let alive=true;setRegistrationReady(false);setRegistrationChecked(false);if(!isVerifiedGoogleCustomer(customer)){setRegistrationChecked(true);return;}getCustomerContact(customer!.uid).then(p=>{if(alive){setRegistrationReady(!!p);setRegistrationChecked(true)}}).catch(()=>{if(alive){setRegistrationChecked(true);setLoginError('Customer registration could not be checked. Review your customer details before ordering.')}});return()=>{alive=false}},[customer?.uid,isOpen]);
+  useEffect(()=>{let alive=true;setRegistrationReady(false);setRegistrationChecked(false);if(!isVerifiedGoogleCustomer(customer)){setRegistrationChecked(true);return;}getCustomerContact(customer!.uid).then(p=>{if(alive){setRegistrationReady(!!p);setRegistrationChecked(true);if(p){if(p.extra&&['payu','upi','cod'].includes(p.extra.payPref))setPaymentMethod(p.extra.payPref as PaymentMethod);const sv=toCheckoutAddresses(p.address,p.name,p.phone);if(sv.length){setSavedAddrs(sv);applySaved(sv[0]);}else setFormData(old=>({...old,name:p.name,phone:p.phone,address:p.address}));}}}).catch(()=>{if(alive){setRegistrationChecked(true);setLoginError('Customer registration could not be checked. Review your customer details before ordering.')}});return()=>{alive=false}},[customer?.uid,isOpen]);
   const attempt=React.useRef<{uid:string;input:OrderRequest;key:string}|null>(null);
   const requestBusy=React.useRef(false);
   const [orderError,setOrderError]=useState('');
@@ -316,7 +317,7 @@ GSTIN: ${formData.gstin || 'not provided'}`;
                   1. {language === 'bn' ? 'গ্রাহকের তথ্য ও ডেলিভারি ঠিকানা' : 'Customer & Shipping Address'}
                 </h4>
 
-                {savedAddrs.length>1&&<div><label className="block text-xs font-semibold text-[#182620] mb-1">Saved addresses</label><select className="w-full p-2 border rounded text-sm bg-white" defaultValue={savedAddrs.find((a:any)=>a.isDefault)?.id||savedAddrs[0].id} onChange={e=>{const a=savedAddrs.find((x:any)=>x.id===e.target.value);if(a)applySaved(a)}}>{savedAddrs.map((a:any)=><option key={a.id} value={a.id}>{a.label}: {a.address.slice(0,40)}, {a.pincode}</option>)}</select></div>}
+                {savedAddrs.length>0&&<div><label className="block text-xs font-semibold text-[#182620] mb-1">Saved addresses</label><select className="w-full p-2 border rounded text-sm bg-white" defaultValue={savedAddrs.find((a:any)=>a.isDefault)?.id||savedAddrs[0].id} onChange={e=>{const a=savedAddrs.find((x:any)=>x.id===e.target.value);if(a)applySaved(a)}}>{savedAddrs.map((a:any)=><option key={a.id} value={a.id}>{a.isDefault?"\u2714 ":""}{a.label}: {a.address.slice(0,40)}, {a.pincode}</option>)}</select></div>}
                 <div>
                   <label className="block text-xs font-semibold text-[#182620] mb-1">
                     {language === 'bn' ? 'পুরো নাম *' : 'Full Name *'}

@@ -1,5 +1,5 @@
 import {getApps,initializeApp} from 'firebase/app';
-import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult} from 'firebase/auth';
+import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from 'firebase/auth';
 import {getFirestore} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 // Named client isolates customer sign-in from the existing staff listener/provider.
@@ -14,7 +14,7 @@ export async function customerSignIn(){
 }
 export async function customerSignOut(){await signOut(customerAuth);}
 
-export const watchCustomerIdentity=(callback:Parameters<typeof onAuthStateChanged>[1])=>onAuthStateChanged(customerAuth,callback);
+export const watchCustomerIdentity=(callback:Parameters<typeof onAuthStateChanged>[1])=>onAuthStateChanged(customerAuth,async(u)=>{if(u){try{await u.reload();if(u.emailVerified)await u.getIdToken(true);}catch{}}(callback as (u:import('firebase/auth').User|null)=>void)(customerAuth.currentUser);});
 
 export const isCustomerEmailLink=()=>isSignInWithEmailLink(customerAuth,window.location.href);
 export async function sendCustomerEmailLink(email:string){
@@ -49,4 +49,32 @@ export async function customerConfirmPhoneCode(code:string){
  const user=(await phoneConfirmation.confirm(value)).user;
  phoneConfirmation=null;
  return user;
+}
+
+// Own-password sign-in (free). New accounts must verify their email before details can be saved.
+const mailOk=(e:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+export async function customerPasswordSignUp(email:string,password:string){
+ if(!mailOk(email))throw Error('Enter your email address.');
+ if(password.length<8)throw Error('Password must be at least 8 characters.');
+ await setPersistence(customerAuth,browserSessionPersistence);
+ const cred=await createUserWithEmailAndPassword(customerAuth,email.trim(),password);
+ await sendEmailVerification(cred.user);
+ return cred.user;
+}
+export async function customerPasswordSignIn(email:string,password:string){
+ if(!mailOk(email)||!password)throw Error('Enter your email and password.');
+ await setPersistence(customerAuth,browserSessionPersistence);
+ return (await signInWithEmailAndPassword(customerAuth,email.trim(),password)).user;
+}
+export async function customerSendPasswordReset(email:string){
+ if(!mailOk(email))throw Error('Enter your email address first.');
+ await sendPasswordResetEmail(customerAuth,email.trim());
+}
+export async function customerResendVerification(){
+ const u=customerAuth.currentUser;if(!u)throw Error('Sign in first.');
+ await sendEmailVerification(u);
+}
+export async function customerRefreshUser(){
+ const u=customerAuth.currentUser;if(!u)throw Error('Sign in first.');
+ await u.reload();await u.getIdToken(true);return u;
 }

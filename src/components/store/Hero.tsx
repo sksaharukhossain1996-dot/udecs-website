@@ -66,6 +66,18 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
               </a>
             </div>
 
+            <div className="udecs-app-dl" role="region" aria-label="Download the UDECS for You app">
+              <img src="/6-udecs-app-logo.jpg" alt="" width="56" height="56" className="udecs-app-dl-icon" />
+              <div className="udecs-app-dl-text">
+                <strong>Get the UDECS for You app</strong>
+                <span>Shop faster, track orders and keep your saved details on your phone.</span>
+              </div>
+              <div className="udecs-app-dl-actions">
+                <a className="udecs-app-dl-btn" href="/downloads/1-UDECS-for-You-1.1.0.apk" download>Download for Android</a>
+                <a className="udecs-app-dl-link" href="/customer-app.html">Open web app (iPhone and others)</a>
+              </div>
+            </div>
+
 
           </div>
           <div className="glossy-brand-feature"><a href="/customer-app.html" aria-label="Open the UDECS for You shopping app" title="Open UDECS for You app" style={{display:'block'}}><img src="/6-udecs-app-logo.jpg" alt="UDECS for You app icon" width="320" height="320" /></a></div>

@@ -1,9 +1,10 @@
+import {EXTRA_LIVE,extraToDoc,readExtra,validateExtra,type CustomerExtra} from './customerExtra';
 import {validateCustomerContact,validateCustomerPhoneContact} from './customerValidation';
 import {customerAuth as auth,customerDb as db} from './customerIdentity';
 export {customerSignIn} from './customerIdentity';
 import {doc,setDoc,getDocFromServer,serverTimestamp} from 'firebase/firestore';
-export type CustomerContact={name:string;phone:string;email:string;source:'mysa';phoneVerified:boolean;noticeVersion:'customer-profile-v2';gender:string;address:string};
-export async function saveCustomerContact(name:string,phone:string,gender:string,address:string){
+export type CustomerContact={name:string;phone:string;email:string;source:'mysa';phoneVerified:boolean;noticeVersion:'customer-profile-v2';gender:string;address:string;extra?:CustomerExtra};
+export async function saveCustomerContact(name:string,phone:string,gender:string,address:string,extra?:CustomerExtra){
  const user=auth.currentUser;
  let contact:CustomerContact;
  if(user?.emailVerified&&user.email){
@@ -15,11 +16,12 @@ export async function saveCustomerContact(name:string,phone:string,gender:string
   throw new Error('Sign in with your verified email or mobile OTP first.');
  }
  const ref=doc(db,'customers',user.uid);
- await setDoc(ref,{...contact,updatedAt:serverTimestamp()});
+ const doc0:Record<string,unknown>={...contact,...(EXTRA_LIVE&&extra?extraToDoc(validateExtra(extra)):{})};
+ await setDoc(ref,{...doc0,updatedAt:serverTimestamp()});
  if(auth.currentUser?.uid!==user.uid)throw new Error('Account changed. Sign in again before continuing.');
  const saved=await getDocFromServer(ref);
  if(auth.currentUser?.uid!==user.uid)throw new Error('Account changed. Sign in again before continuing.');
- if(!saved.exists()||Object.entries(contact).some(([k,v])=>saved.data()?.[k]!==v))throw new Error('Save could not be confirmed. Please check your details before trying again.');
+ if(!saved.exists()||Object.entries(doc0).some(([k,v])=>JSON.stringify(saved.data()?.[k])!==JSON.stringify(v)))throw new Error('Save could not be confirmed. Please check your details before trying again.');
  return contact;
 }
 
@@ -35,8 +37,8 @@ export async function getCustomerContact(uid:string):Promise<CustomerContact|nul
  if(data.source!=='mysa'||data.noticeVersion!=='customer-profile-v2')throw new Error('Saved customer details could not be verified. Please review your details.');
  if(isEmailUser){
   if(data.email!==user.email||data.phoneVerified!==false)throw new Error('Saved customer details could not be verified. Please review your details.');
-  return validateCustomerContact(data.name,data.phone,data.email,data.gender,data.address);
+  return {...validateCustomerContact(data.name,data.phone,data.email,data.gender,data.address),extra:readExtra(data)};
  }
  if(data.email!==''||data.phone!==user.phoneNumber||data.phoneVerified!==true)throw new Error('Saved customer details could not be verified. Please review your details.');
- return validateCustomerPhoneContact(data.name,data.phone,data.gender,data.address);
+ return {...validateCustomerPhoneContact(data.name,data.phone,data.gender,data.address),extra:readExtra(data)};
 }

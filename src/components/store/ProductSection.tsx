@@ -2,6 +2,7 @@ import {matchCatalog,readProductsByIds} from '../../firebase/catalogIndex';
 import { customerProductText, customerProductTitle } from '../../lib/wholesale';
 import { wholesaleMinimumQty, wholesaleAvailability } from '../../lib/wholesale';
 import React, { useEffect, useState } from 'react';
+import { useWishlist, toggleWishlist } from '../../customer-stage/wishlist';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
 import { ProductIcon } from '../common/ProductIcon';
@@ -24,6 +25,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 }) => {
   const { products, catalogIndex, catalogError, addToCart, formatPrice, t, language } = useStore();
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
+  const wishIds = new Set(useWishlist().map(x => x.id));
   const [searchQuery, setSearchQuery] = useState('');
   const [filterLowStockOnly, setFilterLowStockOnly] = useState(false);
 
@@ -214,6 +216,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                           B2B BULK
                         </span>
                       )}
+                      <button type="button" aria-label={wishIds.has(product.id)?'Remove from wishlist':'Add to wishlist'} aria-pressed={wishIds.has(product.id)} title="Wishlist" onClick={(e)=>{e.stopPropagation();toggleWishlist(product.id,String((product as any).name||product.sku||product.id));}} className="udecs-heart" data-on={wishIds.has(product.id)?'1':'0'}>{wishIds.has(product.id)?'\u2665':'\u2661'}</button>
                       {product.supplier !== 'rajkot' && ((product as any).hasOnlineLink ?? (product as any).productLink) && (
                         <span className="absolute bottom-2 left-2 bg-[#182620]/90 text-[#25D366] text-[9px] font-mono px-1.5 py-0.5 rounded flex items-center gap-1 shadow-xs border border-white/20">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
