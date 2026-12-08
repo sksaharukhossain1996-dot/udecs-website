@@ -73,6 +73,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const goBackRef = useRef(goBack); goBackRef.current = goBack;
   // Export buttons stay disabled until their list has loaded; say so instead of looking broken.
   useEffect(() => { if(!isOpen) return; const hint='Loading data. Export works as soon as the list has loaded.'; const mark=()=>document.querySelectorAll<HTMLButtonElement>('.premium-admin button').forEach(b=>{ if(/^Export/i.test((b.textContent||'').trim())){ if(b.disabled){ if(!b.title) b.title=hint; } else if(b.title===hint) b.removeAttribute('title'); } }); mark(); const mo=new MutationObserver(mark); mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']}); return ()=>mo.disconnect(); }, [isOpen]);
+  // Every pop-up dialog gets an X. It presses the dialog's own Cancel/Close button, or Escape, or the backdrop.
+  useEffect(() => { if(!isOpen) return;
+    const addX=()=>document.querySelectorAll<HTMLElement>('.premium-admin .fixed.inset-0').forEach(ov=>{
+      if(ov.classList.contains('premium-admin')||ov.querySelector(':scope [data-udecs-x]')||!ov.offsetParent&&getComputedStyle(ov).position!=='fixed')return;
+      const card=(ov.firstElementChild as HTMLElement)||ov; if(!card||ov.clientHeight<120)return;
+      const x=document.createElement('button'); x.type='button'; x.setAttribute('data-udecs-x','1'); x.setAttribute('aria-label','Close dialog'); x.title='Close'; x.textContent='\u2715';
+      x.style.cssText='position:absolute;top:8px;right:8px;z-index:90;width:34px;height:34px;border-radius:50%;border:1.5px solid #BFD8EE;background:#fff;color:#10305A;font:700 15px Arial;cursor:pointer;display:flex;align-items:center;justify-content:center';
+      x.onclick=(e)=>{e.preventDefault();e.stopPropagation();const own=Array.from(ov.querySelectorAll<HTMLButtonElement>('button')).find(b=>b!==x&&/^(cancel|close|back|dismiss|done|no)\b/i.test((b.textContent||'').trim()));if(own){own.click();return;}ov.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));ov.click();};
+      if(getComputedStyle(card).position==='static')card.style.position='relative'; card.appendChild(x);
+    });
+    addX(); const mo=new MutationObserver(addX); mo.observe(document.body,{subtree:true,childList:true}); return ()=>mo.disconnect(); }, [isOpen]);
   // Phone/tablet system Back button and browser Back use the same in-app history.
   useEffect(() => { if(!isOpen) return; history.pushState({udecsAdmin:1}, ''); const onPop = () => { history.pushState({udecsAdmin:1}, ''); goBackRef.current(); }; window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, [isOpen]);
 
