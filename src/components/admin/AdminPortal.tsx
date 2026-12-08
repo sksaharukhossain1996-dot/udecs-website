@@ -71,6 +71,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   // X closes the current view: back to the Dashboard, or out to the storefront when already there.
   const closeView = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(currentTab==='overview'){ onClose(); return; } setNavigation(x => visit({current:x.current,history:[]},'overview')); };
   const goBackRef = useRef(goBack); goBackRef.current = goBack;
+  // Export buttons stay disabled until their list has loaded; say so instead of looking broken.
+  useEffect(() => { if(!isOpen) return; const hint='Loading data. Export works as soon as the list has loaded.'; const mark=()=>document.querySelectorAll<HTMLButtonElement>('.premium-admin button').forEach(b=>{ if(/^Export/i.test((b.textContent||'').trim())){ if(b.disabled){ if(!b.title) b.title=hint; } else if(b.title===hint) b.removeAttribute('title'); } }); mark(); const mo=new MutationObserver(mark); mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']}); return ()=>mo.disconnect(); }, [isOpen]);
   // Phone/tablet system Back button and browser Back use the same in-app history.
   useEffect(() => { if(!isOpen) return; history.pushState({udecsAdmin:1}, ''); const onPop = () => { history.pushState({udecsAdmin:1}, ''); goBackRef.current(); }; window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, [isOpen]);
 
