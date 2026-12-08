@@ -5,7 +5,7 @@ const TITLES:Record<string,string>={erp:'ERP',orders:'Orders & Logistics',hr:'HR
 async function logo(){const r=await fetch('/UDECS_Logo_Export.png');if(!r.ok)throw Error('Original logo unavailable. Export stopped.');const b=await r.blob();return new Promise<string>((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result));f.onerror=rej;f.readAsDataURL(b)});}
 const clean=(s:string|null|undefined)=>(s||'').replace(/\s+/g,' ').trim();
 const SECRET=/password|salt|secret|token|api.?key/i;
-function collect(){const root=document.querySelector('main')||document.body;const out:string[][]=[];
+function collect(){const bar=document.querySelector('[data-pageexport]');const root=(bar&&(bar.closest('main')||bar.parentElement))||document.body;const out:string[][]=[];
 root.querySelectorAll('table').forEach(t=>{if((t as HTMLElement).closest('.import-panel'))return;t.querySelectorAll('tr').forEach(tr=>{const r=Array.from(tr.children).map(c=>clean(c.textContent));if(r.some(Boolean))out.push(r)});out.push([])});
 if(!out.some(r=>r.length)){root.querySelectorAll('h1,h2,h3,p,li,label,dt,dd,td').forEach(e=>{const el=e as HTMLElement;if(el.closest('.import-panel,button,[data-pageexport]'))return;if(el.children.length>3)return;const t=clean(el.textContent);if(t&&t.length<400&&!SECRET.test(t.split(':')[0]))out.push([t])})}
 return out;}
