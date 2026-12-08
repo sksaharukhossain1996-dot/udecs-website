@@ -4,6 +4,7 @@ import {ListImport} from '../../import-stage/ListImport';
 import "../../import-stage/import.css";
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
+import {DesktopOwnerLogin} from './DesktopOwnerLogin';
 import {AdminSoftwareHealth} from './AdminSoftwareHealth';
 import { googleSignInHelp, requiresExternalGoogleBrowser, STAFF_SIGN_IN_URL } from '../../firebase/googleSignInEnvironment';
 import {AdminERP} from '../../business/AdminERP';
@@ -106,6 +107,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       setIsGoogleSigningIn(false);
     }
   };
+
+  if (!currentUser && (window as any).__UDECS_DESKTOP_ENTRY__) return <DesktopOwnerLogin onBack={onClose}/>;
 
   // If not logged in, render Login Portal
   if (!currentUser) {

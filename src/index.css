@@ -158,3 +158,10 @@
 .udecs-app-dl .udecs-app-dl-text strong{color:#173558!important}.udecs-app-dl .udecs-app-dl-text span{color:#4d6283!important}
 .udecs-app-dl a.udecs-app-dl-btn{color:#fff!important}.udecs-app-dl a.udecs-app-dl-link{color:#173558!important}
 .udecs-heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:#ffffffee;color:#c76a00;font-size:20px;line-height:34px;text-align:center;cursor:pointer;box-shadow:0 6px 14px -8px #0a1c3a;z-index:5}.udecs-heart[data-on="1"]{color:#d92d20}
+
+/* Owner sign-in screen for Android/Windows Management apps */
+.desktop-login{isolation:isolate;background:#dbe5ef}
+.desktop-login:before{content:"";opacity:.07;z-index:-1;background:url(./UDECS_Logo_Premium_Transparent.png) 50%/650px no-repeat;position:absolute;inset:0}
+.desktop-login-logo{object-fit:contain;max-width:150px;max-height:120px;margin:0 auto 12px;display:block}
+.desktop-glass{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#ffffffc2;border:1px solid #ffffffe6;box-shadow:0 20px 60px #17385b26}
+.desktop-glass .biz-input{background:#ffffffd9}
