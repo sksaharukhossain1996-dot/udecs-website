@@ -8,6 +8,7 @@ import {PublicCustomerPortal} from './customer-stage/PublicCustomerPortal';
 import React, { useState, useEffect } from 'react';
 import { readSearchIndex, readProductsByIds } from './firebase/catalogIndex';
 import './visual-redesign.css';
+import './elite-classic.css';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Navbar } from './components/store/Navbar';
 import { Hero } from './components/store/Hero';

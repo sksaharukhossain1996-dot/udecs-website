@@ -1,0 +1,19 @@
+/* Elite Classic - Design 1 "Sky Classic" (approved by owner 2026-12-08). Colours, cards and borders only. */
+.premium-admin{background:#EAF4FC!important;color:#10305A}
+.premium-admin .admin-topbar{background:#fff!important;border-bottom:2px solid #BFD8EE!important;box-shadow:0 2px 10px rgba(16,48,90,.08)!important}
+.premium-admin .admin-content,.premium-admin main{background:transparent}
+.premium-admin :is(.biz-card,.customer-stage) {border:1px solid #BFD8EE!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(16,48,90,.06)!important}
+.premium-admin .admin-module :is(article,section)[class*="rounded"]{border-color:#BFD8EE}
+.premium-admin button.management-back{border-color:#10305A!important;color:#10305A!important;background:#fff!important}
+.premium-admin button[aria-label="Close"]{border:1.5px solid #BFD8EE;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:#fff;color:#10305A}
+/* Bottom border band, matches the top bar. */
+.premium-admin::after{content:"UDECS COMMERCE SOLUTIONS  \00b7  udecs.store  \00b7  Your trust, our priority";position:fixed;left:0;right:0;bottom:0;height:30px;z-index:60;display:flex;align-items:center;justify-content:center;background:#10305A;border-top:3px solid #F58220;color:#E8F1FB;font:600 11px/1 Arial,sans-serif;letter-spacing:.8px;pointer-events:none}
+.premium-admin .admin-content,.premium-admin main{padding-bottom:42px}
+@media(max-width:760px){.premium-admin::after{font-size:9.5px;letter-spacing:.4px}.premium-admin .vision-mobile-nav{bottom:36px!important}}
+/* Premium polish: soft gradient surfaces, crisp type, gold-orange accent line under the top bar. */
+.premium-admin{background:linear-gradient(180deg,#F1F8FE 0%,#EAF4FC 45%,#E2EFFA 100%)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.premium-admin .admin-topbar{background:linear-gradient(180deg,#fff,#F6FAFE)!important;border-image:linear-gradient(90deg,#BFD8EE,#F58220 50%,#BFD8EE) 1;border-bottom-width:2px!important}
+.premium-admin :is(.biz-card,.customer-stage){background:linear-gradient(180deg,#fff,#F8FBFE)!important}
+.premium-admin h1,.premium-admin h2{letter-spacing:-.01em;color:#10305A}
+.premium-admin button.management-back,.premium-admin button[aria-label="Close"]{transition:box-shadow .15s,transform .15s}
+.premium-admin button.management-back:hover,.premium-admin button[aria-label="Close"]:hover{box-shadow:0 3px 10px rgba(16,48,90,.18);transform:translateY(-1px)}
