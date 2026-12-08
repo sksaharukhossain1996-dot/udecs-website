@@ -23,7 +23,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   onQuickBuy,
   onOpenProductModal,
 }) => {
-  const { products, catalogIndex, catalogError, addToCart, formatPrice, t, language } = useStore();
+  const { products, catalogIndex, catalogError, catalogStatus, addToCart, formatPrice, t, language } = useStore();
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const wishIds = new Set(useWishlist().map(x => x.id));
   const [searchQuery, setSearchQuery] = useState('');
@@ -119,7 +119,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 : 'bg-[#FBFAF5] text-[#565F52] border border-[#CBCFB9] hover:border-[#0F1913] hover:text-[#0F1913]'
             }`}
           >
-            {t('allProducts')} ({retailTotal})
+            {t('allProducts')} {catalogStatus==='loading' ? '' : `(${retailTotal})`}
           </button>
           <button
             onClick={() => onSelectCategory('kitchen')}
@@ -165,7 +165,9 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
         </>}
         {/* Product Cards Grid */}
-        {filteredTotal === 0 && !pageBusy && !catalogError && !pageError ? (
+        {filteredTotal === 0 && catalogStatus === 'loading' ? (
+          <div className="text-center py-16" role="status"><p className="text-[#565F52] text-sm">Loading products...</p></div>
+        ) : filteredTotal === 0 && !pageBusy && !catalogError && !pageError ? (
           <div className="text-center py-16 bg-[#FBFAF5] border border-dashed border-[#CBCFB9] rounded p-8">
             <p className="text-[#565F52] text-sm">
               {language === 'bn' ? 'কোনো পণ্য পাওয়া যায়নি।' : 'No products found matching your search criteria.'}
