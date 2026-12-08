@@ -33,11 +33,11 @@ export const COMPANY_DETAILS: CompanyInfo = {
   description: 'Authorized direct distributor and manufacturer partner for premium cookware, industrial kitchen appliances, sports fitness equipment, and wholesale container supplies.',
   socials: {
     facebook: 'https://www.facebook.com/people/Udecscom/61592413603341/',
-    instagram: 'https://www.instagram.com/udecs.in/',
+    instagram: 'https://www.instagram.com/udecs.store',
   },
   socialLinks: {
     facebook: 'https://www.facebook.com/people/Udecscom/61592413603341/',
-    instagram: 'https://www.instagram.com/udecs.in/',
+    instagram: 'https://www.instagram.com/udecs.store',
     whatsapp: '+91 9845485437',
   },
 };

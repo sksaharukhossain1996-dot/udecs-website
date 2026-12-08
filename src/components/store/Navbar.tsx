@@ -114,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         { label: t('menuWhatsApp'), href: 'https://wa.me/919845485437?text=Hi%20UDECS%2C%20I%20need%20support', external: true },
         { label: `${t('menuCall')} +91 9845485437`, href: 'tel:+919845485437' },
         { label: t('menuEmail'), href: 'mailto:udecs.store@gmail.com' },
-        { label: 'Instagram', href: 'https://www.instagram.com/udecs.in/', external: true },
+        { label: 'Instagram', href: 'https://www.instagram.com/udecs.store', external: true },
         { label: 'Facebook', href: 'https://www.facebook.com/people/Udecscom/61592413603341/', external: true },
       ],
     },

@@ -79,13 +79,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                   <Facebook className="w-4 h-4" />
                 </a>
                 <a
-                  href={company.socialLinks?.instagram || company.socials?.instagram || 'https://instagram.com'}
+                  href="https://www.instagram.com/udecs.store"
                   target="_blank"
                   rel="noreferrer"
                   className="w-8 h-8 rounded bg-white/10 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] text-white flex items-center justify-center transition-colors"
                   title="Instagram - @udecs.store"
                 >
-                  <Instagram className="w-4 h-4" />
+                  <Instagram className="w-4 h-4" /><span className="sr-only">Instagram @udecs.store</span>
                 </a>
                 <a
                   href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g, '')}`}
