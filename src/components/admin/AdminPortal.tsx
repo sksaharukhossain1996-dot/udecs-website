@@ -10,7 +10,7 @@ import {CUSTOMER_SUPPORT_ENABLED} from '../../customer-stage/featureFlags';
 import {CustomerPortalTab} from '../../customer-stage/CustomerPortalTab';
 import {AdminCRM} from '../../business/AdminCRM';
 import '../../business/business.css';
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
 import { AdminOverview } from './AdminOverview';
@@ -39,6 +39,7 @@ import {
   MessageSquare,
   ExternalLink,
   CheckCircle2,
+  X,
 } from 'lucide-react';
 
 interface AdminPortalProps {
@@ -66,7 +67,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const registerBack = useCallback((entry: LocalBack) => { setLocalBack(x => [...x, entry]); return () => setLocalBack(x => x.filter(y => y !== entry)); }, []);
   const allowLeave = () => !dirty.current || window.confirm('Leave this page? Unsaved changes will not be saved.');
   const setCurrentTab = (tab: AdminTab) => { if(tab === currentTab || !allowLeave()) return; dirty.current = false; setNavigation(x => visit(x,tab)); };
-  const goBack = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; setNavigation(x => previous(x,'overview')); };
+  const goBack = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(!navigation.history.length && currentTab==='overview'){ onClose(); return; } setNavigation(x => previous(x,'overview')); };
+  // X closes the current view: back to the Dashboard, or out to the storefront when already there.
+  const closeView = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(currentTab==='overview'){ onClose(); return; } setNavigation(x => visit({current:x.current,history:[]},'overview')); };
+  const goBackRef = useRef(goBack); goBackRef.current = goBack;
+  // Phone/tablet system Back button and browser Back use the same in-app history.
+  useEffect(() => { if(!isOpen) return; history.pushState({udecsAdmin:1}, ''); const onPop = () => { history.pushState({udecsAdmin:1}, ''); goBackRef.current(); }; window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, [isOpen]);
 
 
   const [loginError, setLoginError] = useState('');
@@ -183,7 +189,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
         {/* Executive Top Navigation Bar */}
         <header className="admin-topbar bg-white border-b border-[#CBCFB9] px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 shadow-xs gap-3">
           {/* Left: Domain Indicator & Tab Shortcuts */}
-          <div className="flex items-center gap-2.5 min-w-0"><BackButton onClick={goBack} label={localBack.at(-1)?.label || (navigation.history.length ? 'Back to previous page' : 'Back to Dashboard')}/>
+          <div className="flex items-center gap-2.5 min-w-0"><BackButton onClick={goBack} label={localBack.at(-1)?.label || (navigation.history.length ? 'Back to previous page' : currentTab==='overview' ? 'Back to storefront' : 'Back to Dashboard')}/>
             <button
               onClick={() => setCurrentTab('website_control')}
               className="flex items-center gap-1.5 bg-[#E4E8D9] hover:bg-[#d8dcce] px-2.5 py-1 rounded border border-[#CBCFB9] text-xs transition-colors cursor-pointer group"
@@ -247,6 +253,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Storefront</span>
+            </button>
+            <button
+              onClick={closeView}
+              className="text-[#565F52] hover:text-[#0F1913] p-1.5 rounded hover:bg-slate-100 flex items-center"
+              title="Close this view" aria-label="Close"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </header>
