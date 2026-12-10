@@ -233,3 +233,9 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .auth-app .auth-code{letter-spacing:12px}
 .auth-row .auth-link{font-size:12.5px;line-height:1.4;padding:11px 4px}
 .auth-app .app-btn{font-family:inherit;letter-spacing:0}
+/* Profile panels: the shared .app-panel>div flex rule must not flatten these blocks. */
+.profile .app-panel>.sec-block,.profile .app-panel>.pin-lock{display:block!important;border-bottom:0!important;justify-content:flex-start!important;padding:12px 0 0}
+.profile .sec-block .prof-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.profile .sec-block .app-btn,.profile .pin-lock .app-btn{width:100%;margin-top:6px}
+.profile .sec-block .prof-f{margin-bottom:8px}
+.profile .pin-lock .pin-unlock{display:flex!important;justify-content:flex-start!important;gap:8px}
