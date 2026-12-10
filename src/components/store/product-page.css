@@ -39,7 +39,8 @@
 .pdp-mrp{font-size:14px;color:#7C93B0;text-decoration:line-through}
 .pdp-off{font-size:14px;font-weight:700;color:#B4571A}
 .pdp-incl{font-size:12px;color:#5C7797}
-.pdp-taxline{margin:0 0 6px;font-size:12px;color:#5C7797}
+.pdp-taxline{margin:0 0 4px;font-size:12px;color:#5C7797;overflow-wrap:anywhere}
+.pdp-sku{margin:0 0 6px;font-size:12px;color:#5C7797;overflow-wrap:anywhere;word-break:break-word}
 .pdp-wholesale{margin:6px 0 0;font-size:13px;color:#233F66;background:#DBEBF8;border:1px solid #C6DCF0;border-radius:8px;padding:8px 10px;display:inline-block}
 
 /* buy box */
@@ -84,7 +85,7 @@
   .pdp-grid{grid-template-columns:340px minmax(0,1fr) 280px}
 }
 @media(max-width:760px){
-  .pdp-wrap{padding:10px 12px 84px}
+  .pdp-wrap{padding:10px 12px calc(96px + env(safe-area-inset-bottom))}
   .pdp-grid{grid-template-columns:1fr;grid-template-areas:"gallery" "head" "buy" "body";gap:14px}
   .pdp-gallery{position:static;flex-direction:column-reverse}
   .pdp-thumbs{flex-direction:row;width:auto}
