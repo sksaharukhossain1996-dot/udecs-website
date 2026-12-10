@@ -281,7 +281,9 @@ export const AdminOrders: React.FC = () => {
               {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-[#565F52]">
-                    No orders found matching the filter criteria.
+                    {!archiveReady
+                      ? 'Order list hidden because archive state could not be verified' + (archiveError ? ': ' + archiveError : '.')
+                      : 'No orders found matching the filter criteria.'}
                   </td>
                 </tr>
               ) : (

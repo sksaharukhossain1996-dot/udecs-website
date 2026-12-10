@@ -1,8 +1,14 @@
 import { Order } from '../types';
 const DEMO_IDS = new Set(['UDECS-ORD-9842', 'UDECS-ORD-9843', 'UDECS-ORD-9844', 'UDECS-ORD-3823']);
+// Test orders placed through the normal checkout get a random UDECS-ORD-<uuid> id, so the id
+// prefix check above never catches them. Mark them by what the operator typed instead.
+const NON_COMMERCIAL_NAME = /^(test|demo|smoke|dummy)(\b|\s)/i;
+const DO_NOT_DISPATCH = /\bdo not dispatch\b/i;
 export function isDemoOrTestOrder(order: Order): boolean {
   const data = order as Order & Record<string, any>;
+  const customerName = String(order.customerName ?? '').trim();
   return DEMO_IDS.has(order.id) || /^(TEST|SMOKE|DEMO)[_-]/i.test(order.id) ||
+    NON_COMMERCIAL_NAME.test(customerName) || DO_NOT_DISPATCH.test(customerName) ||
     data.isDemo === true || data.isTest === true || data.testMode === true ||
     data.gatewayVerification === true || data.nonDelivery === true ||
     [data.source, data.environment, data.kind, data.mode, data.orderType].some(v => typeof v === 'string' && /^(demo|test|mock|sandbox)$/i.test(v));
