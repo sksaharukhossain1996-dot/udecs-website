@@ -154,3 +154,74 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .smart-tiles button small,.smart-tiles .smart-photo small{color:#ffffffa6!important;font-size:10.5px!important}
 .smart:after{background:linear-gradient(100deg,transparent,rgba(255,236,185,.18),transparent)!important}
 /* v3 deploy 2 */
+
+/* ===== Sign-up and log-in (Gmail OTP / WhatsApp OTP, password, 4-digit PIN) ===== */
+.auth-app{background:#f7f4ee}
+.auth-shell{max-width:520px;margin:0 auto;padding:0 0 34px;min-height:100dvh;display:flex;flex-direction:column}
+.auth-top{padding:calc(22px + env(safe-area-inset-top)) 20px 4px}
+.auth-brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.6px;color:#172641;font-weight:700}
+.auth-brand img{width:40px;height:40px;border-radius:11px;box-shadow:0 4px 12px #17264122}
+.auth-brand b{font-weight:800}
+.auth-hero{margin:14px 16px 0;padding:24px 20px 22px;border-radius:22px;background:linear-gradient(140deg,#1c4a7e,#102b4d);color:#fff;box-shadow:0 12px 30px #102c5024}
+.auth-hero h1{font-size:25px;line-height:1.15;margin:0 0 8px;letter-spacing:-.6px}
+.auth-hero p{margin:0;font-size:13px;line-height:1.55;color:#c6d9ee}
+.auth-hero ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:11px}
+.auth-hero li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#e8f1fa}
+.auth-hero li svg{color:#ffb04a;flex:0 0 auto}
+.auth-actions{padding:20px 16px 0;display:grid;gap:11px}
+.auth-actions .app-btn{margin-top:0}
+.auth-link{background:none;border:0;color:#2a5f9e;font-size:13px;font-weight:600;padding:11px;text-align:center;width:100%}
+.auth-link:disabled{color:#9aa8b8}
+.auth-bar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;border-bottom:1px solid #e8e0d3;background:#fff}
+.auth-bar button{background:none;border:0;color:#172641;padding:8px;min-height:44px;display:grid;place-items:center}
+.auth-bar h2{font-size:16px;margin:0;font-weight:750;letter-spacing:-.2px}
+.auth-step{position:absolute;right:20px;font-size:11px;color:#647086}
+.auth-bar{position:relative}
+.auth-body{padding:18px 18px 0;display:flex;flex-direction:column;gap:2px}
+.auth-lead{font-size:13px;line-height:1.6;color:#41556e;margin:2px 0 16px}
+.auth-field{display:block;margin-bottom:14px;font-size:12px;color:#647086;font-weight:600}
+.auth-field>span{display:block;margin-bottom:6px}
+.auth-field input,.auth-field select,.auth-select{width:100%;box-sizing:border-box;border:1px solid #dcd5c7;border-radius:12px;padding:13px 13px;font-size:15px;background:#fff;color:#172641;font-weight:400;min-height:48px}
+.auth-field input:focus,.auth-field select:focus{outline:2px solid #2a5f9e;outline-offset:1px;border-color:#2a5f9e}
+.auth-field small{display:block;margin-top:5px;font-size:11px;color:#7c8ba0;font-weight:400;line-height:1.45}
+.auth-field .phone-field select{min-height:48px}
+.auth-input{border:1px solid #dcd5c7;border-radius:12px;padding:13px;font-size:15px;min-height:48px;width:100%;box-sizing:border-box}
+.auth-secret{position:relative;display:flex;align-items:center}
+.auth-secret input{flex:1;padding-right:48px}
+.auth-secret button{position:absolute;right:4px;background:none;border:0;color:#647086;padding:10px;min-height:44px;display:grid;place-items:center}
+.auth-dots{display:flex;gap:7px;margin-top:9px}
+.auth-dots i{width:26px;height:4px;border-radius:3px;background:#e2dbcd;display:block}
+.auth-dots i.on{background:#e07d14}
+.auth-code{width:100%;box-sizing:border-box;text-align:center;font-size:30px;font-weight:800;letter-spacing:14px;padding:16px 10px 16px 24px;border:1px solid #dcd5c7;border-radius:14px;background:#fff;color:#172641;margin-bottom:6px}
+.auth-code:focus{outline:2px solid #2a5f9e;outline-offset:1px}
+.auth-row{display:flex;justify-content:space-between;gap:8px;margin-top:2px}
+.auth-row .auth-link{width:auto;flex:1}
+.auth-err{color:#b3261e;font-size:12.5px;line-height:1.5;margin:10px 0 0;background:#fdecea;border:1px solid #f6cdc8;border-radius:10px;padding:10px 12px}
+.auth-ok{color:#1d7a46;font-size:12.5px;display:flex;align-items:center;gap:6px;margin:10px 0 0}
+.auth-note{font-size:11.5px;color:#7c8ba0;line-height:1.5;margin:2px 0 14px}
+.auth-fine{font-size:11px;color:#8b99a6;line-height:1.5;margin:12px 0 0;text-align:center}
+.auth-rules{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:7px}
+.auth-rules li{font-size:12px;color:#8b99a6;padding-left:22px;position:relative}
+.auth-rules li:before{content:"";position:absolute;left:0;top:4px;width:13px;height:13px;border-radius:50%;border:1.5px solid #d3cabc}
+.auth-rules li.ok{color:#1d7a46}
+.auth-rules li.ok:before{background:#1d7a46;border-color:#1d7a46;box-shadow:inset 0 0 0 2px #fff}
+.auth-safe{border:1px solid #e8e0d3;background:#fdfbf6;border-radius:14px;padding:13px 14px;margin:4px 0 14px}
+.auth-safe b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#172641;margin-bottom:7px}
+.auth-safe b svg{color:#bd6506}
+.auth-safe ul{margin:0;padding-left:16px;display:grid;gap:5px}
+.auth-safe li{font-size:11.5px;line-height:1.5;color:#647086}
+.auth-tabs{display:flex;gap:6px;padding:14px 16px 0}
+.auth-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #e8e0d3;background:#fff;border-radius:12px;padding:11px 6px;font-size:12px;font-weight:650;color:#647086;min-height:44px}
+.auth-tabs button.on{background:#172641;border-color:#172641;color:#fff}
+.auth-app .app-btn{margin-top:6px}
+.auth-app .auth-body .app-btn{margin-top:10px}
+@media(max-width:400px){.auth-code{letter-spacing:10px;font-size:26px;padding-left:18px}}
+.pin-lock{border:1px solid #f0d9b5;background:#fff8ec;border-radius:12px;padding:12px 13px;margin-bottom:12px}
+.pin-lock b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#8a5310}
+.pin-lock p{font-size:11.5px!important;color:#8a6a3c!important;margin:6px 0 10px!important;line-height:1.5!important}
+.pin-unlock{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pin-unlock input{flex:1;min-width:140px;border:1px solid #e0d3b8;border-radius:10px;padding:11px;font-size:14px}
+.pin-unlock .app-btn{width:auto;margin-top:0;padding:11px 18px;min-height:44px}
+.sec-block{border-top:1px solid #efe9dd;padding-top:12px;margin-top:12px}
+.sec-block b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#172641;margin-bottom:9px}
+.sec-block .app-btn{margin-top:4px}
