@@ -9,6 +9,9 @@ import{PhoneField,phoneValid,splitPhone}from'./PhoneField';
 // Firebase account, so a customer who signs up on udecs.store can sign in here.
 const API='https://udecs-orders-api.sksaharukhossain1996.workers.dev';
 const SESSION='udecs_app_session';
+// Both OTP routes enforce a 60-second resend cooldown on the order service.
+const OTP_RESEND_MS=60_000;
+const remainingSeconds=(deadline:number)=>Math.max(0,Math.ceil((deadline-Date.now())/1000));
 type Method='otp'|'password'|'pin'|'google';
 type Session={method:Method;at:number};
 export const readSession=():Session|null=>{try{const v=JSON.parse(sessionStorage.getItem(SESSION)||'null');return v&&v.method?v:null}catch{return null}};
@@ -145,8 +148,8 @@ function SignUp({onBack,onCode}:{onBack:()=>void;onCode:()=>void}){
 // ---------- 3. code entry ----------
 function CodeStep({onBack,onVerified}:{onBack:()=>void;onVerified:(next:'password'|'pin'|'app')=>void}){
  const info=React.useMemo<{name:string;phone:string;email:string;channel:'gmail'|'whatsapp';login?:boolean}|null>(()=>{try{return JSON.parse(sessionStorage.getItem('udecs_signup')||'null')}catch{return null}},[]);
- const[code,setCode]=useState('');const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const[wait,setWait]=useState(30);
- useEffect(()=>{if(wait<=0)return;const t=setTimeout(()=>setWait(w=>w-1),1000);return()=>clearTimeout(t)},[wait]);
+ const[code,setCode]=useState('');const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const[resendAt,setResendAt]=useState(()=>Date.now()+OTP_RESEND_MS);const[wait,setWait]=useState(60);
+ useEffect(()=>{const tick=()=>setWait(remainingSeconds(resendAt));tick();if(remainingSeconds(resendAt)===0)return;const t=setInterval(()=>{tick();if(remainingSeconds(resendAt)===0)clearInterval(t)},250);return()=>clearInterval(t)},[resendAt]);
  const dest=info?(info.channel==='gmail'?info.email:info.phone):'your phone';
  const verify=async()=>{
   setErr('');
@@ -166,13 +169,14 @@ function CodeStep({onBack,onVerified}:{onBack:()=>void;onVerified:(next:'passwor
   try{
    if(info?.channel==='whatsapp')await post('/api/auth/wa-otp/start',{phone:info.phone});
    else await post('/api/auth/em-otp/start',{email:info?.email});
-   setWait(30);setCode('');
+   setResendAt(Date.now()+OTP_RESEND_MS);setWait(60);setCode('');
   }catch(e:any){setErr(e?.message||'The code could not be sent again.')}finally{setBusy(false)}
  };
  return <div className="auth-shell">
   <header className="auth-bar"><button aria-label="Back" onClick={onBack}><ArrowLeft/></button><h2>Enter your code</h2></header>
   <div className="auth-body">
    <p className="auth-lead">We sent a 6-digit code to <b>{dest}</b> on {info?.channel==='whatsapp'?'WhatsApp':'Gmail'}.</p>
+   <p className="auth-note">{info?.channel==='whatsapp'?'Use the code from the newest WhatsApp message.':'Use the code from the newest email.'} Older codes no longer work after a resend.</p>
    <CodeInput value={code} onChange={setCode}/>
    {err&&<p role="alert" className="auth-err">{err}</p>}
    <button className="app-btn" disabled={busy||code.length!==6} onClick={verify}>{busy?'Checking…':'Verify and continue'}</button>
