@@ -98,3 +98,42 @@ export async function customerRefreshUser(){
  const u=customerAuth.currentUser;if(!u)throw Error('Sign in first.');
  await u.reload();await u.getIdToken(true);return u;
 }
+
+// Email OTP sign-in: the order service emails a 6-digit code from otp@udecs.store
+// and returns a Firebase custom token after it verifies. Free, capped per day.
+export async function customerEmailOtpStart(email:string){
+ const value=email.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value))throw Error('Enter your email address.');
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/em-otp/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:value})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(typeof d?.error==='string'?d.error:'The code could not be emailed. Try the WhatsApp code instead.');
+}
+export async function customerEmailOtpVerify(email:string,code:string){
+ const value=code.trim();
+ if(!/^[0-9]{6}$/.test(value))throw Error('Enter the 6-digit code.');
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/em-otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),code:value})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||typeof d?.token!=='string')throw Error(typeof d?.error==='string'?d.error:'That code did not match. Check the email and try again.');
+ await setPersistence(customerAuth,browserSessionPersistence);
+ const user=(await signInWithCustomToken(customerAuth,d.token)).user;
+ return {user,isNew:d?.isNew===true,hasPin:d?.hasPin===true};
+}
+// 4-digit PIN for returning sign-in. Set after a verified sign-in, used later
+// with the mobile number or the email. The server locks after wrong tries.
+export async function customerPinSet(pin:string){
+ const user=customerAuth.currentUser;
+ if(!user)throw Error('Sign in first.');
+ if(!/^[0-9]{4}$/.test(pin.trim()))throw Error('Choose a 4-digit PIN.');
+ const token=await user.getIdToken();
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/pin/set',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({pin:pin.trim()})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(typeof d?.error==='string'?d.error:'The PIN could not be saved.');
+}
+export async function customerPinLogin(who:{phone?:string;email?:string},pin:string){
+ if(!/^[0-9]{4}$/.test(pin.trim()))throw Error('Enter your 4-digit PIN.');
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/pin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...(who.phone?{phone:who.phone.trim()}:{}),...(who.email?{email:who.email.trim()}:{}),pin:pin.trim()})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||typeof d?.token!=='string')throw Error(typeof d?.error==='string'?d.error:'That PIN did not match.');
+ await setPersistence(customerAuth,browserSessionPersistence);
+ return (await signInWithCustomToken(customerAuth,d.token)).user;
+}
