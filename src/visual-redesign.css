@@ -134,7 +134,7 @@
 .visual-store>main>section:first-child a[href="#wholesale"]{background:#ffffff!important;border-color:#a9c4de!important;color:#233F66!important}
 .visual-store>main>section:first-child a[href="#wholesale"] :is(span,svg){color:#233F66!important}
 .visual-store>main>section:first-child .udecs-app-dl{background:#ffffff!important;border-color:#bfd5ea!important}
-.visual-store>main>section:first-child .udecs-app-dl :is(strong,span,a){color:#233F66!important}
+.visual-store>main>section:first-child .udecs-app-dl :is(strong,span){color:#233F66!important}
 .visual-store footer{background:#233F66!important}
 
 /* Four-line trust strip under the hero */
@@ -151,3 +151,4 @@
 .visual-store>main>section:first-child .udecs-app-dl-btn{background:#233F66!important;color:#ffffff!important;border-color:#233F66!important}
 .visual-store>main>section:first-child .udecs-app-dl-link{color:#233F66!important}
 .visual-store>main>section:first-child .udecs-app-dl-btn :is(span,b,strong),.visual-store>main>section:first-child .udecs-app-dl-btn{color:#ffffff!important}
+.visual-store>main>section:first-child .udecs-app-dl a.udecs-app-dl-btn,.visual-store>main>section:first-child .udecs-app-dl a.udecs-app-dl-btn *{color:#ffffff!important;background:#233F66!important}
