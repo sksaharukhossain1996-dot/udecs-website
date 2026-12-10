@@ -275,6 +275,11 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </button>
             </div>
 
+            <div className="sky-payline">
+              <b>Payment on UDECS Pay</b>
+              <span>UPI, cards and net banking. Receipt comes from UDECS Pay.</span>
+            </div>
+
             {/* Trust highlights */}
             <div className="mt-5 pt-3 border-t border-[#CBCFB9]/60 flex items-center justify-between flex-wrap gap-2 text-[11px] text-[#565F52]">
               <span className="flex items-center gap-1">
