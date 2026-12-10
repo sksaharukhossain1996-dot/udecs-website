@@ -1,5 +1,5 @@
 import {getApps,initializeApp} from 'firebase/app';
-import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from 'firebase/auth';
+import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail} from 'firebase/auth';
 import {getFirestore} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 // Named client isolates customer sign-in from the existing staff listener/provider.
@@ -49,6 +49,26 @@ export async function customerConfirmPhoneCode(code:string){
  const user=(await phoneConfirmation.confirm(value)).user;
  phoneConfirmation=null;
  return user;
+}
+
+// WhatsApp OTP sign-in: the order service sends the code on WhatsApp and returns
+// a Firebase custom token after it verifies. No SMS and no reCAPTCHA involved.
+const ORDER_ORIGIN='https://udecs-orders-api.sksaharukhossain1996.workers.dev';
+export async function customerWhatsAppOtpStart(phoneE164:string){
+ const value=phoneE164.trim();
+ if(!/^\+[1-9][0-9]{6,14}$/.test(value))throw Error('Enter your mobile number with country code, like +919876543210.');
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/wa-otp/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:value})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(typeof d?.error==='string'?d.error:'OTP could not be sent. Try again.');
+}
+export async function customerWhatsAppOtpVerify(phoneE164:string,code:string,email?:string){
+ const value=code.trim();
+ if(!/^[0-9]{6}$/.test(value))throw Error('Enter the 6-digit OTP.');
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/wa-otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:phoneE164.trim(),code:value,...(email&&email.trim()?{email:email.trim()}:{})})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||typeof d?.token!=='string')throw Error(typeof d?.error==='string'?d.error:'OTP did not match. Check the code and try again.');
+ await setPersistence(customerAuth,browserSessionPersistence);
+ return (await signInWithCustomToken(customerAuth,d.token)).user;
 }
 
 // Own-password sign-in (free). New accounts must verify their email before details can be saved.
