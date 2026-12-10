@@ -126,7 +126,7 @@ function SignUp({onBack,onCode}:{onBack:()=>void;onCode:()=>void}){
   <header className="auth-bar"><button aria-label="Back" onClick={onBack}><ArrowLeft/></button><h2>Create your account</h2></header>
   <div className="auth-body">
    <Field label="Full name"><input value={name} onChange={e=>setName(e.target.value)} autoComplete="name" placeholder="Your name"/></Field>
-   <Field label="Mobile number" hint="Used for delivery updates and the WhatsApp code."><PhoneField value={phone} onChange={setPhone} inputClassName="auth-input"/></Field>
+   <Field label="Mobile number" hint="Used for delivery updates and the WhatsApp code."><PhoneField value={phone} onChange={setPhone} inputClassName="auth-input" plain/></Field>
    <Field label="Gmail address" hint="Your orders, invoice and the email code come here."><input value={email} onChange={e=>setEmail(e.target.value)} inputMode="email" autoComplete="email" placeholder="you@gmail.com"/></Field>
    <Field label="Send my code on">
     <select value={channel} onChange={e=>setChannel(e.target.value as any)} className="auth-select">
@@ -321,7 +321,7 @@ function LoginStep({onBack,onSignedIn,onOtp}:{onBack:()=>void;onSignedIn:()=>voi
    {tab==='otp'&&<>
     <p className="auth-lead">Log in with a one-time code on your Gmail or WhatsApp. No password needed.</p>
     <Field label="Gmail address"><input value={email} onChange={e=>setEmail(e.target.value)} inputMode="email" autoComplete="email" placeholder="you@gmail.com"/></Field>
-    <Field label="Mobile number"><PhoneField value={phone} onChange={setPhone} inputClassName="auth-input"/></Field>
+    <Field label="Mobile number"><PhoneField value={phone} onChange={setPhone} inputClassName="auth-input" plain/></Field>
     <Field label="Send my code on"><select value={channel} onChange={e=>setChannel(e.target.value as any)} className="auth-select"><option value="gmail">Gmail OTP (free) — default</option><option value="whatsapp">WhatsApp OTP — on my mobile</option></select></Field>
     <button className="app-btn" disabled={busy} onClick={sendCode}>{busy?'Sending…':'Send me a code'}</button>
    </>}

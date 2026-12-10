@@ -225,3 +225,11 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .sec-block{border-top:1px solid #efe9dd;padding-top:12px;margin-top:12px}
 .sec-block b{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#172641;margin-bottom:9px}
 .sec-block .app-btn{margin-top:4px}
+/* Auth screens: use the app's own sans face, whatever the page inherited. */
+.auth-app,.auth-app h1,.auth-app h2,.auth-app button,.auth-app input,.auth-app select,.auth-app p,.auth-app li,.auth-app small,.auth-app b,.auth-app span{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+.auth-app h1{font-weight:800;letter-spacing:-.5px}
+.auth-bar h2{font-weight:750}
+.auth-app .auth-code:focus-visible{outline:2px solid #b88a3b;outline-offset:2px}
+.auth-app .auth-code{letter-spacing:12px}
+.auth-row .auth-link{font-size:12.5px;line-height:1.4;padding:11px 4px}
+.auth-app .app-btn{font-family:inherit;letter-spacing:0}
