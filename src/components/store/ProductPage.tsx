@@ -51,6 +51,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
     return out;
   }, [product.description]);
 
+  // The short line under the price. Kept to two facts so it never wraps mid-value
+  // on a 390px screen; the SKU gets its own line.
+  const metaParts: string[] = [];
+  if (gst > 0) metaParts.push('GST ' + gst + '% included');
+  if (product.hsn) metaParts.push('HSN ' + product.hsn);
+
   // Only rows with a real value. A missing value drops the row and its label -
   // never print "not recorded" at a customer.
   const specRows: [string, string][] = [];
@@ -142,10 +148,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
               )}
               <span className="pdp-incl">Inclusive of all taxes</span>
             </div>
-            <p className="pdp-taxline">
-              GST {gst}% included · HSN {product.hsn}
-              {product.sku ? ' · SKU ' + product.sku : ''}
-            </p>
+            {metaParts.length > 0 && <p className="pdp-taxline">{metaParts.join(' · ')}</p>}
+            {product.sku && <p className="pdp-sku">SKU {product.sku}</p>}
             {wholesale > 0 && wholesale < price && (
               <p className="pdp-wholesale">
                 Wholesale price {formatPrice(wholesale)} per piece from {product.minWholesaleQty} pieces
