@@ -123,3 +123,31 @@
 
 .management-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:80px;padding:8px 12px;border:1px solid #ba934d;border-radius:9px;background:#fffdf7;color:#17385b;font-size:14px;font-weight:700;flex-shrink:0;cursor:pointer}.management-back:hover{background:#f8edd9}.management-back:focus-visible{outline:3px solid #2770a7;outline-offset:2px}.management-back:disabled{opacity:.5;cursor:default}@media(max-width:640px){.premium-admin .admin-topbar{flex-wrap:wrap;gap:6px}.premium-admin .admin-topbar>div{max-width:100%}.premium-admin .admin-topbar>div:last-child{margin-left:auto}.premium-admin .admin-topbar button[title='Click to view Live Domain Activation & DNS Status']{display:none}}
 .premium-admin .admin-topbar button.management-back{min-height:44px!important;padding:8px 12px!important;font-size:14px!important}
+
+/* Brand kit v2 (10 Dec 2026) - owner-approved previews: pale sky-navy field, navy ink, one orange action colour. */
+.visual-store{background:#E4F1FA!important;color:#233F66!important}
+.visual-store>main>section:first-child{background:#DBEBF8!important;box-shadow:none!important;border-bottom:1px solid #c9dcef!important}
+.visual-store>main>section:first-child :is(h1,h1 span,p,b,strong,span){color:#233F66!important;text-shadow:none!important}
+.visual-store>main>section:first-child [class*="bg-[#E4E8D9]"]{background:#ffffff!important;border-color:#bfd5ea!important;color:#233F66!important}
+.visual-store>main>section:first-child a[href="#products"]{background:#F08409!important;border:1px solid #F08409!important;color:#ffffff!important;box-shadow:0 6px 14px rgba(240,132,9,.28)!important}
+.visual-store>main>section:first-child a[href="#products"] :is(span,svg){color:#ffffff!important}
+.visual-store>main>section:first-child a[href="#wholesale"]{background:#ffffff!important;border-color:#a9c4de!important;color:#233F66!important}
+.visual-store>main>section:first-child a[href="#wholesale"] :is(span,svg){color:#233F66!important}
+.visual-store>main>section:first-child .udecs-app-dl{background:#ffffff!important;border-color:#bfd5ea!important}
+.visual-store>main>section:first-child .udecs-app-dl :is(strong,span,a){color:#233F66!important}
+.visual-store footer{background:#233F66!important}
+
+/* Four-line trust strip under the hero */
+.visual-store .sky-trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#c9dcef;border:1px solid #c9dcef;border-radius:12px;overflow:hidden;margin-top:26px}
+.visual-store .sky-trust>div{background:#ffffff;padding:14px 16px}
+.visual-store .sky-trust b{display:block;font-size:13px;font-weight:800;color:#233F66;letter-spacing:.01em}
+.visual-store .sky-trust span{display:block;font-size:12px;color:#5C6B7F;margin-top:2px}
+@media(max-width:650px){.visual-store .sky-trust{grid-template-columns:1fr 1fr;margin-top:18px}.visual-store .sky-trust>div{padding:11px 12px}.visual-store .sky-trust b{font-size:12px}.visual-store .sky-trust span{font-size:11px}}
+
+/* Payment line under the buy buttons on the product page */
+.visual-store .sky-payline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #d5e2f0;font-size:12px;color:#3B5372;line-height:1.45}
+.visual-store .sky-payline b{color:#233F66;font-weight:700}
+@media(max-width:650px){.visual-store .sky-payline{font-size:11px}}
+.visual-store>main>section:first-child .udecs-app-dl-btn{background:#233F66!important;color:#ffffff!important;border-color:#233F66!important}
+.visual-store>main>section:first-child .udecs-app-dl-link{color:#233F66!important}
+.visual-store>main>section:first-child .udecs-app-dl-btn :is(span,b,strong),.visual-store>main>section:first-child .udecs-app-dl-btn{color:#ffffff!important}
