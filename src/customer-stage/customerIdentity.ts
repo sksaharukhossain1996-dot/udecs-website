@@ -1,12 +1,14 @@
 import {getApps,initializeApp} from 'firebase/app';
 import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail,updatePassword} from 'firebase/auth';
-import {getFirestore} from 'firebase/firestore';
+import {initializeFirestore} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 // Named client isolates customer sign-in from the existing staff listener/provider.
 const name='udecs-customer-stage';
 const app=getApps().find(a=>a.name===name)||initializeApp(firebaseConfig,name);
 export const customerAuth=getAuth(app);
-export const customerDb=getFirestore(app,(firebaseConfig as any).firestoreDatabaseId);
+// Same long-polling fallback as the main store client: networks, WebViews and proxies that block
+// Firestore's streaming channel otherwise leave the customer profile read failing with "client is offline".
+export const customerDb=initializeFirestore(app,{experimentalAutoDetectLongPolling:true},(firebaseConfig as any).firestoreDatabaseId);
 export async function customerSignIn(){
  await setPersistence(customerAuth,browserSessionPersistence);
  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
