@@ -14,14 +14,15 @@ export function CustomerPinLogin(){
   }catch(err){setError(err instanceof Error?err.message:'That PIN did not match. Use an OTP to log in and reset it.')}
   finally{setBusy(false)}
  };
- return <div className="customer-phone-login">
-  <p><strong>3. 4-digit PIN</strong> - for returning customers, no code needed.</p>
+ return <section className="customer-stage">
+  <h2>3. Log in with your 4-digit PIN</h2>
+  <p>For returning customers. No code needed.</p>
   <label>Mobile number or email<input maxLength={120} autoComplete="username" value={ident} onChange={e=>setIdent(e.target.value)} placeholder="+919876543210 or you@example.com"/></label>
   <label>4-digit PIN<input inputMode="numeric" type="password" maxLength={4} autoComplete="current-password" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} placeholder="••••"/></label>
   <button type="button" onClick={()=>submit()} disabled={busy||pin.length!==4||!ident.trim()}>{busy?'Checking...':'Log in with PIN'}</button>
   <p className="text-xs">5 wrong tries locks the PIN for 15 minutes. 10 wrong tries switches it off, and you reset it with a new code.</p>
   {error&&<p role="alert">{error}</p>}
- </div>;
+ </section>;
 }
 
 // Shown right after a first sign-in: set your own password, then the PIN.
