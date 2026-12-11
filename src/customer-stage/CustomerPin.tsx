@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {customerSetPassword,customerPinSet,customerPinLogin,customerAuth} from './customerIdentity';
+import {customerSetPassword,customerPinSet,customerPinLogin,customerAuth,watchCustomerIdentity} from './customerIdentity';
 
 // 4-digit PIN sign-in for returning customers. Same server and same rules as the
 // UDECS for You app: 5 wrong tries locks 15 minutes, 10 switches the PIN off and
@@ -31,6 +31,8 @@ export function CustomerSecuritySetup(){
  // Only for an account that still has no password of its own, and only until the
  // customer sets one or dismisses the prompt for this session.
  const forced=()=>typeof window!=='undefined'&&window.location.hash==='#setup';
+ const [me,setMe]=useState<string|null>(customerAuth.currentUser?.uid||null);
+ useEffect(()=>watchCustomerIdentity(u=>setMe(u?.uid||null)),[]);
  const [hidden,setHidden]=useState(()=>{
   if(forced())return false;
   const u=customerAuth.currentUser;
@@ -66,7 +68,7 @@ export function CustomerSecuritySetup(){
   catch(err){setError(err instanceof Error?err.message:'The PIN could not be saved.')}
   finally{setBusy(false)}
  };
- if(hidden)return null;
+ if(hidden||!me)return null;
  if(step==='done')return <section className="customer-stage"><h2>Sign-in is ready</h2>
   <p>{note||'You can set a password and a PIN later from this page.'}</p></section>;
  return <section className="customer-stage">
