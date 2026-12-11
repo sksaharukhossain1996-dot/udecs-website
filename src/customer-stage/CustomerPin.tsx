@@ -39,7 +39,7 @@ export function CustomerSecuritySetup(){
  useEffect(()=>{
   const u=customerAuth.currentUser;
   if(!u)return;
-  if(u.providerData.some(p=>p.providerId==='password'))setHidden(true);
+  setHidden(u.providerData.some(p=>p.providerId==='password')||sessionStorage.getItem('udecs-security-prompt')==='skip');
  },[]);
  const [step,setStep]=useState<'password'|'pin'|'done'>('password');
  const [pw,setPw]=useState(''),[pw2,setPw2]=useState(''),[pin,setPin]=useState(''),[pin2,setPin2]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
