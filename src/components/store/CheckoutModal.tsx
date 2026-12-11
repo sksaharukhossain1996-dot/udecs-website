@@ -444,8 +444,8 @@ GSTIN: ${formData.gstin || 'not provided'}`;
                   </h4>
 
                   <div className="space-y-2">
-                    {UDECS_PAY_PREVIEW&&!gatewayVerification&&<label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='udecspay'} onChange={()=>setPaymentMethod('udecspay')}/><span><b>UDECS Pay</b> - UPI, cards and net banking on our own payment page (pay.udecs.store). Review final total before paying.</span></label>}
-                    <label className="flex items-center gap-3 p-3 bg-white border rounded"><input type="radio" name="payment" checked={gatewayVerification||paymentMethod==='payu'} onChange={()=>setPaymentMethod('payu')}/><span>PayU - UPI, cards and net banking. Review final total before paying.</span></label>
+                    {UDECS_PAY_PREVIEW&&!gatewayVerification&&<label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='udecspay'} onChange={()=>setPaymentMethod('udecspay')}/><span><b>UDECS Pay</b> - UPI, cards and net banking on our own payment page (pay.udecs.store). A 3% shopping charge applies. Review final total before paying.</span></label>}
+                    <label className="flex items-center gap-3 p-3 bg-white border rounded"><input type="radio" name="payment" checked={gatewayVerification||paymentMethod==='payu'} onChange={()=>setPaymentMethod('payu')}/><span>PayU - UPI, cards and net banking. A 3% shopping charge applies. Review final total before paying.</span></label>
                     <label className={gatewayVerification?"hidden":"flex items-center gap-3 p-3 bg-white border border-[#CC9A2E] rounded cursor-pointer"}>
                       <input
                         type="radio"
@@ -465,12 +465,12 @@ Verification required
                           </span>
                         </div>
                         <p className="text-[11px] text-[#565F52]">
-                          Scan the PayU merchant QR after saving your order. Payment stays pending until verified.
+                          Scan the PayU merchant QR after saving your order. Payment stays pending until verified. A 3% shopping charge applies.
                         </p>
                       </div>
                     </label>
 
-                    {!gatewayVerification && <label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='cod'} onChange={()=>setPaymentMethod('cod')} className="accent-[#CC9A2E]"/><span><b>Cash on Delivery (COD)</b> - pay cash when the order arrives. The seller confirms your order before dispatch. COD charge is shown in the total.</span></label>}
+                    {!gatewayVerification && <label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='cod'} onChange={()=>setPaymentMethod('cod')} className="accent-[#CC9A2E]"/><span><b>Cash on Delivery (COD)</b> - pay cash when the order arrives. The seller confirms your order before dispatch. A flat &#8377;95 COD charge applies, plus the 3% shopping charge, both shown in the total.</span></label>}
                   </div>
                 </div>
               </div>
