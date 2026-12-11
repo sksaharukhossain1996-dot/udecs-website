@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {customerSetPassword,customerPinSet,customerPinLogin,customerAuth} from './customerIdentity';
 
 // 4-digit PIN sign-in for returning customers. Same server and same rules as the
@@ -28,6 +28,19 @@ export function CustomerPinLogin(){
 // Shown right after a first sign-in: set your own password, then the PIN.
 // Both can be skipped and done later from the same place.
 export function CustomerSecuritySetup(){
+ // Only for an account that still has no password of its own, and only until the
+ // customer sets one or dismisses the prompt for this session.
+ const [hidden,setHidden]=useState(()=>{
+  const u=customerAuth.currentUser;
+  if(!u)return true;
+  if(u.providerData.some(p=>p.providerId==='password'))return true;
+  return sessionStorage.getItem('udecs-security-prompt')==='skip';
+ });
+ useEffect(()=>{
+  const u=customerAuth.currentUser;
+  if(!u)return;
+  if(u.providerData.some(p=>p.providerId==='password'))setHidden(true);
+ },[]);
  const [step,setStep]=useState<'password'|'pin'|'done'>('password');
  const [pw,setPw]=useState(''),[pw2,setPw2]=useState(''),[pin,setPin]=useState(''),[pin2,setPin2]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
  const savePassword=async()=>{
@@ -50,6 +63,7 @@ export function CustomerSecuritySetup(){
   catch(err){setError(err instanceof Error?err.message:'The PIN could not be saved.')}
   finally{setBusy(false)}
  };
+ if(hidden)return null;
  if(step==='done')return <section className="customer-stage"><h2>Sign-in is ready</h2>
   <p>{note||'You can set a password and a PIN later from this page.'}</p></section>;
  return <section className="customer-stage">
@@ -63,7 +77,7 @@ export function CustomerSecuritySetup(){
    <p className="text-xs">8 characters or more, with at least one letter and one number.</p>
    <div className="customer-entry-buttons">
     <button type="button" disabled={busy} onClick={savePassword}>{busy?'Saving...':'Save password and continue'}</button>
-    <button type="button" disabled={busy} onClick={()=>{setStep('pin');setError('')}}>Skip for now</button>
+    <button type="button" disabled={busy} onClick={()=>{sessionStorage.setItem('udecs-security-prompt','skip');setStep('pin');setError('')}}>Skip for now</button>
    </div>
   </>:<>
    <label>PIN<input inputMode="numeric" type="password" maxLength={4} autoComplete="new-password" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} placeholder="••••"/></label>
