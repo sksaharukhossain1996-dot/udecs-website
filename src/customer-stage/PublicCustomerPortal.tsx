@@ -32,7 +32,7 @@ export function PublicCustomerPortal(){
       <main className="portal-layout"><div className="portal-intro"><img className="portal-brand" src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS Commerce Solutions"/><p className="portal-eyebrow">YOUR UDECS ACCOUNT</p>
         <h1 className="text-2xl font-bold mt-2">Customer sign in</h1>
         <p className="text-sm text-[#565F52] mt-1 mb-2">Sign in, save your delivery details and see your orders.</p><p className="portal-separation">Sign in with Google, mobile OTP, email link or your own password. Staff sign-in is separate.</p><TrustPanel compact/></div><div className="portal-content">
-        {uid&&<CustomerSecuritySetup/>}
+        <CustomerSecuritySetup/>
         {saved&&uid?<CustomerDashboard uid={uid} onEdit={()=>{setReviewExisting(true);setSaved(false)}}>{ORDER_SERVICE_ORIGIN&&<MyOrders uid={uid} load={cursor=>customerOrderClient().mine(cursor)}/>}</CustomerDashboard>:<> <CustomerIntake enabled googleFirst reviewExisting={reviewExisting} onSaved={()=>{setReviewExisting(false);setSaved(true)}}/>{!uid&&<CustomerPinLogin/>}</>}
         <B2bRegistration uid={uid}/>
         {!saved&&ORDER_SERVICE_ORIGIN&&<MyOrders uid={uid} load={cursor=>customerOrderClient().mine(cursor)}/>}
