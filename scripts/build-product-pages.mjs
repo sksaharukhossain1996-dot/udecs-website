@@ -22,8 +22,8 @@ const rows = [];
 for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
   const path = productPath(item.id), url = origin + path;
   const name = item.supplier === 'rajkot' ? item.name.replace(/ali\s*rajkot|rajkot/gi, 'UDECS') : item.name;
-  const title = `${name} | UDECS Store`;
-  const description = `View ${name} at UDECS Store. Check current product details and availability.`;
+  const title = `${name} | UDECS STORE`;
+  const description = `View ${name} at UDECS STORE. Check current product details and availability.`;
   const tags = new Map([
     ['title', [/\s*<title>[^<]*<\/title>/, `\n    <title>${html(title)}</title>`]],
     ['canonical', [/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`]],
@@ -31,7 +31,7 @@ for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
     ['og:title', [/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${html(title)}">`]],
     ['og:description', [/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${html(description)}">`]],
     ['og:url', [/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`]],
-    ['root', [/<div id="root"><\/div>/, `<div id="root"><main class="product-route-initial"><p><a href="/">UDECS Store</a> / Catalog</p><h1>${html(name)}</h1><p>SKU ${html(item.sku)}</p><p>Current product details load from the store.</p><p><a href="/#products">Browse the catalog</a></p></main></div>`]],
+    ['root', [/<div id="root"><\/div>/, `<div id="root"><main class="product-route-initial"><p><a href="/">UDECS STORE</a> / Catalog</p><h1>${html(name)}</h1><p>SKU ${html(item.sku)}</p><p>Current product details load from the store.</p><p><a href="/#products">Browse the catalog</a></p></main></div>`]],
   ]);
   let page = template;
   for (const [key, [regex, replacement]] of tags) {
