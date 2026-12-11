@@ -30,13 +30,16 @@ export function CustomerPinLogin(){
 export function CustomerSecuritySetup(){
  // Only for an account that still has no password of its own, and only until the
  // customer sets one or dismisses the prompt for this session.
+ const forced=()=>typeof window!=='undefined'&&window.location.hash==='#setup';
  const [hidden,setHidden]=useState(()=>{
+  if(forced())return false;
   const u=customerAuth.currentUser;
   if(!u)return true;
   if(u.providerData.some(p=>p.providerId==='password'))return true;
   return sessionStorage.getItem('udecs-security-prompt')==='skip';
  });
  useEffect(()=>{
+  if(forced()){setHidden(false);return}
   const u=customerAuth.currentUser;
   if(!u)return;
   setHidden(u.providerData.some(p=>p.providerId==='password')||sessionStorage.getItem('udecs-security-prompt')==='skip');
