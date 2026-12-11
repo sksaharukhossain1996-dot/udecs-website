@@ -25,8 +25,11 @@ import { AdminPortal } from './components/admin/AdminPortal';
 import { WhatsAppAIChat } from './components/common/WhatsAppAIChat';
 import { LiveVoiceModal } from './components/common/LiveVoiceModal';
 import { Product, Order } from './types';
+import { productPath, routeProductId, legacyProduct } from './lib/productSeo.mjs';
+import { ProductRoute } from './components/store/ProductRoute';
 
 const StoreContent: React.FC = () => {
+  const productRouteId = routeProductId(window.location.pathname);
   const isB2bPage = typeof window !== 'undefined' && window.location.pathname === '/b2b.html';
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isTrackingOpen, setIsTrackingOpen] = useState(false);
@@ -44,7 +47,31 @@ const StoreContent: React.FC = () => {
     'all' | 'kitchen' | 'sports' | 'wholesale' | 'industrial' | 'rajkot'
   >(isB2bPage ? 'rajkot' : 'all');
 
-  useEffect(()=>{let live=true;const openLinked=async()=>{const code=new URLSearchParams(window.location.hash.split('?')[1]||'').get('product')||(window.location.hash.match(/^#product=([^&?]+)/)||[])[1];if(!code)return;try{const key=decodeURIComponent(code).trim().toLowerCase();const idx=await readSearchIndex(true);const hit=idx.find(e=>String(e.sku).toLowerCase()===key||String(e.id).toLowerCase()===key||String(e.id).toLowerCase().startsWith(key+"_")||String(e.id).toLowerCase()==="rajkot-"+key);if(!hit){console.log("PL-NOHIT",idx.length,idx.slice(0,4).map(e=>e.id+"|"+e.sku).join(";"),idx.filter(e=>(e.id+e.sku).includes("8838")||(e.id+e.sku).includes("740")).map(e=>e.id+"|"+e.sku).slice(0,4).join(";"));return;}const [p]=await readProductsByIds([hit.id]);if(live&&p)setSelectedProductModal(p);}catch{}};openLinked();window.addEventListener('hashchange',openLinked);return()=>{live=false;window.removeEventListener('hashchange',openLinked);};},[]);
+  useEffect(() => {
+    if (productRouteId) return;
+    let live = true;
+    async function openLinked() {
+      if (!window.location.hash.includes('product=')) return;
+      try {
+        const hit = legacyProduct(await readSearchIndex(true), window.location.hash);
+        if (!hit || !live) return;
+        const path = productPath(hit.id);
+        if (path) {
+          const routes = await fetch('/product-routes.json').then(r => r.ok ? r.json() : null).catch(() => null);
+          if (Array.isArray(routes) && routes.includes(hit.id) && live) {
+            window.location.replace(path);
+            return;
+          }
+        }
+        // Newly added products retain the existing modal until Pages is rebuilt.
+        const [product] = await readProductsByIds([hit.id]);
+        if (live && product) setSelectedProductModal(product);
+      } catch { /* keep the storefront usable if the catalog is offline */ }
+    }
+    void openLinked();
+    window.addEventListener('hashchange', openLinked);
+    return () => { live = false; window.removeEventListener('hashchange', openLinked); };
+  }, [productRouteId]);
   useEffect(()=>{const route=()=>{const raw=new URLSearchParams(window.location.hash.split('?')[1]||'').get('category');const cat=raw==='b2b'?'rajkot':raw;if(cat&&['kitchen','sports','industrial','wholesale','rajkot','verification'].includes(cat)){setSelectedCategory(cat as 'kitchen'|'sports'|'industrial'|'wholesale'|'rajkot');document.getElementById('products')?.scrollIntoView({behavior:'smooth'});}};route();window.addEventListener('hashchange',route);return()=>window.removeEventListener('hashchange',route);},[]);
 
   const handleQuickCheckout = (
@@ -75,6 +102,7 @@ const StoreContent: React.FC = () => {
 
       {/* Main Storefront Body */}
       <main className="flex-1">
+        {productRouteId ? <ProductRoute id={productRouteId} onBuyNow={(product, qty) => handleQuickCheckout(product, qty, false)} /> : <>
         {/* Architectural Hero */}
         {!isB2bPage && <Hero
           onOpenTracking={() => window.location.assign('/track.html')}
@@ -103,6 +131,7 @@ const StoreContent: React.FC = () => {
         {/* Wholesale & B2B Sourcing Section */}
         <WholesaleSection standalone={isB2bPage} />
         {isB2bPage && <section className="max-w-[1240px] mx-auto p-6 sm:p-12 space-y-5"><h2 className="text-2xl font-bold">B2B order terms</h2><h3 className="font-bold">Payment and shipping</h3><p>Eligible payment options and shipping charges are confirmed with the final quotation before payment. COD, where offered at checkout, is confirmed by the seller before dispatch. Delivery is estimated within 5-7 days after dispatch, subject to PIN serviceability and availability.</p><h3 className="font-bold">Cancellation before dispatch</h3><p>Cancel before dispatch via Mysa WhatsApp +91 9845485437 with your order number. Paid orders cancelled before dispatch receive a refund in 5-7 days.</p><h3 className="font-bold">After dispatch: no voluntary return or refund</h3><p>The retail 7-day unused-product offer does not apply to B2B wholesale. Statutory rights and remedies that cannot lawfully be excluded remain unaffected. Contact UDECS if goods are wrong, defective, damaged or not as described.</p><p>Business support: Mysa WhatsApp +91 9845485437. Grievance designation: UDECS Business Product Manager. Complaints acknowledged within 48 hours and redressed within one month.</p><a href="/terms-and-conditions.html" className="underline">Terms and conditions</a></section>}
+        </>}
       </main>
 
       {/* Storefront Footer */}
@@ -154,7 +183,7 @@ const StoreContent: React.FC = () => {
       />
 
       {/* WhatsApp AI Customer Support Widget with Voice Switcher */}
-      <WhatsAppAIChat onOpenVoice={() => setIsVoiceOpen(true)} />
+      {!productRouteId && <WhatsAppAIChat onOpenVoice={() => setIsVoiceOpen(true)} />}
 
       {/* Gemini Live Voice Assistant Modal */}
       <LiveVoiceModal

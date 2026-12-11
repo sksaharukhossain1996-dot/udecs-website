@@ -111,3 +111,7 @@
 .pdp-back{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D5E2F0;color:#233F66;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
 .pdp-back:hover{background:#EAF3FB;border-color:#B9D2EA}
 @media(max-width:760px){.pdp-shell-bar{padding:7px 12px}}
+
+.pdp button:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.product-route-initial{max-width:75rem;margin:0 auto;padding:1.5rem}
+@media(max-width:760px){.pdp-thumbs{overflow-x:auto;max-width:100%;padding-bottom:4px}.pdp-thumb{flex:0 0 auto}}

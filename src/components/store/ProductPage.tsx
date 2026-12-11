@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
+import { customerProductTitle, wholesaleAvailability } from '../../lib/wholesale';
 import './product-page.css';
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -17,10 +18,14 @@ interface ProductPageProps {
   reviewsVerified?: boolean;
   onBuyNow?: (product: Product, qty: number) => void;
   onClose?: () => void;
+  listingRoute?: boolean;
 }
 
-export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerified, onBuyNow, onClose }) => {
+export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerified, onBuyNow, onClose, listingRoute }) => {
   const { addToCart, formatPrice } = useStore();
+  const displayPrice = listingRoute ? (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(n) : formatPrice;
+  const available = wholesaleAvailability(product);
+  const showActions = available && (!listingRoute || product.shippingMode !== 'quote');
   const minQty = Math.max(1, Number((product as any).minimumOrderQty) || 1);
   const step = Math.max(1, Number((product as any).quantityStep) || 1);
   const [qty, setQty] = useState(minQty);
@@ -77,6 +82,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
       : 'Availability confirmed on order';
 
   const add = (buyNow: boolean) => {
+    if (!showActions) return;
     addToCart(product, qty);
     setAdded(true);
     if (buyNow) onBuyNow?.(product, qty);
@@ -124,11 +130,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
           {/* Head: brand, title, rating, price */}
           <div className="pdp-head">
             <p className="pdp-brand">
-              <span className="pdp-brand-name">UDECS</span>
+              <span className="pdp-brand-name">{listingRoute ? "Sold by UDECS Store" : "UDECS"}</span>
               <span className="pdp-brand-sep">·</span>
               <span className="pdp-brand-cat">{CATEGORY_LABEL[product.category] || 'Catalog'}</span>
             </p>
-            <h1 className="pdp-title">{product.name}</h1>
+            <h1 className="pdp-title">{customerProductTitle(product)}</h1>
 
             <div className="pdp-rate">
               {hasReviews ? (
@@ -139,10 +145,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
             </div>
 
             <div className="pdp-price">
-              <span className="pdp-amt">{formatPrice(price)}</span>
+              <span className="pdp-amt">{displayPrice(price)}</span>
               {mrp > price && (
                 <>
-                  <span className="pdp-mrp">M.R.P. {formatPrice(mrp)}</span>
+                  <span className="pdp-mrp">M.R.P. {displayPrice(mrp)}</span>
                   <span className="pdp-off">{Math.round(((mrp - price) / mrp) * 100)}% off</span>
                 </>
               )}
@@ -150,7 +156,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
             </div>
             {metaParts.length > 0 && <p className="pdp-taxline">{metaParts.join(' · ')}</p>}
             {product.sku && <p className="pdp-sku">SKU {product.sku}</p>}
-            {wholesale > 0 && wholesale < price && (
+            {!listingRoute && wholesale > 0 && wholesale < price && (
               <p className="pdp-wholesale">
                 Wholesale price {formatPrice(wholesale)} per piece from {product.minWholesaleQty} pieces
               </p>
@@ -159,9 +165,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
 
           {/* Buy box */}
           <aside className="pdp-buy" aria-label="Buy this product">
-            <div className="pdp-buy-price">{formatPrice(price)}</div>
-            <p className="pdp-buy-stock">{stockLine}</p>
-            <p className="pdp-buy-deliv">Delivery charge calculated by your PIN at checkout. Prepaid orders of ₹1,000 or more ship free.</p>
+            <div className="pdp-buy-price">{displayPrice(price)}</div>
+            <p className="pdp-buy-stock">{listingRoute ? (product.stockManaged === false ? 'Availability confirmed on order' : (available ? 'In stock' : 'Out of stock')) : stockLine}</p>
+            <p className="pdp-buy-deliv">{product.shippingMode === 'quote' ? 'Delivery cost is confirmed before ordering.' : 'Delivery options and charges depend on your PIN.'}</p>
 
             <div className="pdp-qty">
               <span className="pdp-qty-label">Quantity</span>
@@ -177,20 +183,18 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
               {minQty > 1 && <span className="pdp-qty-min">Minimum {minQty}</span>}
             </div>
 
-            <button type="button" className="pdp-add" onClick={() => add(false)}>
+            <button type="button" className="pdp-add" disabled={!showActions} onClick={() => add(false)}>
               {added ? (<><Check aria-hidden="true" /> Added to cart</>) : 'Add to Cart'}
             </button>
-            <button type="button" className="pdp-buynow" onClick={() => add(true)}>Buy Now</button>
+            <button type="button" className="pdp-buynow" disabled={!showActions} onClick={() => add(true)}>Buy Now</button>
 
-            <div className="sky-payline">
-              <b>Payment on UDECS Pay</b>
-              <span>UPI, cards and net banking. Receipt comes from UDECS Pay.</span>
-            </div>
+            {listingRoute && product.shippingMode === 'quote' && <p>Contact store support for a delivery quote before buying.</p>}
+            <div className="sky-payline"><a href="/payment-policy.html">Payment policy</a></div>
 
             <ul className="pdp-facts">
-              <li><RotateCcw aria-hidden="true" />7-day return, return courier on us</li>
+              <li><RotateCcw aria-hidden="true" />7-day returns on eligible unused retail products</li>
               <li><FileText aria-hidden="true" />GST bill with every order</li>
-              <li><Truck aria-hidden="true" />Cash on Delivery available across India</li>
+              <li><Truck aria-hidden="true" /><a href="/shipping-policy.html">Shipping policy</a></li>
               <li><ShieldCheck aria-hidden="true" />Sold by UDECS · GSTIN 19AODPH1519N1ZS</li>
             </ul>
           </aside>
@@ -229,10 +233,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
             <section className="pdp-card">
               <h2>Order &amp; delivery</h2>
               <ul className="pdp-bullets">
-                <li>Delivery charge is calculated from your PIN at checkout. Prepaid orders of ₹1,000 or more ship free.</li>
-                <li>Cash on Delivery is available; the COD charge is shown in your total before you confirm.</li>
-                <li>Every order carries a GST bill. 7-day return on unused products, return courier on us.</li>
-                <li>Payment is collected on UDECS Pay — UPI, cards and net banking. The receipt comes from UDECS Pay.</li>
+                <li><a href="/shipping-policy.html">Delivery areas and charges</a></li>
+                <li><a href="/return-refund-policy.html">Returns and refund policy</a></li>
+                <li><a href="/payment-policy.html">Accepted payment options</a></li>
                 <li>Questions before ordering: WhatsApp a person on +91 98454 85437.</li>
               </ul>
             </section>
@@ -243,13 +246,13 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
       {/* Phone sticky bar */}
       <div className="pdp-sticky">
         <div className="pdp-sticky-price">
-          <span>{formatPrice(price)}</span>
+          <span>{displayPrice(price)}</span>
           <small>Inclusive of all taxes</small>
         </div>
-        <button type="button" className="pdp-sticky-add" onClick={() => add(false)}>
+        <button type="button" className="pdp-sticky-add" disabled={!showActions} onClick={() => add(false)}>
           {added ? 'Added' : 'Add to Cart'}
         </button>
-        <button type="button" className="pdp-sticky-buy" onClick={() => add(true)}>Buy Now</button>
+        <button type="button" className="pdp-sticky-buy" disabled={!showActions} onClick={() => add(true)}>Buy Now</button>
       </div>
     </div>
   );

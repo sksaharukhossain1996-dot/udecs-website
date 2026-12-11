@@ -238,7 +238,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
                     {/* Title */}
                     <h4 className="text-[12px] sm:text-[13px] font-semibold text-[#0F1913] leading-[1.4] mb-2 min-h-[2.8em] font-heading group-hover:text-[#3C6656] transition-colors line-clamp-2">
-                      {customerProductTitle(product, language)}
+                      <a href={'/#product=' + encodeURIComponent(product.id)} onClick={(e) => { e.stopPropagation(); }}>{customerProductTitle(product, language)}</a>
                     </h4>
 
                     {/* GST & Wholesale info */}

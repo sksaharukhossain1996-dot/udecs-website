@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-product-pages.mjs",
+    "build:pages": "vite build && node scripts/build-product-pages.mjs",
     "start": "tsx server.ts",
     "test": "tsx --test tests/whatsappMeta.test.ts",
     "dev:worker": "wrangler dev --local",
