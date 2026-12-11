@@ -1,5 +1,5 @@
 import {getApps,initializeApp} from 'firebase/app';
-import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail} from 'firebase/auth';
+import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail,updatePassword} from 'firebase/auth';
 import {getFirestore} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 // Named client isolates customer sign-in from the existing staff listener/provider.
@@ -136,4 +136,13 @@ export async function customerPinLogin(who:{phone?:string;email?:string},pin:str
  if(!r.ok||typeof d?.token!=='string')throw Error(typeof d?.error==='string'?d.error:'That PIN did not match.');
  await setPersistence(customerAuth,browserSessionPersistence);
  return (await signInWithCustomToken(customerAuth,d.token)).user;
+}
+
+// Own password on an existing account, set right after the first sign-in.
+export async function customerSetPassword(password:string){
+ const user=customerAuth.currentUser;
+ if(!user)throw Error('Sign in first.');
+ if(password.length<8)throw Error('Use at least 8 characters.');
+ if(!/[A-Za-z]/.test(password)||!/[0-9]/.test(password))throw Error('Use at least one letter and one number.');
+ await updatePassword(user,password);
 }
