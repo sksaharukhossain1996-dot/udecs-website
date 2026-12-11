@@ -153,7 +153,7 @@ export async function customerPinStatus(){
  if(!user)return {hasPin:false};
  try{
   const token=await user.getIdToken();
-  const r=await fetch(ORDER_ORIGIN+'/api/auth/pin/status',{method:'GET',headers:{Authorization:'Bearer '+token}});
+  const r=await fetch(ORDER_ORIGIN+'/api/auth/pin/status',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}'});
   const d=await r.json().catch(()=>({}));
   return {hasPin:d?.hasPin===true};
  }catch{return {hasPin:false}}
