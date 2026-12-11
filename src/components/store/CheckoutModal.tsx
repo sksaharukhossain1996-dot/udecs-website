@@ -577,6 +577,16 @@ Verification required
                   <div className="mt-2 text-center text-[10px] text-[#565F52]">
                     {quoteShipping ? 'Availability and shipping confirmed before payment. No payment or order is completed here.' : gatewayVerification||paymentMethod==='payu'?'Order saved before payment. Review final total on PayU.':paymentMethod==='udecspay'?'Order saved before payment. Review final total on UDECS Pay.':paymentMethod==='cod'?'COD order · We confirm before dispatch · Pay cash on delivery':'PayU merchant QR · Payment pending verification · Order summary'}
                   </div>
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-[#565F52]">
+                    <span>By continuing you accept</span>
+                    <a href="/terms-and-conditions.html" target="_blank" rel="noopener" className="underline">Terms and conditions</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="/payment-policy.html" target="_blank" rel="noopener" className="underline">Payment policy</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="/shipping-policy.html" target="_blank" rel="noopener" className="underline">Shipping policy</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="/return-refund-policy.html" target="_blank" rel="noopener" className="underline">Return and refund policy</a>
+                  </div>
                 </div>
               </div>
             </div>
