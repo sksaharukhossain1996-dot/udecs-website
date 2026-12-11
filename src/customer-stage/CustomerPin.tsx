@@ -6,8 +6,8 @@ import {customerSetPassword,customerPinSet,customerPinLogin,customerAuth} from '
 // it is reset with a new code. The PIN cannot change the address or payment.
 export function CustomerPinLogin(){
  const [ident,setIdent]=useState(''),[pin,setPin]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const submit=async(e:React.FormEvent)=>{
-  e.preventDefault();setBusy(true);setError('');
+ const submit=async()=>{
+  setBusy(true);setError('');
   try{
    const looksMail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ident.trim());
    await customerPinLogin(looksMail?{email:ident.trim()}:{phone:ident.trim()},pin);
@@ -16,11 +16,9 @@ export function CustomerPinLogin(){
  };
  return <div className="customer-phone-login">
   <p><strong>3. 4-digit PIN</strong> - for returning customers, no code needed.</p>
-  <form onSubmit={submit}>
-   <label>Mobile number or email<input maxLength={120} autoComplete="username" value={ident} onChange={e=>setIdent(e.target.value)} placeholder="+919876543210 or you@example.com"/></label>
-   <label>4-digit PIN<input inputMode="numeric" type="password" maxLength={4} autoComplete="current-password" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} placeholder="••••"/></label>
-   <button type="submit" disabled={busy||pin.length!==4||!ident.trim()}>{busy?'Checking...':'Log in with PIN'}</button>
-  </form>
+  <label>Mobile number or email<input maxLength={120} autoComplete="username" value={ident} onChange={e=>setIdent(e.target.value)} placeholder="+919876543210 or you@example.com"/></label>
+  <label>4-digit PIN<input inputMode="numeric" type="password" maxLength={4} autoComplete="current-password" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} placeholder="••••"/></label>
+  <button type="button" onClick={()=>submit()} disabled={busy||pin.length!==4||!ident.trim()}>{busy?'Checking...':'Log in with PIN'}</button>
   <p className="text-xs">5 wrong tries locks the PIN for 15 minutes. 10 wrong tries switches it off, and you reset it with a new code.</p>
   {error&&<p role="alert">{error}</p>}
  </div>;
