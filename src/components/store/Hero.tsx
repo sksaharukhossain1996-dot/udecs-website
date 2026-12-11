@@ -28,7 +28,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </h1>
 
             <p className="text-base sm:text-lg text-[#565F52] max-w-2xl leading-relaxed mb-8">
-              {language === 'en' ? 'Small range, picked by hand. GST bill with every order, 7-day return, COD coming soon.' : (siteContent?.heroSubtext || t('heroDesc'))}
+              {language === 'en' ? 'Small range, picked by hand. GST bill with every order, 7-day return, COD across India.' : (siteContent?.heroSubtext || t('heroDesc'))}
             </p>
 
             {/* CTAs */}
@@ -85,7 +85,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
         <div className="sky-trust" role="list">
           <div role="listitem"><b>GST bill</b><span>with every order</span></div>
           <div role="listitem"><b>7-day return</b><span>return courier on us</span></div>
-          <div role="listitem"><b>COD</b><span>coming soon</span></div>
+          <div role="listitem"><b>COD</b><span>across India</span></div>
           <div role="listitem"><b>WhatsApp support</b><span>a person replies</span></div>
         </div>
       </div>
