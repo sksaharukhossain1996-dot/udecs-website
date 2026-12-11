@@ -9,7 +9,8 @@
     "CUSTOMER_PAYU_ENABLED": "true",
     "ORDER_ALERTS_ENABLED": "true",
     "WHATSAPP_ORDER_MODE": "off",
-    "WHATSAPP_OWNER_TEST_ENABLED": "false"
+    "WHATSAPP_OWNER_TEST_ENABLED": "false",
+    "WA_WELCOME_MODE": "on"
   },
   "durable_objects": {
     "bindings": [

@@ -809,8 +809,8 @@ __name(normalized, "normalized");
 function orderService(db) {
   return {
     async create(input, key, principal2) {
-      if (!principal2?.uid || !principal2.emailVerified || !principal2.email) fail2("FORBIDDEN", "Verified email customer sign-in required");
-      const data = normalized({ ...input, customerEmail: principal2.email });
+      if (!principal2?.uid || (!principal2.emailVerified && !principal2.phone)) fail2("FORBIDDEN", "Verified customer sign-in required");
+      const data = normalized({ ...input, customerEmail: principal2.email || input.customerEmail });
       if (typeof key !== "string" || !/^[-a-zA-Z0-9_]{32,128}$/.test(key)) fail2("INVALID", "Invalid idempotency key");
       const hash = await digest(JSON.stringify(data)), ref = db.collection("orderRequests").doc(await digest(principal2.uid + ":" + key));
       const id = "UDECS-ORD-" + randomUUID();
@@ -906,6 +906,624 @@ var publicOrder = /* @__PURE__ */ __name((o) => {
   const { stockReservations, reservationState, cancelledBy, ...result } = o;
   return result;
 }, "publicOrder");
+
+var WA_OTP_CONFIG = { template: "udecs_login_otp", language: "en", phoneNumberId: "1393523580503157", apiVersion: "v23.0", ttlMs: 6e5, maxAttempts: 5, perPhoneDay: 5, resendCooldownMs: 6e4, monthlyCap: 850 };
+function waPhone(raw) {
+  let d = String(raw == null ? "" : raw).replace(/\D/g, "");
+  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  if (d.length === 10) d = "91" + d;
+  if (!/^91[6-9][0-9]{9}$/.test(d)) return null;
+  return { digits: d, e164: "+" + d };
+}
+__name(waPhone, "waPhone");
+function waEmail(raw) {
+  const value = String(raw == null ? "" : raw).trim();
+  if (value.length < 5 || value.length > 120) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return null;
+  return value.toLowerCase();
+}
+__name(waEmail, "waEmail");
+function waCode() {
+  const a = new Uint8Array(4);
+  crypto.getRandomValues(a);
+  const n = ((a[0] << 24) | (a[1] << 16) | (a[2] << 8) | a[3]) >>> 0;
+  return String(n % 1e6).padStart(6, "0");
+}
+__name(waCode, "waCode");
+async function waHmac(secret, message) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)));
+  return Array.from(sig).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(waHmac, "waHmac");
+async function waSignedJwt(payload, key) {
+  const head = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })), body = b64(JSON.stringify(payload));
+  const pem = key.private_key.replace(/-----[^-]+-----/g, "").replace(/\s/g, "");
+  const bytes = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const signing = await crypto.subtle.importKey("pkcs8", bytes, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const signed = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", signing, new TextEncoder().encode(head + "." + body)));
+  return head + "." + body + "." + b64(String.fromCharCode(...signed));
+}
+__name(waSignedJwt, "waSignedJwt");
+var waAdminTokens = /* @__PURE__ */ new Map();
+async function waAdminToken(key, fetcher) {
+  const cached = waAdminTokens.get(key.private_key_id);
+  if (cached && Date.now() < cached.until) return cached.token;
+  const now = Math.floor(Date.now() / 1e3);
+  const assertion = await waSignedJwt({ iss: key.client_email, scope: "https://www.googleapis.com/auth/identitytoolkit", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }, key);
+  const r = await fetcher("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw Error("Server credential unavailable");
+  waAdminTokens.set(key.private_key_id, { token: j.access_token, until: Date.now() + Math.min(Number(j.expires_in) || 3600, 3600) * 1e3 - 6e4 });
+  return j.access_token;
+}
+__name(waAdminToken, "waAdminToken");
+async function waSendOtp(env, e164, code, fetcher = fetch) {
+  if (!env.WHATSAPP_ACCESS_TOKEN) throw Error("OTP_SENDER_MISSING");
+  const r = await fetcher(`https://graph.facebook.com/${WA_OTP_CONFIG.apiVersion}/${WA_OTP_CONFIG.phoneNumberId}/messages`, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: e164.replace(/^\+/, ""), type: "template", template: { name: WA_OTP_CONFIG.template, language: { code: WA_OTP_CONFIG.language }, components: [{ type: "body", parameters: [{ type: "text", text: code }] }, { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] }] } }),
+    signal: AbortSignal.timeout(15e3)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = Error("OTP_SEND_FAILED");
+    err.metaStatus = r.status;
+    err.metaCode = j?.error?.code || null;
+    err.metaSub = j?.error?.error_subcode || null;
+    throw err;
+  }
+  return j?.messages?.[0]?.id || null;
+}
+__name(waSendOtp, "waSendOtp");
+var WA_WELCOME_CONFIG = { template: "udecs_store_account_ready", language: "en", phoneNumberId: "1393523580503157", apiVersion: "v23.0" };
+function waGreetName(email) {
+  const local = String(email || "").split("@")[0].trim().toLowerCase();
+  if (/^[a-z]{2,12}$/.test(local)) return local.charAt(0).toUpperCase() + local.slice(1);
+  return "there";
+}
+__name(waGreetName, "waGreetName");
+async function waSendWelcome(env, e164, name, fetcher = fetch) {
+  if (env.WA_WELCOME_MODE !== "on") return null;
+  if (!env.WHATSAPP_ACCESS_TOKEN) return null;
+  const first = String(name || "").trim().split(/\s+/)[0].slice(0, 40) || "there";
+  const r = await fetcher(`https://graph.facebook.com/${WA_WELCOME_CONFIG.apiVersion}/${WA_WELCOME_CONFIG.phoneNumberId}/messages`, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: e164.replace(/^\+/, ""), type: "template", template: { name: WA_WELCOME_CONFIG.template, language: { code: WA_WELCOME_CONFIG.language }, components: [{ type: "body", parameters: [{ type: "text", text: first }] }] } }),
+    signal: AbortSignal.timeout(15e3)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const err = Error("WELCOME_SEND_FAILED");
+    err.metaStatus = r.status;
+    err.metaCode = j?.error?.code || null;
+    throw err;
+  }
+  return j?.messages?.[0]?.id || null;
+}
+__name(waSendWelcome, "waSendWelcome");
+async function waLookupUser(env, adminToken, body, fetcher) {
+  const r = await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:lookup`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw Error("USER_LOOKUP_FAILED " + r.status + " " + (await r.text().catch(() => "")).slice(0, 160));
+  const j = await r.json().catch(() => ({}));
+  return j?.users?.[0] || null;
+}
+__name(waLookupUser, "waLookupUser");
+async function waEnsureUser(env, key, e164, email, fetcher = fetch) {
+  const adminToken = await waAdminToken(key, fetcher);
+  const existing = await waLookupUser(env, adminToken, { phoneNumber: [e164] }, fetcher);
+  if (existing?.localId) {
+    if (existing.disabled === true) throw Error("ACCOUNT_DISABLED");
+    return { localId: existing.localId, created: false };
+  }
+  const digits = e164.replace(/\D/g, ""), internal = `wa${digits}@phone.udecs.store`;
+  let localId = "";
+  if (email) {
+    const byEmail = await waLookupUser(env, adminToken, { email: [email] }, fetcher);
+    if (byEmail?.localId && byEmail.phoneNumber && byEmail.phoneNumber !== e164) throw Error("EMAIL_IN_USE");
+    if (byEmail?.localId && !byEmail.phoneNumber) {
+      const attach = await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:update`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify({ localId: byEmail.localId, phoneNumber: e164 }) });
+      if (!attach.ok) throw Error("USER_PHONE_FAILED");
+      return { localId: byEmail.localId, created: false };
+    }
+  }
+  const alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const seed = new Uint8Array(28);
+  crypto.getRandomValues(seed);
+  const password = Array.from(seed).map((b) => alphabet[b % alphabet.length]).join("") + "!7Qz";
+  const created = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email || internal, password, returnSecureToken: false }) });
+  const cj = await created.json().catch(() => ({}));
+  if (!created.ok) {
+    const again = await waLookupUser(env, adminToken, { email: [email || internal] }, fetcher);
+    if (!again?.localId) throw Error("USER_CREATE_FAILED");
+    localId = again.localId;
+  } else {
+    localId = cj.localId;
+  }
+  const attach = await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:update`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify({ localId, phoneNumber: e164 }) });
+  if (!attach.ok) throw Error("USER_PHONE_FAILED");
+  return { localId, created: true };
+}
+__name(waEnsureUser, "waEnsureUser");
+async function waOtpRoute(path, request, env, reply, fetcher = fetch) {
+  if (request.method !== "POST") return reply(405, { error: "Method not allowed" });
+  if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") return reply(400, { error: "JSON required" });
+  const raw = await request.text();
+  if (raw.length > 512) return reply(413, { error: "Request too large" });
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return reply(400, { error: "Invalid request" });
+  }
+  const phone = waPhone(body?.phone);
+  if (!phone) return reply(400, { error: "Enter an Indian mobile number with +91." });
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("waotp:" + ip));
+  if (!(await limiter.fetch("https://limit/consume", { method: "POST" })).ok) return reply(429, { error: "Too many attempts. Wait a minute and try again." });
+  if (String(env.WA_OTP_MODE || "") !== "on" || !env.WA_OTP_PEPPER) return reply(503, { error: "WhatsApp OTP is not set up yet." });
+  const db = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+  const otpRef = db.collection("waOtp").doc(phone.digits), now = Date.now();
+  const istDay = new Date(now + 198e5).toISOString().slice(0, 10);
+  if (path.endsWith("/start")) {
+    const code = waCode(), monthRef = db.collection("waOtpBudget").doc(istDay.slice(0, 7));
+    let blocked = "", prevSent = 0, prevDayCount = 0, hadPrev = false;
+    await db.runTransaction(async (tx) => {
+      const cur = await tx.get(otpRef), d = cur.exists ? cur.data() : null;
+      hadPrev = !!d;
+      if (d && typeof d.lastSentAt === "number" && now - d.lastSentAt < WA_OTP_CONFIG.resendCooldownMs) {
+        blocked = "cooldown";
+        return;
+      }
+      const dayCount = d && d.dayKey === istDay ? Number(d.dayCount) || 0 : 0;
+      prevDayCount = dayCount;
+      if (dayCount >= WA_OTP_CONFIG.perPhoneDay) {
+        blocked = "daily";
+        return;
+      }
+      const budget = await tx.get(monthRef), sent = budget.exists ? Number(budget.data().sent) || 0 : 0;
+      prevSent = sent;
+      if (sent >= WA_OTP_CONFIG.monthlyCap) {
+        blocked = "cap";
+        return;
+      }
+      const hash = await waHmac(env.WA_OTP_PEPPER, phone.digits + ":" + code);
+      const record = { hash, exp: now + WA_OTP_CONFIG.ttlMs, attempts: 0, lastSentAt: now, dayKey: istDay, dayCount: dayCount + 1, used: false };
+      if (cur.exists) tx.update(otpRef, record);
+      else tx.create(otpRef, record);
+      const stamp = new Date(now).toISOString();
+      if (budget.exists) tx.update(monthRef, { sent: sent + 1, updatedAt: stamp });
+      else tx.create(monthRef, { sent: 1, updatedAt: stamp });
+    });
+    if (blocked === "cooldown") return reply(429, { error: "An OTP was just sent. Wait a minute before asking again." });
+    if (blocked === "daily") return reply(429, { error: "Too many OTPs for this number today. Try again tomorrow." });
+    if (blocked === "cap") return reply(429, { error: "Monthly WhatsApp OTP limit reached. Please use Google or email login." });
+    try {
+      await waSendOtp(env, phone.e164, code, fetcher);
+    } catch {
+      try {
+        await db.runTransaction(async (tx) => {
+          tx.update(otpRef, { hash: "", exp: 0, attempts: 0, lastSentAt: 0, dayKey: istDay, dayCount: prevDayCount, used: true });
+          tx.update(monthRef, { sent: prevSent, updatedAt: new Date(now).toISOString() });
+        });
+      } catch {}
+      return reply(502, { error: "We could not send the WhatsApp code just now. Please try again in a moment, or use Google or email login." });
+    }
+    return reply(200, { ok: true, phone: phone.e164, expiresInSeconds: WA_OTP_CONFIG.ttlMs / 1e3 });
+  }
+  const code = String(body?.code == null ? "" : body.code).trim();
+  if (!/^[0-9]{6}$/.test(code)) return reply(400, { error: "Enter the 6-digit code." });
+  const hash = await waHmac(env.WA_OTP_PEPPER, phone.digits + ":" + code);
+  let problem = "";
+  await db.runTransaction(async (tx) => {
+    const cur = await tx.get(otpRef);
+    if (!cur.exists) {
+      problem = "expired";
+      return;
+    }
+    const d = cur.data();
+    if (d.used === true) {
+      problem = "used";
+      return;
+    }
+    if (!(Number(d.exp) > now)) {
+      problem = "expired";
+      return;
+    }
+    const attempts = Number(d.attempts) || 0;
+    if (attempts >= WA_OTP_CONFIG.maxAttempts) {
+      problem = "attempts";
+      return;
+    }
+    if (String(d.hash) !== hash) {
+      tx.update(otpRef, { ...d, attempts: attempts + 1 });
+      problem = "mismatch";
+      return;
+    }
+    tx.update(otpRef, { ...d, used: true, hash: "used", exp: 0 });
+  });
+  if (problem === "mismatch") return reply(401, { error: "That code is not correct." });
+  if (problem === "expired") return reply(401, { error: "That code has expired. Request a new OTP." });
+  if (problem === "used") return reply(409, { error: "That code was already used. Request a new OTP." });
+  if (problem === "attempts") return reply(429, { error: "Too many wrong codes. Request a new OTP." });
+  const key = JSON.parse(env.ORDER_SERVICE_ACCOUNT);
+  if (key.project_id !== env.FIREBASE_PROJECT_ID) return reply(503, { error: "Sign-in is not available right now." });
+  const email = waEmail(body?.email);
+  const ensured = await waEnsureUser(env, key, phone.e164, email, fetcher);
+  const localId = ensured.localId;
+  const issued = Math.floor(now / 1e3);
+  const token = await waSignedJwt({ iss: key.client_email, sub: key.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: issued, exp: issued + 3600, uid: localId, wa_phone: phone.e164 }, key);
+  if (ensured.created) {
+    try {
+      await waSendWelcome(env, phone.e164, waGreetName(email), fetcher);
+    } catch (e) {
+      console.error("WA_WELCOME_FAILURE", JSON.stringify({ code: String(e?.code || e?.message || "ERR").slice(0, 60), metaStatus: e?.metaStatus || null, metaCode: e?.metaCode || null }));
+    }
+  }
+  const hasPin = await pinHas(env, localId, fetcher).catch(() => false);
+  return reply(200, { token, phone: phone.e164, isNew: ensured.created, hasPin });
+}
+__name(waOtpRoute, "waOtpRoute");
+var EMAIL_OTP_CONFIG = { ttlMs: 6e5, maxAttempts: 5, perEmailDay: 5, resendCooldownMs: 6e4, monthlyCap: 2800, subject: "Your UDECS verification code", from: "UDECS STORE <otp@udecs.store>", replyTo: "udecs.store@gmail.com" };
+var PIN_CONFIG = { maxAttempts: 5, lockMs1: 9e5, lockMs2: 36e5, killAfter: 10, notifyAfter: 3 };
+function emNormalize(value) {
+  const v = String(value == null ? "" : value).trim().toLowerCase();
+  if (v.length < 5 || v.length > 120) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return null;
+  return v;
+}
+__name(emNormalize, "emNormalize");
+function emKey(email) {
+  return email.replace(/[^a-z0-9.@_-]/g, "_").slice(0, 200);
+}
+__name(emKey, "emKey");
+async function emSendRaw(env, to, subject, text, html, fetcher = fetch) {
+  const payload = { from: env.EMAIL_FROM || EMAIL_OTP_CONFIG.from, to: [to], reply_to: EMAIL_OTP_CONFIG.replyTo, subject, text };
+  if (typeof html === "string" && html) payload.html = html;
+  let r;
+  if (env.RESEND_OTP_KEY || env.RESEND_ORDER_ALERT_KEY) {
+    r = await fetcher("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + (env.RESEND_OTP_KEY || env.RESEND_ORDER_ALERT_KEY), "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15e3) });
+  } else if (env.MAIL_RELAY_URL && env.MAIL_RELAY_SECRET) {
+    r = await fetcher(env.MAIL_RELAY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: env.MAIL_RELAY_SECRET, to, subject, text }), signal: AbortSignal.timeout(15e3) });
+  } else {
+    throw Error("EMAIL_NOT_CONFIGURED");
+  }
+  if (!r.ok) {
+    const err = Error("EMAIL_SEND_FAILED");
+    err.providerStatus = r.status;
+    throw err;
+  }
+  return true;
+}
+__name(emSendRaw, "emSendRaw");
+function emHtml(code) {
+  const c = String(code || "");
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your UDECS code</title></head>
+<body style="margin:0;padding:0;background:#eef4fa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef4fa;border-collapse:collapse;">
+<tr><td align="center" style="padding:18px 8px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:separate;background:#ffffff;border-radius:12px;">
+  <tr>
+    <td width="40%" valign="top" background="https://udecs.store/udecs-watermark-soft.png" style="width:40%;border-top-left-radius:12px;border-bottom-left-radius:12px;background-color:#0a1e39;background-image:url('https://udecs.store/udecs-watermark-soft.png');background-repeat:no-repeat;background-position:center center;padding:26px 12px 26px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr><td align="center" style="padding-bottom:14px;"><img src="https://udecs.store/udecs-store-mark.png" width="74" height="74" alt="UDECS" style="display:block;border:0;outline:none;text-decoration:none;border-radius:14px;"></td></tr>
+        <tr><td align="center" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:17px;font-weight:bold;letter-spacing:2px;color:#ffffff;">UDECS STORE</td></tr>
+        <tr><td align="center" style="padding-top:12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;"><tr><td style="width:44px;height:3px;background:#d2622a;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+        <tr><td align="left" style="padding:44px 0 0 2px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+            <td valign="middle" style="padding:0 6px 0 0;"><img src="https://udecs.store/udecs-pay-mark.png" width="22" height="22" alt="UDECS Pay" style="display:block;border:0;border-radius:6px;"></td>
+            <td valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:13px;color:#ffffff;">Secure checkout<br>by UDECS Pay</td>
+          </tr></table>
+        </td></tr>
+      </table>
+    </td>
+    <td width="60%" valign="top" style="width:60%;border-top-right-radius:12px;background:#f7f9fc;padding:26px 16px 22px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td style="width:52px;height:4px;background:#d2622a;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:24px;font-weight:bold;color:#1f3a5f;padding-top:14px;">Your sign-in code</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:36px;font-weight:bold;letter-spacing:6px;color:#1f3a5f;padding-top:10px;">${c}</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#41556e;padding-top:12px;">Enter this code on udecs.store to finish signing in. It expires in 10 minutes.</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr>
+        <td align="center" bgcolor="#d2622a" style="background:#d2622a;border-radius:8px;padding:11px 22px;">
+          <a href="https://udecs.store" target="_blank" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:18px;font-weight:bold;color:#ffffff;text-decoration:none;display:inline-block;">Shop Now</a>
+        </td>
+      </tr></table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td style="border-top:1px solid #e3eaf2;font-size:0;line-height:0;padding-top:24px;">&nbsp;</td></tr></table>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:bold;color:#1f3a5f;padding-top:12px;">udecs.store</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:14px;letter-spacing:1px;color:#8a9cb2;padding-top:10px;">CUSTOMER SUPPORT</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+        <td valign="middle" style="padding:3px 5px 0 0;"><img src="https://udecs.store/udecs-wa-mark.png" width="14" height="14" alt="WhatsApp" style="display:block;border:0;"></td>
+        <td valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:19px;color:#26384f;padding-top:3px;">+91 98454 85437</td>
+      </tr></table>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:14px;letter-spacing:1px;color:#8a9cb2;padding-top:9px;">ORDERS &amp; LOGIN OTP</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:19px;color:#26384f;padding-top:3px;">+91 86605 80564</div>
+      <div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#41556e;padding-top:9px;">udecs.store@gmail.com</div>
+    </td>
+  </tr>
+  <tr><td colspan="2" style="background:#ffffff;border-top:1px solid #e8eef5;border-bottom-left-radius:12px;border-bottom-right-radius:12px;padding:13px 16px 15px 16px;">
+    <div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#8a9cb2;">You are seeing this because someone asked for a sign-in code for this email at UDECS STORE. If it was not you, ignore this email. Nobody can use the code without opening this message.</div>
+  </td></tr>
+</table>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;color:#93a4b8;padding:12px 4px 0 4px;text-align:center;">UDECS STORE &middot; udecs.store &middot; +91 86605 80564</div>
+</td></tr></table>
+</body></html>`;
+}
+__name(emHtml, "emHtml");
+function emCodeText(code) {
+  return "Your UDECS verification code is " + code + ".\n\nEnter it on udecs.store to finish signing in. The code expires in 10 minutes.\n\nShop on udecs.store: https://udecs.store\n\nIf you did not ask for this code, ignore this email. Nobody can use it without your email.\n\nUDECS\nCustomer support: +91 98454 85437\nOrders and login OTP: +91 86605 80564\nudecs.store@gmail.com";
+}
+__name(emCodeText, "emCodeText");
+async function emEnsureUser(env, key, email, fetcher = fetch) {
+  const adminToken = await waAdminToken(key, fetcher);
+  const existing = await waLookupUser(env, adminToken, { email: [email] }, fetcher);
+  if (existing?.localId) {
+    if (existing.disabled === true) throw Error("ACCOUNT_DISABLED");
+    if (existing.emailVerified !== true) {
+      await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:update`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify({ localId: existing.localId, emailVerified: true }) });
+    }
+    return { localId: existing.localId, created: false };
+  }
+  const alphabet = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const seed = new Uint8Array(28);
+  crypto.getRandomValues(seed);
+  const password = Array.from(seed).map((b) => alphabet[b % alphabet.length]).join("") + "!7Qz";
+  const created = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, returnSecureToken: false }) });
+  const cj = await created.json().catch(() => ({}));
+  const localId = cj?.localId || "";
+  if (!created.ok || !localId) {
+    const again = await waLookupUser(env, adminToken, { email: [email] }, fetcher);
+    if (!again?.localId) throw Error("USER_CREATE_FAILED");
+    return { localId: again.localId, created: false };
+  }
+  await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:update`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify({ localId, emailVerified: true }) });
+  return { localId, created: true };
+}
+__name(emEnsureUser, "emEnsureUser");
+async function pinHash(env, uid, pin) {
+  return waHmac(env.WA_OTP_PEPPER, "pin:" + uid + ":" + pin);
+}
+__name(pinHash, "pinHash");
+function pinTooEasy(pin) {
+  if (!/^[0-9]{4}$/.test(pin)) return true;
+  if (/^([0-9])\1{3}$/.test(pin)) return true;
+  const seq = "0123456789";
+  if (seq.includes(pin) || seq.split("").reverse().join("").includes(pin)) return true;
+  return ["1122", "1212", "2121", "1990", "1991", "1992", "1993", "1994", "1995", "1996", "1997", "1998", "1999", "2000", "1000", "1010", "0101"].includes(pin);
+}
+__name(pinTooEasy, "pinTooEasy");
+async function dbRead(db, ref) {
+  return await db.runTransaction(async (tx) => await tx.get(ref));
+}
+__name(dbRead, "dbRead");
+async function pinHas(env, uid, fetcher = fetch) {
+  if (!uid) return false;
+  const db = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env, fetcher), fetcher);
+  const doc = await dbRead(db, db.collection("custPin").doc(uid));
+  if (!doc.exists) return false;
+  const d = doc.data() || {};
+  return typeof d.hash === "string" && d.hash.length > 20;
+}
+__name(pinHas, "pinHas");
+async function emAuthRoute(path, request, env, reply, fetcher = fetch) {
+  if (request.method !== "POST") return reply(405, { error: "Method not allowed" });
+  if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") return reply(400, { error: "JSON required" });
+  const raw = await request.text();
+  if (raw.length > 1024) return reply(413, { error: "Request too large" });
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return reply(400, { error: "Invalid request" });
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("emauth:" + ip));
+  if (!(await limiter.fetch("https://limit/consume", { method: "POST" })).ok) return reply(429, { error: "Too many attempts. Wait a minute and try again." });
+  if (!env.WA_OTP_PEPPER) return reply(503, { error: "Sign-in is not set up yet." });
+  const key = JSON.parse(env.ORDER_SERVICE_ACCOUNT);
+  if (key.project_id !== env.FIREBASE_PROJECT_ID) return reply(503, { error: "Sign-in is not available right now." });
+  const db = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env, fetcher), fetcher);
+  const now = Date.now();
+  const istDay = new Date(now + 198e5).toISOString().slice(0, 10);
+
+  if (path === "/api/auth/em-otp/start") {
+    const email = emNormalize(body?.email);
+    if (!email) return reply(400, { error: "Enter your email address." });
+    const code = waCode();
+    const otpRef = db.collection("emOtp").doc(emKey(email)), monthRef = db.collection("emOtpBudget").doc(istDay.slice(0, 7));
+    let blocked = "", prevSent = 0, prevDayCount = 0;
+    await db.runTransaction(async (tx) => {
+      const cur = await tx.get(otpRef), d = cur.exists ? cur.data() : null;
+      if (d && typeof d.lastSentAt === "number" && now - d.lastSentAt < EMAIL_OTP_CONFIG.resendCooldownMs) {
+        blocked = "cooldown";
+        return;
+      }
+      const dayCount = d && d.dayKey === istDay ? Number(d.dayCount) || 0 : 0;
+      prevDayCount = dayCount;
+      if (dayCount >= EMAIL_OTP_CONFIG.perEmailDay) {
+        blocked = "daily";
+        return;
+      }
+      const budget = await tx.get(monthRef), sent = budget.exists ? Number(budget.data().sent) || 0 : 0;
+      prevSent = sent;
+      if (sent >= EMAIL_OTP_CONFIG.monthlyCap) {
+        blocked = "cap";
+        return;
+      }
+      const hash = await waHmac(env.WA_OTP_PEPPER, email + ":" + code);
+      const record = { hash, exp: now + EMAIL_OTP_CONFIG.ttlMs, attempts: 0, lastSentAt: now, dayKey: istDay, dayCount: dayCount + 1, used: false };
+      if (cur.exists) tx.update(otpRef, record);
+      else tx.create(otpRef, record);
+      const stamp = new Date(now).toISOString();
+      if (budget.exists) tx.update(monthRef, { sent: sent + 1, updatedAt: stamp });
+      else tx.create(monthRef, { sent: 1, updatedAt: stamp });
+    });
+    if (blocked === "cooldown") return reply(429, { error: "A code was just emailed. Wait a minute before asking again." });
+    if (blocked === "daily") return reply(429, { error: "Too many codes for this email today. Try again tomorrow." });
+    if (blocked === "cap") return reply(429, { error: "Email codes are used up for today. Use the WhatsApp code instead." });
+    try {
+      await emSendRaw(env, email, EMAIL_OTP_CONFIG.subject, emCodeText(code), emHtml(code), fetcher);
+    } catch (e) {
+      try {
+        await db.runTransaction(async (tx) => {
+          tx.update(otpRef, { hash: "", exp: 0, attempts: 0, lastSentAt: 0, dayKey: istDay, dayCount: prevDayCount, used: true });
+          tx.update(monthRef, { sent: prevSent, updatedAt: new Date(now).toISOString() });
+        });
+      } catch {}
+      if (String(e?.message) === "EMAIL_NOT_CONFIGURED" || [401, 403, 404, 422].includes(Number(e?.providerStatus))) return reply(503, { error: "Email codes are not switched on yet. Use the WhatsApp code instead." });
+      return reply(502, { error: "We could not email the code just now. Try again in a moment, or use the WhatsApp code." });
+    }
+    return reply(200, { ok: true, email, expiresInSeconds: EMAIL_OTP_CONFIG.ttlMs / 1e3 });
+  }
+
+  if (path === "/api/auth/em-otp/verify") {
+    const email = emNormalize(body?.email);
+    if (!email) return reply(400, { error: "Enter your email address." });
+    const code = String(body?.code == null ? "" : body.code).trim();
+    if (!/^[0-9]{6}$/.test(code)) return reply(400, { error: "Enter the 6-digit code." });
+    const otpRef = db.collection("emOtp").doc(emKey(email));
+    const hash = await waHmac(env.WA_OTP_PEPPER, email + ":" + code);
+    let problem = "";
+    await db.runTransaction(async (tx) => {
+      const cur = await tx.get(otpRef);
+      if (!cur.exists) {
+        problem = "expired";
+        return;
+      }
+      const d = cur.data();
+      if (d.used === true) {
+        problem = "used";
+        return;
+      }
+      if (!(Number(d.exp) > now)) {
+        problem = "expired";
+        return;
+      }
+      const attempts = Number(d.attempts) || 0;
+      if (attempts >= EMAIL_OTP_CONFIG.maxAttempts) {
+        problem = "attempts";
+        return;
+      }
+      if (String(d.hash) !== hash) {
+        tx.update(otpRef, { attempts: attempts + 1 });
+        problem = "mismatch";
+        return;
+      }
+      tx.update(otpRef, { used: true, hash: "", attempts: attempts + 1 });
+    });
+    if (problem === "expired") return reply(401, { error: "That code has expired. Ask for a new one." });
+    if (problem === "used") return reply(409, { error: "That code was already used. Ask for a new one." });
+    if (problem === "attempts") return reply(429, { error: "Too many wrong codes. Ask for a new one." });
+    if (problem === "mismatch") return reply(401, { error: "That code did not match. Check the email and try again." });
+    const ensured = await emEnsureUser(env, key, email, fetcher);
+    const issued = Math.floor(now / 1e3);
+    const token = await waSignedJwt({ iss: key.client_email, sub: key.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: issued, exp: issued + 3600, uid: ensured.localId, email }, key);
+    const hasPin = await pinHas(env, ensured.localId, fetcher).catch(() => false);
+    return reply(200, { token, email, isNew: ensured.created, hasPin });
+  }
+
+  if (path === "/api/auth/pin/set") {
+    const auth = request.headers.get("Authorization") || "";
+    const idToken = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+    if (!idToken) return reply(401, { error: "Sign in first." });
+    let who;
+    try {
+      who = await principal(idToken, env, fetcher);
+    } catch {
+      return reply(401, { error: "Sign in again to set your PIN." });
+    }
+    const pin = String(body?.pin == null ? "" : body.pin).trim();
+    if (!/^[0-9]{4}$/.test(pin)) return reply(400, { error: "Choose a 4-digit PIN." });
+    if (pinTooEasy(pin)) return reply(400, { error: "That PIN is too easy to guess. Choose four digits that are not repeated or in a row." });
+    const hash = await pinHash(env, who.uid, pin);
+    const ref = db.collection("custPin").doc(who.uid);
+    await db.runTransaction(async (tx) => {
+      const cur = await tx.get(ref);
+      const record = { hash, setAt: now, attempts: 0, fails: 0, lockUntil: 0, lockLevel: 0, notified: false, updatedAt: new Date(now).toISOString() };
+      if (cur.exists) tx.update(ref, record);
+      else tx.create(ref, record);
+    });
+    return reply(200, { ok: true });
+  }
+
+  if (path === "/api/auth/pin/login") {
+    const pin = String(body?.pin == null ? "" : body.pin).trim();
+    const email = body?.email ? emNormalize(body.email) : null;
+    const phoneRaw = body?.phone ? String(body.phone).trim() : "";
+    const phone = phoneRaw ? waPhone(phoneRaw) : null;
+    if (!/^[0-9]{4}$/.test(pin)) return reply(400, { error: "Enter your 4-digit PIN." });
+    if (!email && !phoneRaw) return reply(400, { error: "Enter your mobile number or email." });
+    if (phoneRaw && !phone) return reply(400, { error: "Enter an Indian mobile number with +91." });
+    const adminToken = await waAdminToken(key, fetcher);
+    const lookup = email ? { email: [email] } : { phoneNumber: [phone.e164] };
+    const user = await waLookupUser(env, adminToken, lookup, fetcher);
+    if (!user?.localId) return reply(401, { error: "That PIN did not match. Check your number and PIN, or log in with an OTP." });
+    if (user.disabled === true) return reply(403, { error: "This account is closed. Contact support." });
+    const uid = user.localId;
+    const idLimiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName("pin:" + uid));
+    if (!(await idLimiter.fetch("https://limit/consume", { method: "POST" })).ok) return reply(429, { error: "Too many PIN tries. Wait a few minutes." });
+    const ref = db.collection("custPin").doc(uid);
+    let problem = "", waitMin = 0, lockNotice = false;
+    const hash = await pinHash(env, uid, pin);
+    await db.runTransaction(async (tx) => {
+      const cur = await tx.get(ref);
+      if (!cur.exists || !cur.data()?.hash) {
+        problem = "nopin";
+        return;
+      }
+      const d = cur.data();
+      if (Number(d.lockUntil) > now) {
+        problem = "locked";
+        waitMin = Math.max(1, Math.ceil((Number(d.lockUntil) - now) / 6e4));
+        return;
+      }
+      if (String(d.hash) === hash) {
+        tx.update(ref, { attempts: 0, fails: 0, lockUntil: 0, lockLevel: 0, notified: false, lastOkAt: now });
+        return;
+      }
+      const fails = (Number(d.fails) || 0) + 1;
+      const attempts = (Number(d.attempts) || 0) + 1;
+      if (fails >= PIN_CONFIG.killAfter) {
+        tx.update(ref, { hash: "", fails, attempts: 0, lockUntil: 0, lockLevel: 0, killedAt: now, updatedAt: new Date(now).toISOString() });
+        problem = "killed";
+        return;
+      }
+      if (attempts >= PIN_CONFIG.maxAttempts) {
+        const level = (Number(d.lockLevel) || 0) + 1;
+        const lockMs = level >= 2 ? PIN_CONFIG.lockMs2 : PIN_CONFIG.lockMs1;
+        tx.update(ref, { fails, attempts: 0, lockLevel: level, lockUntil: now + lockMs, updatedAt: new Date(now).toISOString() });
+        problem = "locked";
+        waitMin = Math.ceil(lockMs / 6e4);
+        return;
+      }
+      const shouldNotify = fails >= PIN_CONFIG.notifyAfter && d.notified !== true;
+      tx.update(ref, { fails, attempts, notified: shouldNotify ? true : d.notified === true, updatedAt: new Date(now).toISOString() });
+      problem = "mismatch";
+      lockNotice = shouldNotify;
+    });
+    if (problem === "nopin") return reply(409, { error: "No PIN is set on this account. Log in with an OTP, then set your PIN." });
+    if (problem === "locked") return reply(429, { error: "Too many wrong PINs. Try again in " + waitMin + " minutes, or log in with an OTP." });
+    if (problem === "killed") return reply(429, { error: "Too many wrong PINs, so the PIN is switched off. Log in with an OTP and set a new one." });
+    if (problem === "mismatch") {
+      if (lockNotice) {
+        try {
+          const to = email || user.email || "";
+          if (to) await emSendRaw(env, to, "UDECS: someone tried your PIN", "Someone entered the wrong PIN three times on your UDECS account.\n\nIf that was you, ignore this. If it was not, log in with a WhatsApp or email OTP and set a new PIN.\n\nUDECS\nCustomer support: +91 98454 85437", null, fetcher);
+        } catch {}
+      }
+      return reply(401, { error: "That PIN did not match. Try again, or log in with an OTP." });
+    }
+    const issued = Math.floor(now / 1e3);
+    const token = await waSignedJwt({ iss: key.client_email, sub: key.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: issued, exp: issued + 3600, uid, ...(phone ? { wa_phone: phone.e164 } : {}), ...(email ? { email } : {}) }, key);
+    return reply(200, { token, uid, hasPin: true });
+  }
+
+  return reply(404, { error: "Not found" });
+}
+__name(emAuthRoute, "emAuthRoute");
+
+
 async function principal(token, env, fetcher = fetch) {
   if (!token) throw Error("SIGN_IN");
   let claims;
@@ -914,12 +1532,16 @@ async function principal(token, env, fetcher = fetch) {
   } catch {
     throw Error("SIGN_IN");
   }
-  if (!["google.com", "password"].includes(claims.firebase?.sign_in_provider) || claims.aud !== env.FIREBASE_PROJECT_ID || claims.iss !== `https://securetoken.google.com/${env.FIREBASE_PROJECT_ID}` || claims.exp <= Date.now() / 1e3) throw Error("SIGN_IN");
+  if (!["google.com", "password", "custom", "phone"].includes(claims.firebase?.sign_in_provider) || claims.aud !== env.FIREBASE_PROJECT_ID || claims.iss !== `https://securetoken.google.com/${env.FIREBASE_PROJECT_ID}` || claims.exp <= Date.now() / 1e3) throw Error("SIGN_IN");
   const r = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token }) });
   if (!r.ok) throw Error("SIGN_IN");
   const j = await r.json(), u = j.users?.[0];
-  if (!u?.localId || u.localId !== claims.sub || !u.emailVerified || !u.email || u.disabled || !u.providerUserInfo?.some((p) => ["google.com", "password"].includes(p.providerId))) throw Error("SIGN_IN");
-  return { uid: u.localId, email: u.email, emailVerified: true };
+  if (!u?.localId || u.localId !== claims.sub || u.disabled) throw Error("SIGN_IN");
+  const providers = Array.isArray(u.providerUserInfo) ? u.providerUserInfo.map((p) => p?.providerId) : [];
+  const emailOk = !!(u.emailVerified && u.email && providers.some((p) => ["google.com", "password"].includes(p)));
+  const phoneOk = !!(u.phoneNumber && providers.some((p) => ["custom", "phone"].includes(p)));
+  if (!emailOk && !phoneOk) throw Error("SIGN_IN");
+  return { uid: u.localId, email: emailOk ? u.email : phoneOk ? u.email || null : null, emailVerified: emailOk, phone: phoneOk ? u.phoneNumber : null };
 }
 __name(principal, "principal");
 function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}) {
@@ -947,6 +1569,24 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
     }
     if (!["https://udecs.store", "https://www.udecs.store"].includes(origin)) return reply(403, { error: "Origin not allowed" });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...headers, "Access-Control-Allow-Headers": "Content-Type, Authorization, Idempotency-Key", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" } });
+    const authPath = new URL(request.url).pathname;
+    if (authPath === "/api/auth/wa-otp/start" || authPath === "/api/auth/wa-otp/verify") {
+      try {
+        return await waOtpRoute(authPath, request, env, reply, fetcher);
+      } catch (e) {
+        console.error("WA_OTP_FAILURE", JSON.stringify({ path: authPath, code: String(e?.code || e?.message || "ERR").slice(0, 60), status: e?.metaStatus || null, metaCode: e?.metaCode || null, metaSub: e?.metaSub || null }));
+        return reply(503, { error: "WhatsApp OTP is temporarily unavailable. Please use Google or email login." });
+      }
+    }
+    if (authPath.startsWith("/api/auth/em-otp/") || authPath.startsWith("/api/auth/pin/")) {
+      try {
+        return await emAuthRoute(authPath, request, env, reply, fetcher);
+      } catch (e) {
+        console.error("EM_AUTH_FAILURE", JSON.stringify({ path: authPath, code: String(e?.code || e?.message || "ERR").slice(0, 400), providerStatus: e?.providerStatus || null }));
+        if (String(e?.message) === "EMAIL_NOT_CONFIGURED") return reply(503, { error: "Email codes are not switched on yet. Use the WhatsApp code instead." });
+        return reply(503, { error: "That sign-in is temporarily unavailable. Use the WhatsApp code or Google." });
+      }
+    }
     if (new URL(request.url).pathname === "/api/orders/track") {
       const notFound = () => reply(404, { error: "Order not found. Check the Order ID and registered mobile number." });
       try {
