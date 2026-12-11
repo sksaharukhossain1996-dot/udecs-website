@@ -146,3 +146,15 @@ export async function customerSetPassword(password:string){
  if(!/[A-Za-z]/.test(password)||!/[0-9]/.test(password))throw Error('Use at least one letter and one number.');
  await updatePassword(user,password);
 }
+
+// Does this account already have a PIN? Used to decide whether to offer setup.
+export async function customerPinStatus(){
+ const user=customerAuth.currentUser;
+ if(!user)return {hasPin:false};
+ try{
+  const token=await user.getIdToken();
+  const r=await fetch(ORDER_ORIGIN+'/api/auth/pin/status',{method:'GET',headers:{Authorization:'Bearer '+token}});
+  const d=await r.json().catch(()=>({}));
+  return {hasPin:d?.hasPin===true};
+ }catch{return {hasPin:false}}
+}

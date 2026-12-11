@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {customerSetPassword,customerPinSet,customerPinLogin,customerAuth,watchCustomerIdentity} from './customerIdentity';
+import {customerSetPassword,customerPinSet,customerPinLogin,customerPinStatus,customerAuth,watchCustomerIdentity} from './customerIdentity';
 
 // 4-digit PIN sign-in for returning customers. Same server and same rules as the
 // UDECS for You app: 5 wrong tries locks 15 minutes, 10 switches the PIN off and
@@ -42,9 +42,17 @@ export function CustomerSecuritySetup(){
  });
  useEffect(()=>{
   if(forced()){setHidden(false);return}
-  const u=customerAuth.currentUser;
-  if(!u){setHidden(true);return}
-  setHidden(u.providerData.some(p=>p.providerId==='password')||sessionStorage.getItem('udecs-security-prompt')==='skip');
+  if(!me){setHidden(true);return}
+  if(sessionStorage.getItem('udecs-security-prompt')==='skip'){setHidden(true);return}
+  let live=true;
+  (async()=>{
+   const {hasPin}=await customerPinStatus();
+   if(!live)return;
+   const u=customerAuth.currentUser;
+   const hasPassword=!!u&&u.providerData.some(p=>p.providerId==='password');
+   setHidden(hasPin&&hasPassword);
+  })();
+  return ()=>{live=false};
  },[me]);
  const [step,setStep]=useState<'password'|'pin'|'done'>('password');
  const [pw,setPw]=useState(''),[pw2,setPw2]=useState(''),[pin,setPin]=useState(''),[pin2,setPin2]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
