@@ -55,7 +55,7 @@ export function CustomerSecuritySetup(){
   return ()=>{live=false};
  },[me]);
  const [step,setStep]=useState<'password'|'pin'|'done'>('password');
- const [pw,setPw]=useState(''),[pw2,setPw2]=useState(''),[pin,setPin]=useState(''),[pin2,setPin2]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
+ const [pw,setPw]=useState(''),[pw2,setPw2]=useState(''),[pin,setPin]=useState(''),[pin2,setPin2]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[note,setNote]=useState(''),[pwSaved,setPwSaved]=useState(false);
  const savePassword=async()=>{
   setError('');setNote('');
   if(pw.length<8)return setError('Use at least 8 characters.');
