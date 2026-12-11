@@ -62,7 +62,7 @@ export function CustomerSecuritySetup(){
   if(!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw))return setError('Use at least one letter and one number.');
   if(pw!==pw2)return setError('The two passwords are not the same.');
   setBusy(true);
-  try{await customerSetPassword(pw);setStep('pin')}
+  try{await customerSetPassword(pw);setPwSaved(true);setStep('pin')}
   catch(err:any){setError(err?.code==='auth/requires-recent-login'?'Log in with a fresh code, then set the password.':(err instanceof Error?err.message:'The password could not be saved.'))}
   finally{setBusy(false)}
  };
@@ -72,7 +72,7 @@ export function CustomerSecuritySetup(){
   if(pin.length!==4)return setError('Enter 4 digits.');
   if(pin!==pin2)return setError('The two PINs are not the same.');
   setBusy(true);
-  try{await customerPinSet(pin);setNote('Password and PIN saved. Use either one next time.');setStep('done')}
+  try{await customerPinSet(pin);setNote(pwSaved?'Password and PIN saved. Use either one next time.':'PIN saved. You can add a password from this page anytime.');setStep('done')}
   catch(err){setError(err instanceof Error?err.message:'The PIN could not be saved.')}
   finally{setBusy(false)}
  };
