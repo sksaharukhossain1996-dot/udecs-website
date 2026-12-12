@@ -648,3 +648,25 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .customer-app .profile .app-btn:disabled{opacity:.55;filter:saturate(.85)}
 .customer-app .profile .app-panel h3{font-family:'Archivo',sans-serif;font-weight:800;letter-spacing:-.015em;color:var(--v2-navy)!important}
 .customer-app .profile .addr{border:1px solid var(--v2-line);border-radius:16px;background:linear-gradient(180deg,#fff,#FBFDFF);box-shadow:0 10px 24px -20px #0b234066}
+
+/* ---------- v2 BLOCK 3c: order received card (invoice below stays print-clean) ---------- */
+.customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"]{
+  background:linear-gradient(160deg,#F2FBF6,#E6F5EC)!important;border:1px solid #12925a2e!important;border-radius:20px!important;
+  box-shadow:0 20px 44px -30px #0f7a4b7a,inset 0 1px 0 #ffffff!important;padding:22px 18px!important;
+}
+.customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] h4{
+  font-family:'Archivo',sans-serif!important;color:#0B3D2C!important;letter-spacing:-.022em!important;font-size:19px!important;line-height:1.25!important;
+}
+.customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] .font-mono{
+  background:#fff!important;border:1px solid #12925a33!important;border-radius:8px!important;padding:1px 7px!important;color:#0B3D2C!important;
+}
+/* invoice stays readable on phones: stack the header and the two-column blocks */
+.customer-app .z-50 #printable-area [class*="bg-[#182620]"]{white-space:nowrap!important;display:inline-block!important}
+.customer-app .z-50 #printable-area .font-mono{overflow-wrap:anywhere;word-break:normal}
+@media (max-width:520px){
+  .customer-app .z-50 #printable-area>div:first-child{flex-direction:column!important;gap:12px!important;align-items:flex-start!important}
+  .customer-app .z-50 #printable-area>div:first-child>div:last-child{text-align:left!important;width:100%!important}
+  .customer-app .z-50 #printable-area .grid-cols-2{grid-template-columns:1fr!important}
+}
+.customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] p{display:flex;flex-direction:column;align-items:center;gap:5px}
+.customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] .font-mono{white-space:nowrap}
