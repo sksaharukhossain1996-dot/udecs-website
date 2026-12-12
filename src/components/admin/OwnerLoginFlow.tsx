@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useState}from'react';
-import {signInWithEmailAndPassword,signInWithCustomToken,signOut}from'firebase/auth';
+import {signInWithEmailAndPassword,signInWithCustomToken,signOut,sendPasswordResetEmail}from'firebase/auth';
 import {auth}from'../../firebase/config';
 import {ADMIN_EMAILS}from'../../firebase/firestoreService';
 import {ORDER_SERVICE_ORIGIN}from'../../customer-stage/orderRuntime';
@@ -49,7 +49,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  const[userId,setUserId]=useState(()=>{const saved=readPinUser();return USER_IDS[saved]?USER_IDS[saved].email:(saved||USER_IDS.founder.email);});
  const[pw,setPw]=useState(''),[showPw,setShowPw]=useState(false);
  const[pin,setPin]=useState(''),[pin2,setPin2]=useState('');
- const[lockedUntil,setLockedUntil]=useState(0);
+ const[lockedUntil,setLockedUntil]=useState(0),[mailBusy,setMailBusy]=useState(false);
  const locked=lockedUntil>Date.now();
  const accountEmail=(user?.email||resolveUser(userId)?.email||'').toLowerCase();
  const call=useCallback(async(path:string,body:unknown,token?:string)=>{
@@ -144,6 +144,19 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   }
   finally{setBusy(false);}
  }
+ // Boss 5:03 PM: login card se hi password reset link bhejo (role/User ID ke hisaab se).
+ async function sendResetMail(){
+  setErr('');setNote('');
+  const who=resolveUser(userId);
+  if(!who)return setErr('Enter your email first: ecommerceunickdigital@gmail.com (Founder) or sksaharukhossain1996@gmail.com (HR).');
+  setMailBusy(true);
+  try{
+   await sendPasswordResetEmail(auth,who.email);
+   setNote('Password reset link sent to '+who.email+'. Open the link in that inbox (check spam too), set your new password, then sign in here.');
+  }catch(e:any){
+   setErr(e?.code==='auth/too-many-requests'?'Too many reset emails. Wait a few minutes and try again.':(e?.message||'Reset email could not be sent.'));
+  }finally{setMailBusy(false);}
+ }
  // "Forgot PIN? Reset it": server se PIN clear + sign out -> password -> naya PIN.
  async function forgotPin(){
   setErr('');setNote('');setBusy(true);
@@ -185,7 +198,10 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
      <input className={input} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value.replace(/\s+/g,''));setErr('');}} placeholder="ecommerceunickdigital@gmail.com"/></label>
     <label className="block text-sm">Password
      <input className={input} type={showPw?'text':'password'} autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
-    <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Show password</label>
+    <div className="flex items-center justify-between gap-3">
+     <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Show password</label>
+     <button type="button" onClick={()=>void sendResetMail()} disabled={busy||mailBusy} className="text-xs font-semibold underline text-[#17385b] bg-transparent">{mailBusy?'Sending...':'Set / Forgot password'}</button>
+    </div>
     <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
    </>}
    {step==='pin'&&<>
