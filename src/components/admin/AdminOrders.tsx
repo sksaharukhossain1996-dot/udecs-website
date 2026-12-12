@@ -194,11 +194,29 @@ export const AdminOrders: React.FC = () => {
   const [rowEdit, setRowEdit] = useState<any | null>(null);
   const [rowCancel, setRowCancel] = useState<any | null>(null);
   const [rowBusy, setRowBusy] = useState(false);
+  const [rowEditForm, setRowEditForm] = useState<any | null>(null);
   const [rowMsg, setRowMsg] = useState('');
 
+  // Boss 6:06 PM: order ke saare writes worker se (client Firestore write band).
+  const orderWrite = async (path: string, payload: any) => {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) throw new Error('Could not save - your session may have expired. Reload and sign in again.');
+    const r = await fetch(ORDER_SERVICE_ORIGIN + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((d && d.error) || ('Save failed (' + r.status + ')'));
+    return d as any;
+  };
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
-    try { if(newStatus==='cancelled')await cancelReservedOrder(orderId);else await updateOrderStatusInFirestore(orderId, newStatus); }
-    catch (e) { alert(e instanceof Error?e.message:'The server order status could not be updated. Please try again.'); }
+    try {
+      if (newStatus === 'cancelled') await orderWrite('/api/orders/cancel', { orderId });
+      else await orderWrite('/api/owner/order-update', { orderId, orderStatus: newStatus });
+    } catch (e) {
+      setRowMsg(e instanceof Error ? e.message : 'The server order status could not be updated. Please try again.');
+    }
   };
   const reviewEmail = async () => {
     if (!emailingOrder) return;
@@ -383,7 +401,7 @@ export const AdminOrders: React.FC = () => {
                     <td className="p-3 text-right space-x-1.5 whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => { setRowMsg(''); setRowEdit(order); }}
+                        onClick={() => { setRowMsg(''); setRowEditForm({}); setRowEdit(order); }}
                         disabled={isDemoOrTestOrder(order)}
                         className="px-2 py-1 text-[10px] font-bold border border-[#CBCFB9] rounded bg-white text-[#17385b] disabled:opacity-40 min-h-[28px]"
                         title="Edit this order's status"
@@ -417,23 +435,72 @@ export const AdminOrders: React.FC = () => {
                           <div role="dialog" aria-modal="true" aria-label="Edit order" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4 text-left">
                             <h3 className="text-xl font-bold text-[#17385b]">Edit order {order.id}</h3>
                             <p className="text-sm">Buyer: {order.customerName} · {order.customerPhone}</p>
-                            <label className="block text-sm">Order status
-                              <select
-                                className="biz-input mt-1 w-full"
-                                defaultValue={order.orderStatus}
-                                onChange={(e) => { const v = e.target.value as OrderStatus; void (async () => { setRowBusy(true); try { await handleStatusChange(order.id, v); setRowMsg('Status saved.'); setRowEdit(null); } finally { setRowBusy(false); } })(); }}
-                              >
-                                <option value="pending">Pending</option>
-                                <option value="processing">Processing</option>
-                                <option value="packed">Packed</option>
-                                <option value="shipped">Shipped</option>
-                                <option value="delivered">Delivered</option>
-                                <option value="cancelled">Cancelled</option>
-                              </select>
-                            </label>
-                            <div className="flex justify-end gap-3">
-                              <button type="button" onClick={() => setRowEdit(null)} disabled={rowBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Close</button>
-                            </div>
+                            {(() => {
+                              const f = rowEditForm || {};
+                              const set = (k: string, v: string) => setRowEditForm({ ...(rowEditForm as any), [k]: v });
+                              return <>
+                                <label className="block text-sm">Order status
+                                  <select className="biz-input mt-1 w-full" value={f.orderStatus ?? order.orderStatus} onChange={(e) => set('orderStatus', e.target.value)}>
+                                    <option value="pending">Pending</option>
+                                    <option value="processing">Processing</option>
+                                    <option value="packed">Packed</option>
+                                    <option value="shipped">Shipped</option>
+                                    <option value="delivered">Delivered</option>
+                                  </select>
+                                </label>
+                                <label className="block text-sm">Courier
+                                  <input className="biz-input mt-1 w-full" value={f.courierName ?? (order.courierName || '')} onChange={(e) => set('courierName', e.target.value)} placeholder="e.g. Delhivery" />
+                                </label>
+                                <label className="block text-sm">Tracking / AWB
+                                  <input className="biz-input mt-1 w-full" value={f.trackingNumber ?? (order.trackingNumber || '')} onChange={(e) => set('trackingNumber', e.target.value)} placeholder="AWB number" />
+                                </label>
+                                <label className="block text-sm">Shipping address
+                                  <textarea className="biz-input mt-1 w-full" rows={2} value={f.shippingAddress ?? (order.shippingAddress || '')} onChange={(e) => set('shippingAddress', e.target.value)} />
+                                </label>
+                                <div className="grid grid-cols-3 gap-2">
+                                  <label className="block text-sm">City
+                                    <input className="biz-input mt-1 w-full" value={f.city ?? (order.city || '')} onChange={(e) => set('city', e.target.value)} />
+                                  </label>
+                                  <label className="block text-sm">State
+                                    <input className="biz-input mt-1 w-full" value={f.state ?? (order.state || '')} onChange={(e) => set('state', e.target.value)} />
+                                  </label>
+                                  <label className="block text-sm">PIN
+                                    <input className="biz-input mt-1 w-full" inputMode="numeric" value={f.pincode ?? (order.pincode || '')} onChange={(e) => set('pincode', e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} />
+                                  </label>
+                                </div>
+                                <label className="block text-sm">Internal note
+                                  <input className="biz-input mt-1 w-full" value={f.note ?? ((order as any).ownerNote || '')} onChange={(e) => set('note', e.target.value)} />
+                                </label>
+                                {rowMsg && <p className="text-xs break-words" role="status">{rowMsg}</p>}
+                                <div className="flex justify-end gap-3">
+                                  <button type="button" onClick={() => { setRowEdit(null); setRowEditForm(null); }} disabled={rowBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Close</button>
+                                  <button
+                                    type="button"
+                                    disabled={rowBusy}
+                                    onClick={() => {
+                                      const g = rowEditForm || {};
+                                      const payload: any = { orderId: order.id };
+                                      if (g.orderStatus && g.orderStatus !== order.orderStatus) payload.orderStatus = g.orderStatus;
+                                      if (g.courierName !== undefined && g.courierName !== (order.courierName || '')) payload.courierName = g.courierName;
+                                      if (g.trackingNumber !== undefined && g.trackingNumber !== (order.trackingNumber || '')) payload.trackingNumber = g.trackingNumber;
+                                      if (g.shippingAddress !== undefined && g.shippingAddress !== (order.shippingAddress || '')) payload.shippingAddress = g.shippingAddress;
+                                      if (g.city !== undefined && g.city !== (order.city || '')) payload.city = g.city;
+                                      if (g.state !== undefined && g.state !== (order.state || '')) payload.state = g.state;
+                                      if (g.pincode !== undefined && g.pincode !== (order.pincode || '')) payload.pincode = g.pincode;
+                                      if (g.note !== undefined) payload.note = g.note;
+                                      if (Object.keys(payload).length === 1) { setRowMsg('Nothing changed.'); return; }
+                                      void (async () => {
+                                        setRowBusy(true); setRowMsg('');
+                                        try { await orderWrite('/api/owner/order-update', payload); setRowMsg('Saved on the server.'); setRowEdit(null); setRowEditForm(null); }
+                                        catch (e: any) { setRowMsg(String(e?.message || e)); }
+                                        finally { setRowBusy(false); }
+                                      })();
+                                    }}
+                                    className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
+                                  >{rowBusy ? 'Saving...' : 'Save'}</button>
+                                </div>
+                              </>;
+                            })()}
                           </div>
                         </div>
                       )}
