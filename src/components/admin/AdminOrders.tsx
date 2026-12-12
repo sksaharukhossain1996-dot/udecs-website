@@ -1,6 +1,7 @@
 import{orderArchive}from'../../order-register-stage/1-orderArchive';
 import { formatRecordedTax } from '../../lib/orderDisplay';
 import{OperationsRegisters}from'../../operations-stage/OperationsRegisters';
+import{MobileCards,type MobileCard}from'../common/MobileCards';
 import{UnifiedOrderRegister}from'../../order-register-stage/UnifiedOrderRegister';
 import{printExport}from'../../lib/exportFile';
 import { InvoiceDownloadButton } from '../../invoice/InvoiceDownloadButton';
@@ -262,8 +263,24 @@ export const AdminOrders: React.FC = () => {
         </div>
       </div>
 
+      {/* Orders on phones: cards, no sideways scrolling. Table below stays for desktop. */}
+      <MobileCards empty={!archiveReady?'Order list hidden because archive state could not be verified.':'No orders found matching the filter criteria.'} cards={filteredOrders.map((order):MobileCard=>({
+        key:order.id,
+        title:order.id+(isDemoOrTestOrder(order)?' (DEMO / TEST)':''),
+        subtitle:[order.createdAt.slice(0,10),order.customerName].filter(Boolean).join(' · '),
+        status:<span className="inline-block bg-[#E4E8D9] text-[#182620] px-2 py-0.5 rounded text-[10px] font-bold uppercase">{order.orderStatus}</span>,
+        fields:[
+          {label:'Total',value:formatPrice(order.totalAmount),emphasis:true},
+          {label:'Payment',value:String(order.paymentMethod||'').toUpperCase()},
+          {label:'Items',value:`${(order.items||[]).length} SKUs`},
+          {label:'City',value:[order.city,order.state].filter(Boolean).join(', ')||'Not recorded'},
+          {label:'Courier',value:order.courierName||'Not assigned'},
+          {label:'AWB',value:order.trackingNumber||'Unassigned'}
+        ],
+        action:<button type="button" onClick={()=>setSelectedOrder(order)} className="w-full border border-slate-400 rounded px-3 py-2 text-sm font-semibold">View order</button>
+      }))}/>
       {/* Orders Table */}
-      <div className="bg-white rounded-lg border border-[#CBCFB9] overflow-hidden shadow-xs">
+      <div className="hidden sm:block bg-white rounded-lg border border-[#CBCFB9] overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
