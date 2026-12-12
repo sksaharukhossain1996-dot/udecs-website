@@ -255,14 +255,9 @@ export const AdminInventory: React.FC = () => {
           >
             Adjust stock
           </button>
-          <button
-            type="button"
-            onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 bg-[#0F1913] hover:bg-[#182620] text-white px-4 py-2 rounded text-xs font-semibold shadow-xs min-h-[40px]"
-          >
-            <Plus className="w-4 h-4 text-[#CC9A2E]" />
-            <span>Add new product</span>
-          </button>
+          <span className="text-[11px] text-[#565F52] max-w-[260px]">
+            New products are added in the Product Listing tab (photos, HSN, GST). This tab edits stock, price and MRP.
+          </span>
         </div>
       </div>
 
