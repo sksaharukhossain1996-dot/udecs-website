@@ -2,7 +2,6 @@ import React,{useEffect,useState}from'react';
 import{deleteUser}from'firebase/auth';
 import{doc,deleteDoc,getDocs,collection}from'firebase/firestore';
 import{customerAuth,customerDb,customerSignOut}from'./customerIdentity';
-import{customerWrite}from'./customerApi';
 import{saveCustomerContact,type CustomerContact}from'./customerService';
 import{EXTRA_LIVE,LANGUAGES,PAY_OPTIONS,emptyExtra,type CustomerExtra}from'./customerExtra';
 import{useWishlist,toggleWishlist,mergeCloudWishlist}from'./wishlist';
@@ -15,9 +14,8 @@ export function CustomerAccountExtras({c,uid,onSaved}:{c:CustomerContact|null;ui
  const savePrefs=async()=>{if(!c)return;setBusy(true);setMsg('');try{const s=await saveCustomerContact(c.name,c.phone,c.gender,c.address,ex);onSaved({...c,...s,extra:ex});setMsg('Saved.');}catch(e){setMsg(e instanceof Error?e.message:'Could not save. Try again.');}finally{setBusy(false)}};
  const download=()=>{if(!c)return;const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),profile:{name:c.name,phone:c.phone,email:c.email,gender:c.gender,address:c.address,...c.extra},wishlist:wish},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='udecs-my-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
  const del=async()=>{const u=customerAuth.currentUser;if(!u||u.uid!==uid||confirm!=='DELETE')return;setBusy(true);setMsg('');
-  try{const viaWorker=await customerWrite('/api/customer/account-delete',{});
-   if(!viaWorker){try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
-   await deleteDoc(doc(customerDb,'customers',uid));}
+  try{try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
+   await deleteDoc(doc(customerDb,'customers',uid));
    try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{}
    try{await deleteUser(u);}catch(e:any){if(e?.code==='auth/requires-recent-login'){setMsg('Your saved details are deleted. To remove the sign-in itself, log in again and press delete once more.');setBusy(false);return;}throw e;}
    await customerSignOut().catch(()=>{});

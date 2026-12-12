@@ -6,6 +6,9 @@
   "account_id": "bfa14054934d0f067511f26979c971d4",
   "workers_dev": true,
   "keep_vars": true,
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "MYSA_KV", "id": "75aef1c5d4f042cb8e9a4f950345be71" }],
+  "services": [{ "binding": "WA_TEMPLATE_SENDER", "service": "udecs-api", "entrypoint": "WhatsAppTemplateSender" }],
   "durable_objects": {
     "bindings": [
       { "name": "RATE_LIMITER", "class_name": "CustomerRateLimit" },
