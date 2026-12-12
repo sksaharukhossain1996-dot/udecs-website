@@ -1,36 +1,46 @@
-import React,{useCallback,useEffect,useState}from'react';
+import React,{useCallback,useEffect,useRef,useState}from'react';
 import {signInWithEmailAndPassword,signInWithCustomToken,signOut}from'firebase/auth';
 import {auth}from'../../firebase/config';
 import {ADMIN_EMAILS}from'../../firebase/firestoreService';
 import {ORDER_SERVICE_ORIGIN}from'../../customer-stage/orderRuntime';
 
-// Boss 3:20 PM: email code (OTP) band. Management login ab do step ka hai -
-// 1) User ID + password, 2) 4-digit PIN. Password Firebase ke hashed store me
-// rehta hai (hamare code me plaintext kahin nahi), PIN server par hash hota hai.
-// 5 galat password ya PIN par 15 minute ka server-side lock, aur har attempt
-// (time, IP, device) server par record hota hai.
-const PIN_EMAIL_KEY='udecs.admin.pinEmail';
-const readPinEmail=()=>{try{return String(localStorage.getItem(PIN_EMAIL_KEY)||'').toLowerCase();}catch{return '';}};
-const markPinEmail=(e:string)=>{try{if(e)localStorage.setItem(PIN_EMAIL_KEY,String(e).toLowerCase());}catch{}};
-const clearPinEmail=()=>{try{localStorage.removeItem(PIN_EMAIL_KEY);}catch{}};
+// Boss 3:32 PM final spec:
+// 1) Login screen 8 Dec wale card jaisa - Login role (Founder / HR), chhota User ID
+//    (Gmail nahi), password, ek "Sign in to Management" button.
+// 2) Google/Gmail sign-in button aur Gmail field hata diye. Koi OTP nahi.
+// 3) Pehli baar password login ke baad 4-digit PIN set (confirm ke saath). Uske baad
+//    site kholne par seedha PIN screen -> dashboard.
+// 4) PIN bhool jaye to title ko 2 second dabaye rakho = PIN reset, phir User ID +
+//    password se dobara.
+// 5) 5 galat password ya PIN = 15 minute ka server-side lock (pehle se hai).
+const PIN_USER_KEY='udecs.admin.pinUser';
+const readPinUser=()=>{try{return String(localStorage.getItem(PIN_USER_KEY)||'').toLowerCase();}catch{return '';}};
+const markPinUser=(id:string)=>{try{if(id)localStorage.setItem(PIN_USER_KEY,String(id).toLowerCase());}catch{}};
+const clearPinUser=()=>{try{localStorage.removeItem(PIN_USER_KEY);}catch{}};
 type Step='login'|'pin'|'unlock';
-// Boss 3:26 PM: login screen ka design 4 din pehle (8 Dec) jaisa - wahi
-// DesktopOwnerLogin card jo Android/Windows Management app use karta tha:
-// brand watermark, logo, "UDECS Management", role select, owner ID, app password,
-// ek dark "Sign in to Management" button. Flow naya hi hai (2 step, OTP nahi).
+// Owner account jiska app password vault me hai. Dono user IDs abhi isi account se
+// jude hain - password wahi jo abhi chalta hai. Alag Founder/HR accounts chahiye to
+// unke passwords chahiye honge.
+const OWNER_ACCOUNT=ADMIN_EMAILS[1];
+const USER_IDS:{[id:string]:{label:string;email:string}}={
+ founder:{label:'Founder',email:OWNER_ACCOUNT},
+ hr:{label:'HR',email:OWNER_ACCOUNT},
+};
+const resolveUserId=(v:string)=>{const k=v.trim().toLowerCase();return USER_IDS[k]?{id:k,label:USER_IDS[k].label,email:USER_IDS[k].email}:null;};
 const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]';
 const input='biz-input mt-1';
 const primary='biz-btn w-full';
 const ghost='w-full text-xs underline text-[#17385b] bg-transparent';
 const lockText=(until:number)=>'Bahut zyada galat koshish. '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute baad try karein.';
-export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleError,initialStep,seed}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle:()=>void;googleBusy:boolean;googleError:string;initialStep?:Step;seed?:{email?:string;password?:string;code?:string;pin?:string}}){
+export function OwnerLoginFlow({user,onPass,onClose,initialStep,seed}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle?:()=>void;googleBusy?:boolean;googleError?:string;initialStep?:Step;seed?:{email?:string;password?:string;code?:string;pin?:string;userId?:string}}){
  const[step,setStep]=useState<Step>(initialStep||'login');
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
- const[email,setEmail]=useState(seed?.email||ADMIN_EMAILS[1]||ADMIN_EMAILS[0]||''),[pw,setPw]=useState(seed?.password||'');
+ const[userId,setUserId]=useState(seed?.userId||readPinUser()||'founder'),[pw,setPw]=useState(seed?.password||'');
  const[pin,setPin]=useState(seed?.pin||''),[pin2,setPin2]=useState(seed?.pin||'');
- const[lockedUntil,setLockedUntil]=useState(0);
- const accountEmail=(user?.email||email||'').toLowerCase();
+ const[lockedUntil,setLockedUntil]=useState(0),[resetPin,setResetPin]=useState(false);
+ const holdTimer=useRef<number|undefined>(undefined);
  const locked=lockedUntil>Date.now();
+ const accountEmail=(user?.email||resolveUserId(userId)?.email||'').toLowerCase();
  const call=useCallback(async(path:string,body:unknown,token?:string)=>{
   const r=await fetch(ORDER_SERVICE_ORIGIN+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
@@ -51,11 +61,11 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
  },[call]);
  useEffect(()=>{
   if(!user){
-   const saved=readPinEmail();
-   if(saved){setEmail(saved);setStep('unlock');void checkLock(saved);return;}
+   const saved=readPinUser();
+   if(saved&&USER_IDS[saved]){setUserId(saved);setStep('unlock');void checkLock(USER_IDS[saved].email);return;}
    setStep('login');return;
   }
-  markPinEmail(user.email||email);
+  markPinUser(userId);
   (async()=>{
    let hasPin=false;
    try{
@@ -63,25 +73,28 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
     const d=await call('/api/auth/pin/status',{},token);
     hasPin=!!d?.hasPin;
    }catch{}
-   // Password ke baad hamesha PIN - 4 digit set hai to unlock, warna set karna hai.
-   setStep(hasPin?'unlock':'pin');
+   // PIN bhool kar reset kiya hai to naya PIN set karwao, warna 4 digit PIN maango.
+   setStep(resetPin||!hasPin?'pin':'unlock');
   })();
  },[user?.uid]);
  async function passwordLogin(e:React.FormEvent){
   e.preventDefault();setErr('');setNote('');setBusy(true);
-  const n=email.trim().toLowerCase();
+  const who=resolveUserId(userId);
   try{
-   if(!ADMIN_EMAILS.includes(n))throw Error('Use your authorized UDECS owner email.');
-   if(await checkLock(n)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
-   const r=await signInWithEmailAndPassword(auth,n,pw);
+   if(!who)throw Error('User ID galat hai. "founder" ya "hr" daalein.');
+   const target=who.email;
+   if(await checkLock(target)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
+   const r=await signInWithEmailAndPassword(auth,target,pw);
    setPw('');
-   if(!r.user.emailVerified||!ADMIN_EMAILS.includes((r.user.email||'').toLowerCase())){await signOut(auth);throw Error('Owner email verification required.');}
-   await recordAttempt(n,'password',true);
+   if(!r.user.emailVerified){await signOut(auth);throw Error('Owner email verification required.');}
+   markPinUser(who.id);
+   await recordAttempt(target,'password',true);
   }catch(e:any){
    setPw('');
-   const msg=e?.code==='auth/invalid-credential'?'User ID ya app password galat hai. Ye Gmail password nahi hai.':(e?.message||'Sign-in failed.');
+   const msg=e?.code==='auth/invalid-credential'?'User ID ya password galat hai.':(e?.message||'Sign-in failed.');
    setErr(msg);
-   if(e?.code==='auth/invalid-credential'||e?.code==='auth/wrong-password'||e?.code==='auth/user-not-found')await recordAttempt(n,'password',false);
+   const who2=resolveUserId(userId);
+   if(who2&&(e?.code==='auth/invalid-credential'||e?.code==='auth/wrong-password'||e?.code==='auth/user-not-found'))await recordAttempt(who2.email,'password',false);
   }
   finally{setBusy(false);}
  }
@@ -90,7 +103,7 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
   if(pin.length!==4)return setErr('4 digit PIN daalein.');
   if(pin!==pin2)return setErr('Dono PIN same nahi hain.');
   setBusy(true);
-  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinEmail(accountEmail);setPin('');setPin2('');onPass();}
+  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinUser(userId);setResetPin(false);setPin('');setPin2('');onPass();}
   catch(e:any){setErr(e?.message||'PIN save nahi hua.');}
   finally{setBusy(false);}
  }
@@ -101,7 +114,7 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
    const d=await call('/api/auth/pin/login',{email:accountEmail,pin});
    if(!d?.token)throw Error('PIN login did not return a session.');
    await signInWithCustomToken(auth,d.token);
-   markPinEmail(accountEmail);
+   markPinUser(userId);
    await recordAttempt(accountEmail,'pin',true);
    onPass();
   }catch(e:any){
@@ -109,55 +122,65 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
    const m=String(e?.message||'PIN did not match.');
    setErr(m);
    if(/did not match|wrong|Try again/i.test(m))await recordAttempt(accountEmail,'pin',false);
-   if(/No PIN is set|switched off/i.test(m)){clearPinEmail();setStep('login');}
+   if(/No PIN is set|switched off/i.test(m)){clearPinUser();setStep('login');}
   }
   finally{setBusy(false);}
  }
  const digits=(v:string,n:number)=>v.replace(/\D/g,'').slice(0,n);
  const submitPin=(e:React.FormEvent)=>{e.preventDefault();void savePin();};
  const stepLine=step==='login'?'Step 1 of 2':step==='pin'?'Step 2 of 2 · set your PIN':'Step 2 of 2 · PIN';
+ // Title 2 second dabaye rakho = PIN reset (UDECS Pay jaisa), phir User ID + password.
+ const startHold=()=>{if(step!=='unlock'||busy)return;window.clearTimeout(holdTimer.current);holdTimer.current=window.setTimeout(async()=>{setResetPin(true);clearPinUser();setPin('');setNote('PIN reset ho gaya. User ID aur password se dobara sign in karein.');await signOut(auth);setStep('login');},2000);};
+ const endHold=()=>{window.clearTimeout(holdTimer.current);};
  return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
   <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
    <div className="flex items-center justify-between gap-3">
     <button type="button" onClick={onClose} className="text-xs underline text-[#17385b] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
     <span className="text-[11px] font-semibold uppercase tracking-wide text-[#33587A]">{stepLine}</span>
    </div>
-   <div className="text-center">
+   <div className="text-center select-none">
     <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
-    <h1 className="text-2xl font-bold">UDECS Management</h1>
+    <h1
+     className="text-2xl font-bold"
+     onPointerDown={startHold}
+     onPointerUp={endHold}
+     onPointerLeave={endHold}
+     onPointerCancel={endHold}
+     onContextMenu={e=>e.preventDefault()}
+     title={step==='unlock'?'PIN bhool gaye? Title ko 2 second dabaye rakhein':undefined}
+    >UDECS Management</h1>
     <p className="text-sm mt-2">Laptop Management · owner sign-in</p>
    </div>
-   {step==='login'&&<p className="text-sm">Your app password is separate from Gmail. Cloud records stay in Firebase. Internet is required.</p>}
+   {step==='login'&&<p className="text-sm">Aapka password Gmail se alag hai. Cloud records Firebase me rehte hain. Internet zaroori hai.</p>}
    {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm break-words">{err}</p>}
    {note&&!err&&<p role="status" className="p-3 rounded bg-emerald-50 text-emerald-800 text-sm break-words">{note}</p>}
    {step==='login'&&<>
     <label className="block text-sm">Login role
-     <select className={input} value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setPw('');setErr('');}}>
-      <option value={ADMIN_EMAILS[1]}>Admin</option>
-      <option value={ADMIN_EMAILS[0]}>Founder/HR</option>
+     <select className={input} value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value);setPw('');setErr('');}}>
+      <option value="founder">Founder</option>
+      <option value="hr">HR</option>
      </select></label>
-    <label className="block text-sm">Owner login ID
-     <input className={input} type="email" autoComplete="username" required value={email} readOnly placeholder="Your owner email"/></label>
-    <label className="block text-sm">App password
+    <label className="block text-sm">User ID
+     <input className={input} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value.toLowerCase().replace(/\s+/g,''));setErr('');}} placeholder="founder ya hr"/></label>
+    <label className="block text-sm">Password
      <input className={input} type="password" autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
     <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
-    <button type="button" className={ghost} disabled={googleBusy} onClick={onGoogle}>{googleBusy?'Connecting to Google...':'Sign in with Google'}</button>
-    {googleError&&<p className="text-xs text-red-700 break-words">{googleError}</p>}
    </>}
    {step==='pin'&&<>
-    <p className="text-sm">Set a 4-digit PIN for the next sign-in. The PIN is stored as a hash; 5 wrong tries lock sign-in for 15 minutes.</p>
+    <p className="text-sm">Agli baar ke liye 4-digit PIN set karein. PIN hash hokar save hota hai; 5 galat par 15 minute lock.</p>
     <label className="block text-sm">4-digit PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
-    <label className="block text-sm">Repeat PIN
+    <label className="block text-sm">Confirm PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" value={pin2} disabled={busy} onChange={e=>setPin2(digits(e.target.value,4))} placeholder="----"/></label>
     <button type="submit" className={primary} disabled={busy||pin.length!==4||pin2.length!==4}>{busy?'Saving...':'Save PIN and open dashboard'}</button>
    </>}
    {step==='unlock'&&<>
-    <p className="text-sm">Namaste <b className="break-all">{accountEmail}</b>. Enter your PIN to open the dashboard.</p>
+    <p className="text-sm">Namaste <b className="break-all">{userId}</b>. PIN daal kar dashboard kholein.</p>
     <label className="block text-sm">4-digit PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <button type="submit" className={primary} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock dashboard'}</button>
-    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinEmail();await signOut(auth);setPin('');setStep('login');}}>Use another account</button>
+    <p className="text-center text-xs text-[#33587A]">PIN bhool gaye? Upar "UDECS Management" title ko 2 second dabaye rakhein.</p>
+    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();setResetPin(false);await signOut(auth);setPin('');setStep('login');}}>Doosre User ID se sign in</button>
    </>}
   </form>
  </div>;
