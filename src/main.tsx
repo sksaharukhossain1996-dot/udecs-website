@@ -3,8 +3,10 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import './store-premium.css';
-// Boss mockup preview (storefront): only with ?premium=1, live look unchanged.
-if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('premium')==='1')document.documentElement.classList.add('premium-store');
+// The retail home uses the new look by default; other surfaces stay unchanged.
+if (['/', '/index.html'].includes(location.pathname) && !new URLSearchParams(location.search).has('customer-portal')) {
+  document.documentElement.classList.add('premium-store');
+}
 
 // Ek purane tab me agar deploy ke baad koi lazily-loaded file 404 ho jaye to page
 // khaali ho jata tha. Aise case me (aur kisi bhi crash par) ek baar khud reload.

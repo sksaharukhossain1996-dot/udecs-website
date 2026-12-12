@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Premium preview strip - only facts the live policy pages confirm */}
       <div className="pv-claimbar">
         <span>Cash on Delivery on eligible orders</span>
-        <span>India-wide delivery · 5–7 days after dispatch</span>
+        <span>India-wide delivery · est. 5–7 days after dispatch</span>
         <span>GST-registered business · GSTIN 19AODPH1519N1ZS</span>
       </div>
       {/* Top Announcement Bar */}

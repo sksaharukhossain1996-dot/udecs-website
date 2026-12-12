@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-/* Premium preview only (?premium=1). Boss 12 Dec 23:00: the existing hero
+/* Retail storefront home carousel. Boss 12 Dec 23:00: the existing hero
    becomes a sliding banner - same place in the page, same job, no new sections.
    Copy stays inside what the shop already sells; no shipping or COD claim that
    the policy pages do not confirm. Every slide carries its own visual panel so
@@ -45,9 +45,9 @@ const Art = ({ kind }: { kind: string }) => {
 
 const SLIDES = [
   {
-    eyebrow: 'Now shipping to India, USA & UK',
+    eyebrow: 'Now shipping across India - USA & UK coming soon',
     title: 'Kitchen & household essentials, made for everyday use.',
-    body: 'UDECS sources durable cookware, smart storage and home essentials - built for real kitchens, priced fairly, and delivered across three markets.',
+    body: 'UDECS sources durable cookware, smart storage and home essentials - built for real kitchens, priced fairly, and delivered across India.',
     cta: 'Shop Best Sellers',
     tint: 'a',
   },
@@ -69,8 +69,8 @@ const SLIDES = [
 
 const SHIP = [
   ['India', 'COD available'],
-  ['USA', '5-8 day delivery'],
-  ['UK', '5-8 day delivery'],
+  ['India', 'delivery estimated 5-7 days after dispatch'],
+  ['USA & UK', 'Coming soon'],
   ['GSTIN', '19AODPH1519N1ZS'],
 ];
 
@@ -115,7 +115,7 @@ export const PvHero: React.FC = () => {
               </div>
               <div className="pv-ship-strip" role="list" aria-label="Shipping and billing">
                 {SHIP.map(([k, v]) => (
-                  <span role="listitem" key={k}><b>{k}</b><small>{v}</small></span>
+                  <span role="listitem" key={`${k}-${v}`}><b>{k}</b><small>{v}</small></span>
                 ))}
               </div>
             </div>
