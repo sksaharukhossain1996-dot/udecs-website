@@ -8,6 +8,7 @@ import {useStore} from '../../context/StoreContext';
 import {buildListing,type ListingInput,LISTING_CATEGORIES} from '../../lib/productListing';
 import {createOwnerListing,archiveOwnerListing,requireListingOwner,subscribeServerListings,setOwnerListingStatus,importOwnerListings} from '../../firebase/productListingService';
 import {toCsv,readImportCsv,CSV_HEADERS,type ImportRow} from '../../lib/productCsv';
+import {exportList,readTabularFile,type ListFormat} from '../../lib/listFiles';
 import {preparePhotos} from '../../lib/photoPrep';
 import {canEditListing} from '../../lib/productEdit';
 import type {Product} from '../../types';
@@ -51,7 +52,7 @@ export function AdminProductListings(){
  const counts={all:items.length,active:items.filter(p=>listingState(p)==='active').length,draft:items.filter(p=>listingState(p)==='draft').length,archived:items.filter(p=>listingState(p)==='archived').length};
  const supplierCounts={own:items.filter(p=>p.supplier!=='rajkot').length,rajkot:items.filter(p=>p.supplier==='rajkot').length};
  const disabled=busy||!owner||!loaded;
- async function importFile(e:React.ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];e.target.value='';if(!file)return;setImportResult(null);setImportProgress('');try{const text=await file.text();const parsed=readImportCsv(text,items.map(p=>p.sku||''));setImportRows(parsed.rows);setImportNote(`File padha: ${parsed.valid} row valid, ${parsed.invalid} row me error.`);}catch(err:any){setImportRows(null);setImportNote(err?.message||String(err));}}
+ async function importFile(e:React.ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];e.target.value='';if(!file)return;setImportResult(null);setImportProgress('');try{const text=await readTabularFile(file);const parsed=readImportCsv(text,items.map(p=>p.sku||''));setImportRows(parsed.rows);setImportNote(`File padha: ${parsed.valid} row valid, ${parsed.invalid} row me error.`);}catch(err:any){setImportRows(null);setImportNote(err?.message||String(err));}}
  async function runImport(){if(!importRows||busy)return;const ready=importRows.filter(r=>r.product);if(!ready.length)return;if(!confirm(`${ready.length} naye products Firestore me likhe jayenge. Existing SKUs overwrite nahi honge. Aage badhein?`))return;setBusy(true);setImportProgress(`0 / ${ready.length}`);try{const result=await importOwnerListings(importRows,(done,total)=>setImportProgress(`${done} / ${total}`));setImportResult({created:result.created,failed:result.failed,rows:result.outcomes});setImportRows(null);setMessage(`Import complete: ${result.created} created, ${result.failed} failed.`);}catch(err:any){setMessage('Import not confirmed: '+(err?.message||err));}finally{setBusy(false);setImportProgress('');}}
  const badge=(state:string)=>state==='draft'?'bg-amber-100 text-amber-800':state==='archived'?'bg-slate-200 text-slate-700':'bg-emerald-100 text-emerald-800';
  return <section className="space-y-6 max-w-6xl mx-auto text-slate-800">
@@ -66,18 +67,16 @@ export function AdminProductListings(){
    onChange={patch=>{if(patch.query!==undefined)setQuery(patch.query);if(patch.category!==undefined)setCategory(patch.category);if(patch.status!==undefined)setStatusFilter(patch.status);if(patch.stock!==undefined)setStockFilter(patch.stock);if(patch.supplier!==undefined)setSupplier(patch.supplier);if(patch.sortBy!==undefined)setSortBy(patch.sortBy);if(patch.pageSize!==undefined)setPageSize(patch.pageSize);setPage(1);}}
    page={current} pageCount={pageCount} start={pageRows.length?(current-1)*pageSize+1:0} end={(current-1)*pageSize+pageRows.length} onPage={setPage}
    onEdit={p=>setEdit(p)} onToggle={p=>void toggleStatus(p)} onDelete={p=>setRemove(p)} disabled={disabled} loaded={loaded}
-   onCsv={()=>downloadCsv('UDECS-products-'+new Date().toISOString().slice(0,10)+'.csv',toCsv(filtered))}
-   onPdf={()=>{setBusy(true);void exportProducts(filtered,company,'pdf').catch(e=>setMessage(String(e?.message||e))).finally(()=>setBusy(false));}}
-   onXlsx={()=>{setBusy(true);void exportProducts(filtered,company,'xlsx').catch(e=>setMessage(String(e?.message||e))).finally(()=>setBusy(false));}}/>}
+   onExport={(format:ListFormat)=>{setBusy(true);setMessage('Preparing '+format.toUpperCase()+'...');void exportList({title:'Product listing',format,legalName:company?.legalName||'UDECS',rows:[['SKU','Name','Category','Price','MRP','Wholesale price','Stock','HSN','GST %','Status','Photo link'],...filtered.map(p=>[p.sku,p.name,p.category,String(p.price),String(p.originalPrice||''),String(p.wholesalePrice),String(p.stock),p.hsn,String(p.gstRate),listingState(p),p.imageUrl&&/^https?:/.test(p.imageUrl)?p.imageUrl:''])]}).then(m=>setMessage(m+' · '+filtered.length+' products')).catch(e=>setMessage(String(e?.message||e))).finally(()=>setBusy(false));}}/>}
 
   {mode==='import'&&<div className="bg-white rounded-xl border p-4 sm:p-5 space-y-4">
-   <h3 className="text-xl font-bold">CSV import / export</h3>
+   <h3 className="text-xl font-bold">Import / export (PDF, CSV, XLSX, TXT)</h3>
    <p className="text-sm text-slate-600">Ek CSV se kai naye products ek saath. Existing SKU kabhi overwrite nahi hoga - woh row error dikhayega. Photo link ke bina row Draft me jaata hai (store par nahi dikhega) - photo add karke Active karein.</p>
    <div className="flex flex-wrap gap-2">
     <button disabled={disabled} className="border rounded-lg px-3 py-2" onClick={()=>downloadCsv('UDECS-product-import-template.csv',CSV_HEADERS.join(',')+'\r\n')}>Download CSV template</button>
     <button disabled={disabled} className="border rounded-lg px-3 py-2" onClick={()=>downloadCsv('UDECS-products-'+new Date().toISOString().slice(0,10)+'.csv',toCsv(items))}>Export all products CSV ({items.length})</button>
    </div>
-   <label className="block text-sm font-semibold">Choose filled CSV<input className={input} type="file" accept=".csv,text/csv" disabled={disabled} onChange={importFile}/></label>
+   <label className="block text-sm font-semibold">Choose filled CSV<input className={input} type="file" accept=".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={disabled} onChange={importFile}/></label>
    {importNote&&<p className="p-3 bg-slate-50 rounded-lg text-sm break-words">{importNote}</p>}
    {importRows&&<div className="space-y-3">
     <div className="overflow-x-auto border rounded-lg"><table className="w-full text-sm"><thead className="bg-slate-50 text-left"><tr><th className="p-2">Line</th><th className="p-2">SKU</th><th className="p-2">Result</th></tr></thead><tbody>{importRows.slice(0,50).map(r=><tr key={r.line} className="border-t"><td className="p-2">{r.line}</td><td className="p-2 break-all">{r.sku||'-'}</td><td className={r.error?'p-2 text-red-700 break-words':'p-2 text-emerald-700 break-words'}>{r.error||r.warning||'Ready'}</td></tr>)}</tbody></table></div>

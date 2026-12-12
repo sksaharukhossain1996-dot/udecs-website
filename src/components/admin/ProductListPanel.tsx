@@ -2,17 +2,18 @@ import React from 'react';
 import type {Product} from '../../types';
 import {LISTING_CATEGORIES} from '../../lib/productListing';
 import {canEditListing} from '../../lib/productEdit';
+import {LIST_FORMATS,FORMAT_LABELS,type ListFormat} from '../../lib/listFiles';
 export const CATEGORY_LABELS:Record<string,string>={kitchen:'Kitchen',sports:'Sports',wholesale:'Wholesale',industrial:'Industrial'};
 export const PAGE_SIZES=[25,50,100];
 const input='w-full rounded-lg border border-slate-300 bg-white p-3 text-base';
 export type ListFilters={query:string;category:string;status:string;stock:string;supplier:string;sortBy:string;pageSize:number};
 export function listingState(p:Product){return (p as any).hidden?'archived':(p as any).listingStatus==='draft'?'draft':'active';}
 function badge(state:string){return state==='draft'?'bg-amber-100 text-amber-800':state==='archived'?'bg-slate-200 text-slate-700':'bg-emerald-100 text-emerald-800';}
-export function ProductListPanel({rows,total,counts,supplierCounts,filters,onChange,page,pageCount,start,end,onPage,onEdit,onToggle,onDelete,disabled,loaded,onCsv,onPdf,onXlsx}:{
+export function ProductListPanel({rows,total,counts,supplierCounts,filters,onChange,page,pageCount,start,end,onPage,onEdit,onToggle,onDelete,disabled,loaded,onExport}:{
  rows:Product[];total:number;counts:{all:number;active:number;draft:number;archived:number};supplierCounts:{own:number;rajkot:number};filters:ListFilters;
  onChange:(patch:Partial<ListFilters>)=>void;page:number;pageCount:number;start:number;end:number;onPage:(page:number)=>void;
  onEdit:(p:Product)=>void;onToggle:(p:Product)=>void;onDelete:(p:Product)=>void;disabled:boolean;loaded:boolean;
- onCsv:()=>void;onPdf:()=>void;onXlsx:()=>void}){
+ onExport:(format:ListFormat)=>void}){
  const set=(patch:Partial<ListFilters>)=>onChange(patch);
  return <div className="bg-white rounded-xl border p-4 sm:p-5 space-y-4">
   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -24,9 +25,7 @@ export function ProductListPanel({rows,total,counts,supplierCounts,filters,onCha
    <label className="block text-sm">Sort by<select className={input} value={filters.sortBy} onChange={e=>set({sortBy:e.target.value})}><option value="name">Name A-Z</option><option value="price-asc">Price low to high</option><option value="price-desc">Price high to low</option><option value="stock-asc">Stock low to high</option><option value="stock-desc">Stock high to low</option><option value="updated">Recently updated</option></select></label>
    <label className="block text-sm">Rows per page<select className={input} value={filters.pageSize} onChange={e=>set({pageSize:Number(e.target.value)})}>{PAGE_SIZES.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
    <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
-    <button disabled={disabled} className="border rounded-lg px-3 py-2" onClick={onCsv}>Export CSV ({total})</button>
-    <button disabled={disabled} className="border rounded-lg px-3 py-2" onClick={onPdf}>Export PDF</button>
-    <button disabled={disabled} className="border rounded-lg px-3 py-2" onClick={onXlsx}>Export XLSX</button>
+    {LIST_FORMATS.map(f=><button key={f} disabled={disabled} className="border rounded-lg px-3 py-2" onClick={()=>onExport(f)}>Export {FORMAT_LABELS[f]} ({total})</button>)}
    </div>
   </div>
   <p className="text-sm text-slate-600">{loaded?`${total} products match · showing ${start}-${end} · Active ${counts.active}, Draft ${counts.draft}, Archived ${counts.archived}`:'Waiting for server data.'}</p>
