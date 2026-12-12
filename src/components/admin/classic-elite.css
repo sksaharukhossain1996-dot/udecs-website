@@ -589,3 +589,11 @@ body:has(.premium-admin) footer{display:none !important}
 
 /* ---------- 16. the admin window sits above the storefront's fixed footer strip ---------- */
 .premium-admin{z-index:70 !important}
+
+/* ---------- 17. the branded bottom ribbon gets its own strip; the window ends above it ---------- */
+.premium-admin{padding-bottom:30px !important}
+.premium-admin .classic-win{margin-bottom:0 !important}
+@media (max-width:900px){
+  .premium-admin{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px)) !important}
+  .premium-admin::after{height:calc(30px + env(safe-area-inset-bottom,0px)) !important}
+}
