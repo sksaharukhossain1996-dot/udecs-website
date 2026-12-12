@@ -809,3 +809,10 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
   .premium-preview .customer-app .pv-trust{grid-template-columns:1fr}
   .premium-preview .customer-app .pv-trust span{flex-direction:row;align-items:baseline;gap:7px}
 }
+
+/* premium hero text must stay dark on the ivory panel (the base skin colours it white) */
+.premium-preview .customer-app .app-hero,
+.premium-preview .customer-app .app-hero h2,
+.premium-preview .customer-app .app-hero p{color:#172641 !important}
+.premium-preview .customer-app .app-hero span{color:#8a6a3a !important}
+.premium-preview .customer-app .app-hero p{color:#6b7b8f !important}
