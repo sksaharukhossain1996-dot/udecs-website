@@ -1,4 +1,5 @@
 import{orderArchive}from'../../order-register-stage/1-orderArchive';
+import{ConfirmDialog}from './RowActions';
 import { formatRecordedTax } from '../../lib/orderDisplay';
 import{OperationsRegisters}from'../../operations-stage/OperationsRegisters';
 import{MobileCards,type MobileCard}from'../common/MobileCards';
@@ -189,6 +190,12 @@ export const AdminOrders: React.FC = () => {
     return archiveReady && (archiveView?archiveIds.includes(ord.id):!archiveIds.includes(ord.id)) && matchesSearch && matchesStatus;
   });
 
+  // Boss 5:52 PM: Orders me Delete = Cancel (record + history bachi rahe, stock wapas).
+  const [rowEdit, setRowEdit] = useState<any | null>(null);
+  const [rowCancel, setRowCancel] = useState<any | null>(null);
+  const [rowBusy, setRowBusy] = useState(false);
+  const [rowMsg, setRowMsg] = useState('');
+
   const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
     try { if(newStatus==='cancelled')await cancelReservedOrder(orderId);else await updateOrderStatusInFirestore(orderId, newStatus); }
     catch (e) { alert(e instanceof Error?e.message:'The server order status could not be updated. Please try again.'); }
@@ -374,6 +381,63 @@ export const AdminOrders: React.FC = () => {
                     </td>
 
                     <td className="p-3 text-right space-x-1.5 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => { setRowMsg(''); setRowEdit(order); }}
+                        disabled={isDemoOrTestOrder(order)}
+                        className="px-2 py-1 text-[10px] font-bold border border-[#CBCFB9] rounded bg-white text-[#17385b] disabled:opacity-40 min-h-[28px]"
+                        title="Edit this order's status"
+                      >Edit</button>
+                      <button
+                        type="button"
+                        onClick={() => { setRowMsg(''); setRowCancel(order); }}
+                        disabled={isDemoOrTestOrder(order) || order.orderStatus === 'cancelled'}
+                        className="px-2 py-1 text-[10px] font-bold border border-red-200 rounded bg-white text-red-700 disabled:opacity-40 min-h-[28px]"
+                        title="Cancel this order (record stays)"
+                      >Delete</button>
+                      {rowCancel && rowCancel.id === order.id && (
+                        <ConfirmDialog
+                          open
+                          title={'Cancel order ' + order.id + '?'}
+                          message={<p>This cancels the order and returns reserved stock. The order, payment and history stay in your records. It cannot be undone from here.</p>}
+                          confirmLabel="Cancel order"
+                          busy={rowBusy}
+                          onCancel={() => setRowCancel(null)}
+                          onConfirm={() => {
+                            void (async () => {
+                              setRowBusy(true);
+                              try { await handleStatusChange(order.id, 'cancelled' as OrderStatus); setRowMsg('Order cancelled. Record kept.'); setRowCancel(null); }
+                              finally { setRowBusy(false); }
+                            })();
+                          }}
+                        />
+                      )}
+                      {rowEdit && rowEdit.id === order.id && (
+                        <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
+                          <div role="dialog" aria-modal="true" aria-label="Edit order" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4 text-left">
+                            <h3 className="text-xl font-bold text-[#17385b]">Edit order {order.id}</h3>
+                            <p className="text-sm">Buyer: {order.customerName} · {order.customerPhone}</p>
+                            <label className="block text-sm">Order status
+                              <select
+                                className="biz-input mt-1 w-full"
+                                defaultValue={order.orderStatus}
+                                onChange={(e) => { const v = e.target.value as OrderStatus; void (async () => { setRowBusy(true); try { await handleStatusChange(order.id, v); setRowMsg('Status saved.'); setRowEdit(null); } finally { setRowBusy(false); } })(); }}
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="packed">Packed</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                              </select>
+                            </label>
+                            <div className="flex justify-end gap-3">
+                              <button type="button" onClick={() => setRowEdit(null)} disabled={rowBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Close</button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {rowMsg && <span className="text-[10px] text-[#3C6656]">{rowMsg}</span>}
                       {!isDemoOrTestOrder(order)&&<button onClick={()=>openEvidence(order)} className="p-1.5 text-xs rounded border border-[#CBCFB9]" title="Record verified fulfilment evidence only">Proof</button>}
                       {!isDemoOrTestOrder(order) ? <a
                         href={generateWhatsAppLink(
