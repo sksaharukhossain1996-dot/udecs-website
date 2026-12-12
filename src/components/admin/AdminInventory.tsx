@@ -52,6 +52,12 @@ export const AdminInventory: React.FC = () => {
   const [adjAlert, setAdjAlert] = useState('');
   const [adjReason, setAdjReason] = useState('');
   const [adjOpen, setAdjOpen] = useState(false);
+  // Boss 5:45 PM: bulk edit - kai products select karke ek saath price/stock/MRP.
+  const [sel, setSel] = useState<Record<string, boolean>>({});
+  const [bulkField, setBulkField] = useState<'price' | 'mrp' | 'stock'>('price');
+  const [bulkValue, setBulkValue] = useState('');
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkMsg, setBulkMsg] = useState('');
 
   async function invPost(path: string, body: any) {
     const token = await auth.currentUser?.getIdToken();
@@ -123,6 +129,32 @@ export const AdminInventory: React.FC = () => {
       setInvMsg('Saved for ' + p.name + ': stock ' + vv.stock + ', price Rs' + vv.price + ', MRP Rs' + vv.originalPrice + ' (confirmed on server).');
     } catch (e: any) { setInvMsg(String(e?.message || e)); }
     finally { setActBusy(false); }
+  }
+
+  async function applyBulk() {
+    const ids = Object.keys(sel).filter(k => sel[k]);
+    if (!ids.length) { setBulkMsg('Select at least one product.'); return; }
+    const v = Number(bulkValue);
+    if (!Number.isInteger(v) || v < 0) { setBulkMsg('Enter a whole number of 0 or more.'); return; }
+    if (bulkField !== 'stock' && v < 1) { setBulkMsg('Price and MRP must be at least 1 rupee.'); return; }
+    setActBusy(true); setBulkMsg('Saving ' + ids.length + ' product(s)...');
+    const key = bulkField === 'mrp' ? 'originalPrice' : bulkField;
+    let ok = 0; const fails: string[] = [];
+    for (const id of ids) {
+      const prod = products.find(p => p.id === id);
+      try {
+        const res = await invPost('/api/owner/product-patch', { productId: id, [key]: v });
+        const vv = { stock: Number(res.verified.stock), minStockAlert: Number(res.verified.minStockAlert), price: Number(res.verified.price), originalPrice: Number(res.verified.originalPrice) };
+        setStockView(prev => ({ ...prev, [id]: vv }));
+        setDraft(dd => { const n = { ...dd }; delete n[id]; return n; });
+        ok++;
+      } catch (e: any) {
+        fails.push((prod ? prod.sku : id) + ': ' + String(e?.message || e));
+      }
+    }
+    setActBusy(false);
+    setBulkMsg('Saved ' + ok + ' product(s) on the server.' + (fails.length ? ' ' + fails.length + ' failed - ' + fails.slice(0, 3).join(' | ') : ''));
+    if (!fails.length) { setSel({}); setBulkOpen(false); setBulkValue(''); }
   }
 
   async function doArchive(p: Product) {
@@ -255,6 +287,13 @@ export const AdminInventory: React.FC = () => {
           >
             Adjust stock
           </button>
+          <button
+            type="button"
+            onClick={() => { setBulkMsg(''); setBulkOpen(true); }}
+            className="inline-flex items-center gap-2 border border-[#CBCFB9] bg-white text-[#0F1913] px-4 py-2 rounded text-xs font-semibold min-h-[40px]"
+          >
+            Bulk edit ({Object.keys(sel).filter(k => sel[k]).length})
+          </button>
           <span className="text-[11px] text-[#565F52] max-w-[260px]">
             New products are added in the Product Listing tab (photos, HSN, GST). This tab edits stock, price and MRP.
           </span>
@@ -330,6 +369,17 @@ export const AdminInventory: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#EEF0E7] text-[#0F1913] font-heading font-bold uppercase text-[11px] border-b border-[#CBCFB9]">
+                <th className="p-3 w-8">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all rows on this page"
+                    checked={pageProducts.length > 0 && pageProducts.every(p => sel[p.id])}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setSel(prev => { const n = { ...prev }; pageProducts.forEach(p => { if (on) n[p.id] = true; else delete n[p.id]; }); return n; });
+                    }}
+                  />
+                </th>
                 <th className="p-3">SKU & Item Details</th>
                 <th className="p-3">Category</th>
                 <th className="p-3">HSN & GST %</th>
@@ -348,6 +398,14 @@ export const AdminInventory: React.FC = () => {
                 const isLow = shownStock <= shownAlert;
                 return (
                   <tr key={prod.id} className="hover:bg-[#FBFAF5] transition-colors">
+                    <td className="p-3">
+                      <input
+                        type="checkbox"
+                        aria-label={'Select ' + prod.name}
+                        checked={!!sel[prod.id]}
+                        onChange={(e) => setSel(prev => ({ ...prev, [prod.id]: e.target.checked }))}
+                      />
+                    </td>
                     <td className="p-3">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded bg-[#E4E8D9] flex items-center justify-center text-[#3C6656] shrink-0 border border-[#CBCFB9]">
@@ -682,6 +740,29 @@ export const AdminInventory: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {bulkOpen && (
+        <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
+          <div role="dialog" aria-modal="true" aria-label="Bulk edit" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4">
+            <h3 className="text-xl font-bold text-[#17385b]">Bulk edit</h3>
+            <p className="text-sm">Selected: {Object.keys(sel).filter(k => sel[k]).length} product(s). Har product par alag se server save hota hai; jo fail hua wo list me dikhega.</p>
+            <label className="block text-sm">Field
+              <select className="biz-input mt-1 w-full" value={bulkField} onChange={e => setBulkField(e.target.value as any)}>
+                <option value="price">Selling price (Rs)</option>
+                <option value="mrp">MRP (Rs)</option>
+                <option value="stock">Stock quantity</option>
+              </select>
+            </label>
+            <label className="block text-sm">New value
+              <input className="biz-input mt-1 w-full" inputMode="numeric" value={bulkValue} onChange={e => setBulkValue(e.target.value.replace(/[^0-9]/g, ''))} placeholder="e.g. 499" />
+            </label>
+            {bulkMsg && <p role="status" className="text-xs break-words">{bulkMsg}</p>}
+            <div className="flex flex-wrap gap-3 justify-end">
+              <button type="button" onClick={() => setBulkOpen(false)} disabled={actBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Cancel</button>
+              <button type="button" onClick={() => void applyBulk()} disabled={actBusy || bulkValue === ''} className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50">{actBusy ? 'Saving...' : 'Apply to selected'}</button>
+            </div>
           </div>
         </div>
       )}
