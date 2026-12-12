@@ -36,7 +36,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   },0));
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden animate-fadeIn">
+    <div className="store-cart fixed inset-0 z-50 overflow-hidden animate-fadeIn">
       {/* Backdrop */}
       <div
         onClick={onClose}
@@ -45,7 +45,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
       {/* Slide-over panel */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-[#FBFAF5] border-l border-[#CBCFB9] shadow-2xl flex flex-col">
+        <div className="store-cart-panel w-screen max-w-md bg-[#FBFAF5] border-l border-[#CBCFB9] shadow-2xl flex flex-col">
           {/* Header */}
           <div className="p-5 border-b border-[#CBCFB9] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   onClose();
                   onProceedCheckout();
                 }}
-                className="w-full bg-[#0F1913] hover:bg-[#182620] text-white py-3.5 px-4 rounded font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-sm"
+                className="store-cart-submit w-full bg-[#0F1913] hover:bg-[#182620] text-white py-3.5 px-4 rounded font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-sm"
               >
                 <span>{t('checkout')}</span>
                 <ArrowRight className="w-4 h-4 text-[#CC9A2E]" />

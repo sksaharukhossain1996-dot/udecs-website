@@ -1,0 +1,32 @@
+/* Shared customer-facing palette; importing it has no effect on admin tools. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap');
+:root{--brand-ink:#12233f;--brand-navy:#3a67a3;--brand-bg:#eef2f7;--brand-line:#e3e7ed;--brand-soft:#f2f5f9;--brand-orange:#f08b30;--brand-amber:#a44b05;--brand-error:#b3261e;--brand-gloss:linear-gradient(165deg,#ffffff12,transparent 33%),linear-gradient(125deg,#3a67a3,#2f5589);--brand-cta:linear-gradient(170deg,#f39a45,#e8730a);--brand-shadow:0 2px 10px #12233f0f;--brand-cta-shadow:inset 0 1px 0 #ffffff59,0 6px 16px #e8730a47;--brand-body:Inter,-apple-system,'Segoe UI',sans-serif;--brand-head:Poppins,-apple-system,'Segoe UI',sans-serif}
+body.store-static{margin:0;background:var(--brand-bg);color:var(--brand-ink);font-family:var(--brand-body)}
+.store-static :is(h1,h2,h3,h4){color:var(--brand-ink);font-family:var(--brand-head);overflow-wrap:anywhere}
+.store-static :is(button,input,select,textarea){font-family:inherit}
+.store-static :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--brand-navy);outline-offset:3px}
+.store-static a{color:var(--brand-amber)}
+.store-static :is(button[type="submit"],button#pay){background:var(--brand-cta);color:var(--brand-ink);box-shadow:var(--brand-cta-shadow);border-color:#e8730a;transition:box-shadow 180ms ease}
+.store-static :is(button[type="submit"],button#pay):not(:disabled):hover{background:var(--brand-cta);filter:brightness(1.04)}
+.store-static :is(input,select,textarea){max-width:100%;border-color:var(--brand-line)}
+.store-static.store-doc main{background:#fff;border:1px solid var(--brand-line);box-shadow:var(--brand-shadow)}
+.store-static.store-doc header{color:var(--brand-ink);border-color:var(--brand-line)}
+.store-static.store-doc :is(blockquote,.price){background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
+.store-static.store-doc .price b{color:var(--brand-amber)}
+.store-static :is(.err,[role="alert"]){color:var(--brand-error)}
+.store-static.store-track{--ink:var(--brand-ink);--line:var(--brand-line);--bg:var(--brand-bg);--gold:var(--brand-orange);--blue:var(--brand-navy);--blue2:var(--brand-navy)}
+.store-track :is(header,.hero,.strip){background:var(--brand-gloss);color:#fff;box-shadow:inset 0 1px 0 #ffffff27}
+.store-track :is(header,.hero,.strip) :is(h1,p,a){color:#fff}
+.store-track :is(.card,.field){border-color:var(--brand-line);box-shadow:var(--brand-shadow)}
+.store-track .trackbtn{background:var(--brand-cta);color:var(--brand-ink)}
+@media(max-width:600px){.store-static.store-track .hwrap{min-width:0}.store-track :is(.field,.field input){min-width:0}.store-static.store-doc{overflow-wrap:anywhere}}
+@media(max-width:480px){
+  .store-track header .hwrap{gap:10px}
+  .store-track header .logo{min-width:0}
+  .store-track header .cart{flex-shrink:0}
+  .store-track header .logo b{font-size:clamp(15px,4.2vw,19px)}
+  .store-track header .logo small{overflow-wrap:anywhere}
+  .store-track header .logo .markimg{width:36px;height:36px}
+  .store-track header .langsel{max-width:92px}
+}
+@media(max-width:600px){.store-static.store-doc main{padding-bottom:92px}}
