@@ -38,6 +38,7 @@ export interface Product {
   sourceCheckedAt?: string;
   sourceRate?: number;
   hsnBasis?: string;
+  listingStatus?: 'active' | 'draft'; // draft listings stay hidden from the store
 }
 
 export interface CartItem {

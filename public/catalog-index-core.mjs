@@ -8,7 +8,7 @@ export function chunkId(id) {
   return String(hash % CHUNK_COUNT).padStart(2, '0');
 }
 export function searchEntry(id, product) {
-  if (!product || product.hidden === true || product.gatewayVerification === true) return null;
+  if (!product || product.hidden === true || product.gatewayVerification === true || product.listingStatus === 'draft') return null;
   return {id, name: String(product.name || ''), nameBn: String(product.nameBn || product.name || ''), sku: String(product.sku || ''), category: String(product.category || ''), hsn: String(product.hsn || ''), supplier: String(product.supplier || '')};
 }
 export function sameEntry(a, b) { return JSON.stringify(a) === JSON.stringify(b); }

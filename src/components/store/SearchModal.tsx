@@ -45,7 +45,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   },[key,visibleCount,isOpen,products,paged]);
   useEffect(()=>{if(!isOpen)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[isOpen,onClose]);
   if (!isOpen) return null;
-  const results = paged?resultProducts:products.filter(p=>p.supplier!=='rajkot'&&!(p as any).hidden&&!(p as any).gatewayVerification).filter(p=>
+  const results = paged?resultProducts:products.filter(p=>p.supplier!=='rajkot'&&!(p as any).hidden&&!(p as any).gatewayVerification&&(p as any).listingStatus!=='draft').filter(p=>
     p.name.toLowerCase().includes(query.toLowerCase())||p.nameBn.includes(query)||p.sku.toLowerCase().includes(query.toLowerCase())||p.category.toLowerCase().includes(query.toLowerCase())||p.hsn.includes(query));
   const total=paged?matches.length:results.length;
 

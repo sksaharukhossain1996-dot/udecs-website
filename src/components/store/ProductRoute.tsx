@@ -33,7 +33,7 @@ export function ProductRoute({id, onBuyNow}: {id:string; onBuyNow: (p:Product,q:
     let active = true;
     restGetDoc('products',id).then(async ({exists,data}) => {
       if (!active) return;
-      if (!exists || data.hidden || data.gatewayVerification) { setStatus('removed'); return; }
+      if (!exists || data.hidden || data.gatewayVerification || data.listingStatus === 'draft') { setStatus('removed'); return; }
       if (typeof data.name !== 'string' || !data.name || typeof data.sku !== 'string' || !data.sku) { setStatus('offline'); return; }
       const product = {...data,id} as LiveProduct;
       const url = await verifiedProductImage(product).catch(() => undefined);

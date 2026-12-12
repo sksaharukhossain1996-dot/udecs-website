@@ -24,7 +24,7 @@ export async function readProductsByIds(ids:string[]):Promise<Product[]>{
  if(ids.length>CATALOG_PAGE_SIZE)throw Error('Catalog page size exceeded');if(!ids.length)return [];
  const rows=await withRest(async()=>{const snapshot=await getDocsFromServer(query(collection(db,'products'),where(documentId(),'in',ids),limit(CATALOG_PAGE_SIZE)));return snapshot.docs.map(d=>({id:d.id,data:d.data() as any}));},()=>restBatchGet('products',ids));
  const byId=new Map(rows.map(d=>[d.id,{...d.data,id:d.id} as Product]));
- return ids.flatMap(id=>{const p=byId.get(id);return p&&!(p as any).hidden&&!(p as any).gatewayVerification?[p]:[];});
+ return ids.flatMap(id=>{const p=byId.get(id);return p&&!(p as any).hidden&&!(p as any).gatewayVerification&&(p as any).listingStatus!=='draft'?[p]:[];});
 }
 // Admin-only: merge supplier cost/source fields from productsPrivate. Rules deny
 // this collection to non-admins; callers must be owner-verified admin views.
@@ -43,7 +43,7 @@ export async function readProductPage(cursor?:any){
   const snapshot=await getDocsFromServer(query(collection(db,'products'),...constraints));
   return {rows:snapshot.docs.map(d=>({id:d.id,data:d.data() as any})),last:snapshot.docs.at(-1) as any};
  },async()=>{const rows=await restPage('products',CATALOG_PAGE_SIZE,afterId);return {rows,last:rows.length?{id:rows[rows.length-1].id}:undefined};});
- return {products:r.rows.map(d=>({...d.data,id:d.id} as Product)).filter(p=>!(p as any).hidden&&!(p as any).gatewayVerification),cursor:r.last,hasMore:r.rows.length===CATALOG_PAGE_SIZE};
+ return {products:r.rows.map(d=>({...d.data,id:d.id} as Product)).filter(p=>!(p as any).hidden&&!(p as any).gatewayVerification&&(p as any).listingStatus!=='draft'),cursor:r.last,hasMore:r.rows.length===CATALOG_PAGE_SIZE};
 }
 
 export async function readCatalogCount(useCache=false){

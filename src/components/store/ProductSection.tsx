@@ -55,7 +55,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
     return()=>{active=false;};
   },[matchingKey,visibleCount,products,paged]);
   const localFiltered = products.filter((prod) => {
-    if((prod as any).hidden===true)return false;if((prod as any).gatewayVerification===true&&selectedCategory!=='verification')return false;
+    if((prod as any).hidden===true||(prod as any).listingStatus==='draft')return false;if((prod as any).gatewayVerification===true&&selectedCategory!=='verification')return false;
     const matchesCategory =
       selectedCategory === 'rajkot' ? prod.supplier === 'rajkot' : selectedCategory === 'all' ? prod.supplier !== 'rajkot' : prod.category === selectedCategory && prod.supplier !== 'rajkot';
     const matchesSearch =
@@ -69,7 +69,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   const filteredProducts=paged?pageProducts:localFiltered;
   const visibleProducts=filteredProducts.slice(0,visibleCount);
   const filteredTotal=paged?matchingIndex.length:filteredProducts.length;
-  const retailTotal=paged?catalogIndex.filter(p=>p.supplier!=='rajkot').length:products.filter(p=>p.supplier!=='rajkot'&&!(p as any).hidden&&!(p as any).gatewayVerification).length;
+  const retailTotal=paged?catalogIndex.filter(p=>p.supplier!=='rajkot').length:products.filter(p=>p.supplier!=='rajkot'&&!(p as any).hidden&&!(p as any).gatewayVerification&&(p as any).listingStatus!=='draft').length;
 
   const handleAddToCart = (e: React.MouseEvent, product: Product) => {
     e.stopPropagation();
