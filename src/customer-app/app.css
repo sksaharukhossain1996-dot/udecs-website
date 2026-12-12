@@ -670,3 +670,5 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 }
 .customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] p{display:flex;flex-direction:column;align-items:center;gap:5px}
 .customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] .font-mono{white-space:nowrap}
+.customer-app .z-50 #printable-area>div:first-child>div:last-child{flex:0 0 auto}
+.customer-app .z-50 #printable-area>div:first-child>div:last-child .font-mono{white-space:nowrap}
