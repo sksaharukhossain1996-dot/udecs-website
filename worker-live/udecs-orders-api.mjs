@@ -4189,6 +4189,27 @@ function mysaSearchReply(query, res, extra) {
   return lines.join("\n").slice(0, 1400);
 }
 
+function mysaPolicyAnswer(q) {
+  const has = (re) => re.test(q);
+  const wantsNumbers = has(/pending|kitna|kitne|collection|sale|sales|hisab|hisaab|report|total/);
+  if (has(/free shipping|shipping|shipping charge|kitne din|kab tak pahunch|kab tak aayega|delivery time|delivery charge|dispatch ke baad/)) {
+    return "Boss, shipping (udecs.store policy, 08-10-2026 se):\n- Online orders Rs 1,000+ par free shipping.\n- India-wide, dispatch ke baad 5-7 din, guaranteed date nahi.\n- COD eligible orders par (dispatch se pehle seller confirm karta hai), COD par flat Rs 95 delivery charge.\n- Har order par 3% shopping charge.";
+  }
+  if (has(/return|refund|wapas|exchange/)) {
+    return "Boss, return/refund:\n- Retail: unused product 7 din me return.\n- B2B wholesale: dispatch ke baad return nahi; dispatch se pehle cancel, refund 5-7 din.\n- Refund parcel hamare paas pahunchne ke 5-7 din baad process hota hai.";
+  }
+  if (has(/\bcod\b|cash on delivery|payment method|payu|\bupi\b|online payment|shopping charge/) && !wantsNumbers) {
+    return "Boss, payment: COD (eligible orders, dispatch se pehle confirm, flat Rs 95 delivery charge), PayU online (card/net banking) aur direct UPI QR.\nHar order par 3% shopping charge. Online orders Rs 1,000+ par free shipping. Price me GST included, har order ke saath GST invoice (GSTIN 19AODPH1519N1ZS).";
+  }
+  if (has(/invoice|tax bill|gst invoice|bill chahiye/)) {
+    return "Boss, har order ke saath GST invoice jata hai, price me GST included hai, GSTIN 19AODPH1519N1ZS.";
+  }
+  if (has(/support|contact|helpline|customer care|complaint|shikayat/)) {
+    return "Boss, customer support: WhatsApp +91 9845485437 aur udecs.store@gmail.com. Support hours kahin publish nahi hain, isliye main unka waqt nahi bataungi.";
+  }
+  return null;
+}
+
 function mysaAnswer(text, snap) {
   const q = String(text || "").toLowerCase();
   const sales = mysaSales(snap);
@@ -4229,7 +4250,10 @@ function mysaAnswer(text, snap) {
     return msg + "\nDetail Stock Update tab me.";
   }
 
-  if (/pending|order|dispatch|ship|delivery|packed/.test(q)) {
+  const policy = mysaPolicyAnswer(q);
+  if (policy) return policy;
+
+  if (/pending|\borders?\b|dispatch|packed|delivery/.test(q)) {
     if (!pending) return "Boss, orders data abhi padh nahi payi (connection problem). Koi andaza number nahi dungi.";
     const oldest = pending.oldest ? String(pending.oldest).slice(0, 10) : "date unknown";
     return "Boss, open orders: " + pending.total + " (pending " + pending.pending + ", processing " + pending.processing + ", packed " + pending.packed + ").\nSabse purana: " + oldest + ".\nDispatch jo pending hai use pehle nikalo. Detail Orders tab me.";
