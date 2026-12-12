@@ -4,6 +4,7 @@
 // font because the PDF base fonts have no U+20B9 glyph.
 import { jsPDF } from 'jspdf';
 import type { CompanyInfo, Order } from '../types';
+import { isInvoiceNumber } from './number';
 
 const RUPEE = '\u20B9';
 const A4: [number, number] = [595.28, 841.89];
@@ -315,7 +316,13 @@ function invoicePages(doc: jsPDF, order: Order, company: CompanyInfo, invoiceNo:
   drawText(doc, 'UDECS STORE  \u00b7  ' + company.gstin + '  \u00b7  ' + company.emailGmail, L, H - 16, { size: 6, color: GREY });
 }
 
-/** UD/<FY>/<order reference>; the order id keeps it stable on every download. */
+/** The number stored on the order by the order service (UDS-<YYYYMMDD>/<n>). */
+export function storedInvoiceNumber(order: Order): string {
+  const value = (order as Order & { invoiceNumber?: string }).invoiceNumber;
+  return isInvoiceNumber(value) ? value : '';
+}
+
+/** Legacy fallback for orders saved before invoice numbering existed. */
 export function invoiceNumberFor(order: Order): string {
   const d = new Date(order.createdAt || Date.now());
   const y = d.getFullYear();
@@ -346,7 +353,7 @@ export async function buildInvoicePdf(order: Order, company: CompanyInfo, opts: 
   doc.addFileToVFS('rupee.ttf', toBase64(await load('rupee-subset.ttf')));
   doc.addFont('rupee.ttf', 'rupee', 'normal');
 
-  const invoiceNo = opts.invoiceNo || invoiceNumberFor(order);
+  const invoiceNo = opts.invoiceNo || storedInvoiceNumber(order) || invoiceNumberFor(order);
   if (opts.welcome !== false) {
     welcomePage(doc, assets, company);
     doc.addPage();
