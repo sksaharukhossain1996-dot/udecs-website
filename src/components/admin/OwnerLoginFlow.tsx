@@ -42,6 +42,13 @@ const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-
 const input='biz-input mt-1';
 const primary='biz-btn w-full';
 const ghost='w-full text-xs underline text-[#17385b] bg-transparent';
+// Boss 5:14 PM: koi raw technical error user ko nahi dikhna chahiye.
+const friendly=(e:any,fallback:string)=>{
+ const m=String(e?.message||'');
+ if(e?.name==='AbortError'||/abort|failed to fetch|networkerror|load failed|timeout|timed out/i.test(m))return 'Could not reach the server. Check your internet and try again.';
+ if(/TypeError|is not a function|undefined is not/i.test(m))return 'Something went wrong. Please try again.';
+ return m||fallback;
+};
 const lockText=(until:number)=>'Too many wrong attempts. Try again in '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute(s).';
 export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle?:()=>void;googleBusy?:boolean;googleError?:string}){
  const[step,setStep]=useState<Step>('login');
@@ -60,8 +67,11 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(d?.error||('Request failed ('+r.status+')'));
    return d as any;
+  }catch(e:any){
+   console.error('UDECS management request failed',path,e);
+   throw Error(friendly(e,'Could not reach the server. Check your internet and try again.'));
   }finally{window.clearTimeout(to);}
- },[]);
+ },[call]);
  // Server-side attempt log + 15 minute lock (per account).
  const recordAttempt=useCallback(async(target:string,kind:'password'|'pin',ok:boolean)=>{
   try{
@@ -109,7 +119,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    setStep(has?'unlock':'pin');
   }catch(e:any){
    setPw('');
-   const msg=e?.code==='auth/invalid-credential'?'User ID or password is incorrect.':(e?.message||'Sign-in failed.');
+   const msg=e?.code==='auth/invalid-credential'?'User ID or password is incorrect.':e?.code==='auth/network-request-failed'?'Could not reach the server. Check your internet and try again.':friendly(e,'Sign-in failed.');
    setErr(msg);
    if(who&&(e?.code==='auth/invalid-credential'||e?.code==='auth/wrong-password'||e?.code==='auth/user-not-found'))await recordAttempt(who.email,'password',false);
   }
@@ -121,7 +131,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   if(pin!==pin2)return setErr('Both PINs do not match.');
   setBusy(true);
   try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinUser(resolveUser(userId)?.id||userId);setPin('');setPin2('');onPass();}
-  catch(e:any){setErr(e?.message||'PIN could not be saved.');}
+  catch(e:any){console.error('PIN save failed',e);setErr(friendly(e,'PIN could not be saved.'));}
   finally{setBusy(false);}
  }
  async function pinUnlock(e:React.FormEvent){
@@ -137,7 +147,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    onPass();
   }catch(e:any){
    setPin('');
-   const m=String(e?.message||'PIN did not match. Try again or reset your PIN.');
+   const m=friendly(e,'PIN did not match. Try again or reset your PIN.');
    setErr(m);
    if(/did not match|wrong|Try again/i.test(m))await recordAttempt(accountEmail,'pin',false);
    if(/No PIN is set|switched off|not set/i.test(m))setStep('pin');
@@ -154,7 +164,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    await sendPasswordResetEmail(auth,who.email);
    setNote('Password reset link sent to '+who.email+'. Open the link in that inbox (check spam too), set your new password, then sign in here.');
   }catch(e:any){
-   setErr(e?.code==='auth/too-many-requests'?'Too many reset emails. Wait a few minutes and try again.':(e?.message||'Reset email could not be sent.'));
+   console.error('Reset email failed',e);setErr(e?.code==='auth/too-many-requests'?'Too many reset emails. Wait a few minutes and try again.':friendly(e,'Reset email could not be sent.'));
   }finally{setMailBusy(false);}
  }
  // "Forgot PIN? Reset it": server se PIN clear + sign out -> password -> naya PIN.
