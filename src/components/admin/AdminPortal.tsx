@@ -167,7 +167,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
   if (!currentUser && (window as any).__UDECS_DESKTOP_ENTRY__) return <DesktopOwnerLogin onBack={onClose}/>;
 
-  // Boss 13:00: User ID + password, then a 6-digit email code, then an optional 4-digit PIN.
+  // Boss 4:55 PM: sirf User ID + password. Koi PIN, koi email code, koi step 2 nahi.
   if (!currentUser || !loginGateOk) return <OwnerLoginFlow user={currentUser?{uid:currentUser.email,email:currentUser.email}:null} onPass={()=>setLoginGateOk(true)} onClose={onClose} onGoogle={handleGoogleSignIn} googleBusy={isGoogleSigningIn} googleError={loginError}/>;
 
   // If not logged in, render Login Portal

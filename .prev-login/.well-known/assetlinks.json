@@ -1,0 +1,21 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "store.udecs.you",
+      "sha256_cert_fingerprints": [
+        "58:69:33:2A:3B:0C:31:CB:17:0B:07:C9:A4:67:58:DA:36:D1:12:B3:0E:AB:74:62:99:AE:D1:D3:37:2C:05:35",
+        "62:BD:42:48:9F:35:44:92:42:C9:C5:AD:14:2E:23:BE:4E:EB:58:02:94:C2:B4:4D:51:38:B9:C8:E9:3D:D5:4F"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "store.udecs.staff",
+      "sha256_cert_fingerprints": ["3D:B0:B9:B9:EB:34:CD:13:94:51:78:80:2A:13:74:15:93:12:DE:45:C9:A7:A1:AF:ED:2F:CA:04:DA:3F:6D:80"]
+    }
+  }
+]

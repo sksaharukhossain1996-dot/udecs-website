@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F1913" />
+  <meta name="robots" content="noindex" />
+  <title>Investor relations | UDECS STORE</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:#f3f7fc;color:#17385b}.top{background:#fff;border-bottom:1px solid #d2dfed}.top-inner{max-width:1040px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#17385b;font-weight:800}.brand img{width:52px;height:52px;object-fit:contain}.brand small{display:block;font-size:10px;letter-spacing:2px}.back{color:#17385b;font-size:14px}.wrap{max-width:680px;margin:0 auto;padding:30px 20px 60px}.head{text-align:center;margin-bottom:24px}.head>img{width:84px;height:auto}h1{font-size:1.8rem;margin:14px 0 10px}.sub{color:#4a6683;font-size:.98rem;line-height:1.5}.card{background:white;border:1px solid #d2dfed;border-top:3px solid #f7941d;border-radius:14px;padding:24px;margin-top:24px;box-shadow:0 8px 24px #17385b0d}label{display:block;font-weight:700;font-size:.9rem;margin:16px 0 6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #b6cbe0;border-radius:8px;background:white;font-size:1rem;color:#17385b}textarea{resize:vertical;min-height:90px}button{width:100%;margin-top:24px;padding:14px;border:0;border-radius:10px;background:#f7941d;color:#17385b;font-size:1.02rem;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:default}.note{margin-top:16px;font-size:.85rem;color:#4a6683;text-align:center;line-height:1.5}.ok{display:none;text-align:center;padding:40px 10px}.ok h2{margin-bottom:10px}.err{display:none;margin-top:14px;color:#b3261e;font-size:.9rem;text-align:center}a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #f7941d;outline-offset:3px}@media(max-width:420px){.top-inner{padding:12px}.brand{font-size:15px}.brand small{font-size:8px}.back{font-size:12px}.card{padding:20px}.wrap{padding:24px 16px 50px}}
+  </style>
+<link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" /><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" /></head>
+<body>
+  <header class="top"><div class="top-inner"><a class="brand" href="/"><img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS Commerce Solutions"/><span>UDECS<small>COMMERCE SOLUTIONS</small></span></a><a class="back" href="/">Back to store</a></div></header>
+  <div class="wrap">
+    <div class="head">
+      <img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS" />
+      <h1>Invest in UDECS</h1>
+      <p class="sub">UNICK DIGITAL E-COMMERCE SOLUTIONS &middot; Panskura, West Bengal &middot; GSTIN 19AODPH1519N1ZS<br/>
+      Send an investment or partnership inquiry. Anyone can apply, no account or login needed.</p>
+    </div>
+    <form class="card" id="leadForm">
+      <label for="name">Your Full Name *</label>
+      <input id="name" name="name" required maxlength="120" />
+      <label for="company">Company / Firm Name *</label>
+      <input id="company" name="company" required maxlength="160" />
+      <label for="email">Email *</label>
+      <input id="email" name="email" type="email" required maxlength="120" />
+      <label for="phone">Phone / WhatsApp *</label>
+      <input id="phone" name="phone" required maxlength="20" />
+      <label for="city">City, Country *</label>
+      <input id="city" name="city" required maxlength="120" />
+      <label for="amount">Investment Interest *</label>
+      <select id="amount" name="amount" required>
+        <option value="">Select a range</option>
+        <option>Under ₹5 Lakh</option>
+        <option>₹5 - ₹25 Lakh</option>
+        <option>₹25 Lakh - ₹1 Crore</option>
+        <option>Above ₹1 Crore</option>
+        <option>Partnership / Other</option>
+      </select>
+      <label for="message">Message (optional)</label>
+      <textarea id="message" name="message" maxlength="1000" placeholder="Anything you want us to know"></textarea>
+      <button type="submit" id="submitBtn">Submit Request</button>
+      <div class="err" id="errBox" role="alert" tabindex="-1">Something went wrong. Please try again or WhatsApp us at +91 9845485437.</div>
+      <p class="note">Your details are saved for UDECS to review in its Investor Leads dashboard. This is an inquiry, not a payment or investment commitment.</p>
+    </form>
+    <div class="card ok" id="okBox">
+      <h2>Request received ✅</h2>
+      <p class="sub">Thank you for your interest in UDECS. Our team will review your details and contact you directly.</p>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, collection, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyANRNCASxjGE-IZSLdCws_6W4VpjemO1aI',
+      authDomain: 'udecs-store.firebaseapp.com',
+      projectId: 'udecs-store',
+      appId: '1:859203239571:web:e541cc2e68f880efa41766',
+    };
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const form=document.getElementById('leadForm'),btn=document.getElementById('submitBtn'),errorBox=document.getElementById('errBox');
+    let busy=false,pendingId=null,pendingPayload=null;
+    function showError(message){errorBox.textContent=message;errorBox.style.display='block';errorBox.focus();}
+    form.addEventListener('invalid',e=>{const field=e.target;showError((document.querySelector(`label[for="${field.id}"]`)?.textContent||'Field').replace(' *','')+': '+field.validationMessage);},true);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();if(busy)return;busy=true;btn.disabled=true;btn.textContent='Submitting...';errorBox.style.display='none';
+      try{
+        const value=id=>String(form.elements.namedItem(id)?.value||'').trim();
+        const fields={name:value('name'),company:value('company'),email:value('email'),phone:value('phone'),city:value('city'),amount:value('amount'),message:value('message')};
+        for(const [k,max]of [['name',120],['company',160],['email',120],['phone',20],['city',120],['amount',60],['message',1000]]){if(fields[k].length>max||k!=='message'&&!fields[k])throw Error('Please complete '+k+' with a valid value.');}
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email))throw Error('Enter a valid email address.');
+        if(!/^[+()\d\s-]{6,20}$/.test(fields.phone)||fields.phone.replace(/\D/g,'').length<6)throw Error('Enter a valid phone / WhatsApp number with country code if needed.');
+        if(!pendingId){pendingId=doc(collection(db,'investorLeads')).id;pendingPayload=JSON.stringify(fields);}
+        else if(pendingPayload!==JSON.stringify(fields))throw Error('A previous submission may still be pending. Keep those details unchanged and retry before starting a different inquiry.');
+        await setDoc(doc(db,'investorLeads',pendingId),{...fields,approved:false,createdAt:serverTimestamp(),source:'invest.html'});
+        form.style.display='none';document.getElementById('okBox').style.display='block';
+      }catch(err){
+        const code=String(err?.code||'');showError(code.includes('permission-denied')?'Your request could not be saved because access was denied. Please contact UDECS.':code.includes('unavailable')||code.includes('deadline-exceeded')?'We could not confirm your save. Check your connection, then retry the same details; a retry will not create a second request.':err instanceof Error&& !code?err.message:'Your request was not confirmed. Please retry the same details or contact UDECS.');
+      }finally{busy=false;btn.disabled=false;btn.textContent='Submit Request';}
+    });
+  </script>
+</body>
+</html>
