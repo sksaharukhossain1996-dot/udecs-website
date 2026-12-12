@@ -1,5 +1,5 @@
 import {useLocalBack} from '../../navigation/ManagementBack';
-import React,{useState}from 'react';
+import React,{useEffect,useState}from 'react';
 import type{Product}from '../../types';
 import {auth} from '../../firebase/config';
 import {ORDER_SERVICE_ORIGIN} from '../../customer-stage/orderRuntime';
@@ -29,6 +29,21 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   sku:String(product.sku||''),
  });
  const[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');
+ // Boss 6:08 PM: SKU change history - owner-only worker se padhta hai.
+ const[skuHistory,setSkuHistory]=useState<Array<{at:string;from:string;to:string;by?:string}>|null>(null);
+ useEffect(()=>{
+  let live=true;
+  void(async()=>{
+   try{
+    const t=await auth.currentUser?.getIdToken();
+    if(!t)return;
+    const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/owner/product-history?productId='+encodeURIComponent(product.id),{headers:{Authorization:'Bearer '+t}});
+    const d=await r.json().catch(()=>({}));
+    if(live&&r.ok)setSkuHistory(Array.isArray(d?.skuHistory)?d.skuHistory:[]);
+   }catch{}
+  })();
+  return()=>{live=false;};
+ },[product.id]);
 
  const dirty=()=>input.name!==product.name||input.description!==(product.description||'')||input.price!==String(product.price)||input.wholesalePrice!==String(product.wholesalePrice)||input.hsn!==product.hsn||input.gstRate!==String(product.gstRate);
  const back=()=>{
@@ -92,6 +107,16 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
     if (!prev.length) return null;
     return <p className="text-xs text-[#475569]"><strong>Previous SKUs:</strong> {prev.join(', ')}</p>;
    })()}
+   {skuHistory&&skuHistory.length>0&&(
+    <div className="text-xs text-[#475569]">
+     <strong>SKU change history</strong>
+     <ul className="list-disc pl-5">
+      {skuHistory.slice(0,10).map((h,i)=>(
+       <li key={i}>{h.at?new Date(h.at).toLocaleString('en-IN'):'Earlier'}: {h.from} → {h.to}{h.by?' (by '+h.by+')':''}</li>
+      ))}
+     </ul>
+    </div>
+   )}
    {field('Description','description')}
    {field('Retail price (Rs, existing tax basis unchanged)','price')}
    {field('Wholesale price (Rs, existing tax basis unchanged)','wholesalePrice')}
