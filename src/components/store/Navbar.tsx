@@ -125,6 +125,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       {language !== 'en' && (
         <div className="bg-[#E4E8D9] text-[#182620] text-[11px] py-1 px-4 text-center">{LANGUAGES.find((l) => l.code === language)?.beta ? 'Beta translation · ' : ''}{t('englishBinding')}</div>
       )}
+      {/* Premium preview strip - only facts the live policy pages confirm */}
+      <div className="pv-claimbar">
+        <span>Cash on Delivery on eligible orders</span>
+        <span>India-wide delivery · 5–7 days after dispatch</span>
+        <span>GST-registered business · GSTIN 19AODPH1519N1ZS</span>
+      </div>
       {/* Top Announcement Bar */}
       {siteContent?.announcement && (
         <div className="bg-[#182620] text-[#FBFAF5] text-[11px] sm:text-xs py-1.5 px-4 text-center border-b border-black/20 flex items-center justify-center gap-2 font-medium">
