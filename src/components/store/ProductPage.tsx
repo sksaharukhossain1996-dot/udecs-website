@@ -1,3 +1,4 @@
+import {ORDER_WHATSAPP_DISPLAY} from '../../lib/whatsappNumbers';
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
@@ -236,7 +237,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
                 <li><a href="/shipping-policy.html">Delivery areas and charges</a></li>
                 <li><a href="/return-refund-policy.html">Returns and refund policy</a></li>
                 <li><a href="/payment-policy.html">Accepted payment options</a></li>
-                <li>Questions before ordering: WhatsApp a person on +91 98454 85437.</li>
+                <li>Questions before ordering: WhatsApp a person on {ORDER_WHATSAPP_DISPLAY}.</li>
               </ul>
             </section>
           </div>

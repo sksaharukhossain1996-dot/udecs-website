@@ -3,6 +3,7 @@ import { LANGUAGES, loadExtraLanguage } from '../i18n/languages';
 import {readBrowseSnapshot} from '../firebase/catalogBrowseFallback';
 import {readSearchIndex,readProductsByIds,readCatalogCount,type SearchEntry} from '../firebase/catalogIndex';
 import { normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
+import {ORDER_WHATSAPP_DISPLAY} from '../lib/whatsappNumbers';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import {
@@ -804,7 +805,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       channel: 'sms',
       recipient: newOrder.customerPhone,
       subject: 'Order SMS confirmation',
-      message: `UNICK DIGITAL: Order #${newOrder.id} confirmed! Amount: ₹${newOrder.totalAmount}. Track live at udecs.store/track. Support: +91 9845485437`,
+      message: `UNICK DIGITAL: Order #${newOrder.id} confirmed! Amount: ₹${newOrder.totalAmount}. Track live at udecs.store/track. Support: ${ORDER_WHATSAPP_DISPLAY}`,
       status: 'sent',
       timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
     };
