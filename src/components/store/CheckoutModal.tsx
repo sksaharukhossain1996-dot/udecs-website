@@ -14,6 +14,7 @@ import {isVerifiedGoogleCustomer} from '../../customer-stage/customerOrderIdenti
 import { useStore } from '../../context/StoreContext';
 import { CartItem, Order, OrderItem, PaymentMethod } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
+import { InvoiceDownloadButton } from '../../invoice/InvoiceDownloadButton';
 import {
   X,
   CheckCircle,
@@ -816,6 +817,8 @@ Verification required
                 <span>{language === 'bn' ? 'WhatsApp-এ ইনভয়েস দেখুন' : 'View on WhatsApp'}</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-80" />
               </a>
+
+              <InvoiceDownloadButton order={completedOrder} company={company} language={language} />
 
               <button
                 onClick={() => window.print()}
