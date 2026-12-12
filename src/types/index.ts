@@ -90,6 +90,9 @@ export interface Order {
   orderStatus: OrderStatus;
   trackingNumber?: string;
   courierName?: string;
+  /** Assigned once by the order service: UDS-<YYYYMMDD>/<serial>. */
+  invoiceNumber?: string;
+  invoiceIssuedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
