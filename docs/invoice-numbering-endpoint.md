@@ -29,8 +29,9 @@ Response: `{ "ok": true, "invoiceNumber": "UDS-20261212/1" }`
 
 ## Format
 
-`UDS-` + `YYYYMMDD` (IST) + `/` + serial starting at 1 for each new day.
-No spaces, no leading zeros in the serial. Client validation lives in
+`UDS-` + `YYYYMMDD` (IST) + `/` + serial starting at 1 for each new day, padded
+to two digits: `UDS-20261212/01`, `/02` ... `/09`, `/10` ... `/99`, then `/100`.
+No spaces. Client validation lives in
 `src/invoice/number.ts` (`isInvoiceNumber`).
 
 ## Firestore rules

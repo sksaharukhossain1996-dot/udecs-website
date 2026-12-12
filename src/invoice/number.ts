@@ -15,14 +15,18 @@ export function istDayKey(date: Date | string | number = new Date()): string {
   return `${y}${m}${day}`;
 }
 
-/** UDS-<YYYYMMDD>/<serial>. Serial is 1-based and must be a positive integer. */
+/**
+ * UDS-<YYYYMMDD>/<serial>. The serial is 1-based and padded to two digits
+ * (01, 02 ... 09, 10 ... 99); from 100 it grows naturally (100, 101 ...).
+ */
 export function formatInvoiceNumber(date: Date | string | number, serial: number): string {
   const n = Math.floor(Number(serial));
   if (!Number.isFinite(n) || n < 1) throw new Error('Invoice serial must be a positive whole number');
-  return 'UDS-' + istDayKey(date) + '/' + n;
+  const padded = n < 10 ? String(n).padStart(2, '0') : String(n);
+  return 'UDS-' + istDayKey(date) + '/' + padded;
 }
 
 /** True when the value already looks like UDS-<YYYYMMDD>/<serial>. */
 export function isInvoiceNumber(value: unknown): value is string {
-  return typeof value === 'string' && /^UDS-\d{8}\/[1-9]\d*$/.test(value);
+  return typeof value === 'string' && /^UDS-\d{8}\/(0[1-9]|[1-9]\d|[1-9]\d{2,})$/.test(value);
 }
