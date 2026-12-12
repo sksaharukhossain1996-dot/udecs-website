@@ -1,6 +1,5 @@
 import { collection, doc, getDocsFromServer, limit, orderBy, query, setDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './config';
-import { CUSTOMER_API } from '../customer-stage/customerApi';
 
 export interface Rfq {
   id: string; businessName: string; contactPerson: string; phone: string; email: string;
@@ -9,24 +8,7 @@ export interface Rfq {
 }
 export type RfqInput = Omit<Rfq, 'id' | 'status' | 'createdAt'>;
 export async function saveRfq(id: string, input: RfqInput, createdAt: string): Promise<string> {
-  // The same request reference is reused on manual retry, so the server never creates a
-  // second lead for an uncertain save.
-  let res: Response | null = null;
-  try {
-    res = await fetch(CUSTOMER_API + '/api/public/rfq', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...input, clientId: id }),
-    });
-  } catch {
-    res = null;
-  }
-  if (res && (res.ok || res.status === 400)) {
-    const data: any = await res.json().catch(() => null);
-    if (res.ok) return String(data?.id || id);
-    throw new Error(String(data?.error || 'Please check the business name, phone and email.'));
-  }
-  // Worker unreachable: keep the previous direct save so a real enquiry is not lost.
+  // The same document ID is reused on manual retry. Never create a second lead for an uncertain save.
   await setDoc(doc(db, 'inquiries', id), { ...input, gstin: '', status: 'new', createdAt });
   return id;
 }

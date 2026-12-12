@@ -4,7 +4,6 @@
 import {doc,setDoc,serverTimestamp} from 'firebase/firestore';
 import {customerAuth,customerDb} from './customerIdentity';
 import {EXTRA_LIVE} from './customerExtra';
-import {customerWrite} from './customerApi';
 
 export type CartLine={productId:string;name:string;quantity:number;price:number};
 export type WishLine={productId:string;name:string};
@@ -33,10 +32,6 @@ export async function syncCustomerCart(items:CartLine[]){
   if(json===lastCartJson||json.length>3900)return;
   lastCartJson=json;
   try{
-    const saved=await customerWrite('/api/customer/shopping-save',{cartJson:json});
-    if(saved)return;
-  }catch{lastCartJson='';return;}
-  try{
     await setDoc(doc(customerDb,'customers',user.uid),{cartJson:json,updatedAt:serverTimestamp()},{merge:true});
   }catch{lastCartJson='';}
 }
@@ -47,10 +42,6 @@ export async function syncCustomerWishlist(items:WishLine[]){
   const json=JSON.stringify(cleanWish(items));
   if(json===lastWishJson||json.length>3900)return;
   lastWishJson=json;
-  try{
-    const saved=await customerWrite('/api/customer/shopping-save',{wishlistJson:json});
-    if(saved)return;
-  }catch{lastWishJson='';return;}
   try{
     await setDoc(doc(customerDb,'customers',user.uid),{wishlistJson:json,updatedAt:serverTimestamp()},{merge:true});
   }catch{lastWishJson='';}
