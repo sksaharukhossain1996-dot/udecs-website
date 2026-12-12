@@ -242,4 +242,12 @@
   .premium-admin .admin-content > *{min-width:0;max-width:100%}
   .premium-admin .admin-content table{max-width:100%}
   .premium-admin .classic-statusbar{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+  /* menu tabs wrap instead of running off the right edge on a phone */
+  .premium-admin .classic-menubar{flex-wrap:wrap;row-gap:2px}
+  .premium-admin .classic-menubar .cm-right{display:none}
+  /* the tabs toggle becomes a compact pill bottom-right, clear of the cards */
+  .premium-admin .workspace-menu-toggle{
+    left:auto;right:12px;bottom:calc(44px + env(safe-area-inset-bottom,0px));
+    padding:8px 12px;font-size:11px;
+  }
 }
