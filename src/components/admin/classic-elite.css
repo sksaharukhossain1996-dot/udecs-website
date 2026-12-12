@@ -586,3 +586,6 @@ body:has(.premium-admin) footer{display:none !important}
 /* ---------- 15. module roots shrink instead of overflowing on phones ---------- */
 .premium-admin .admin-module{min-width:0 !important;max-width:100% !important}
 .premium-admin .admin-module > *{min-width:0 !important;max-width:100% !important}
+
+/* ---------- 16. the admin window sits above the storefront's fixed footer strip ---------- */
+.premium-admin{z-index:70 !important}
