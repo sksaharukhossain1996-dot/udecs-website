@@ -1,0 +1,75 @@
+/* Store palette preview for UDECS for You. Everything here is gated by
+   html.store-preview (?store=1), so the live app keeps its current look until
+   the owner approves. Colour and type only - no layout, copy or behaviour. */
+html.store-preview body{background:#eef2f7}
+html.store-preview .customer-app{
+  --navy:#12233f;--navy2:#1b3358;--gold:#e8730a;--gold2:#f08b30;--ivory:#ffffff;--line:#e3e7ed;
+  --v2-navy:#12233f;--v2-navy2:#1b3358;--v2-navy3:#3a67a3;
+  --v2-ink:#12233f;--v2-muted:#5b6b80;--v2-line:#e3e7ed;
+  --v2-orange:#f08b30;--v2-orange2:#ffa64d;--v2-gold:#f08b30;--v2-amber:#a44b05;
+  background:linear-gradient(180deg,#f8fafc,#eef2f7 58%,#e8eef6);
+  color:#12233f;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+}
+html.store-preview .customer-app :is(h1,h2,h3,h4,.app-title,.app-hero h2,.app-section h2,.recent h3,.app-panel h3,.app-state h2,.auth-hero h1,.auth-bar h2,.auth-body h2){
+  font-family:Poppins,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em;
+}
+/* header */
+html.store-preview .customer-app .app-header{background:linear-gradient(160deg,#12233f,#1b3358 62%,#2a4a72);color:#fff;border-bottom:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff2b,0 8px 22px #12233f2e}
+html.store-preview .customer-app .app-header :is(h1,p,span){color:#fff}
+html.store-preview .customer-app .app-header h1{text-transform:none;letter-spacing:.01em;font-weight:800}
+html.store-preview .customer-app .app-header button{background:#ffffff1a;border:1px solid #ffffff2e;color:#fff}
+html.store-preview .customer-app .app-header button:hover{background:#ffffff2e}
+html.store-preview .customer-app .header-heart span,html.store-preview .customer-app .header-cart span{background:#f08b30;color:#12233f;border-color:#ffffff40}
+/* hero card */
+html.store-preview .customer-app .app-hero{background:linear-gradient(165deg,#ffffff17,transparent 36%),linear-gradient(125deg,#3a67a3,#2f5589 58%,#1b3358);border:1px solid #2f5589;color:#fff;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff2b,0 14px 30px -18px #12233f}
+html.store-preview .customer-app .app-hero :is(h2,p){color:#fff}
+html.store-preview .customer-app .app-hero span{color:#ffd8b0}
+html.store-preview .customer-app .app-hero img{opacity:.16}
+/* primary actions */
+html.store-preview .customer-app :is(.app-add,.app-btn:not(.outline),.pv-hero-cta){background:#f08b30;border:1px solid #e8730a;color:#12233f;box-shadow:inset 0 1px 0 #ffffff59,0 6px 16px #e8730a3d}
+html.store-preview .customer-app :is(.app-add,.app-btn:not(.outline),.pv-hero-cta):hover{background:#e8730a;color:#fff}
+html.store-preview .customer-app .app-btn.outline{background:#fff;border:1px solid #12233f;color:#12233f;box-shadow:none}
+html.store-preview .customer-app .app-btn.outline:hover{background:#f2f5f9}
+/* cards, panels, tiles */
+html.store-preview .customer-app .app-card{background:#fff;border:1px solid #d7e1ee;border-radius:16px;box-shadow:0 2px 10px #12233f12}
+html.store-preview .customer-app .app-card:hover{border-color:#f08b30;box-shadow:0 8px 20px #12233f1f}
+html.store-preview .customer-app .app-photo{background:#fff;border:1px solid #e3e7ed;border-radius:14px}
+html.store-preview .customer-app :is(.app-panel,.app-cart-item,.recent-row button,.smart,.app-search,.addr,.order-card){background:#fff;border-color:#e3e7ed;box-shadow:0 2px 10px #12233f12}
+html.store-preview .customer-app .app-search:focus-within{border-color:#f08b30;box-shadow:0 0 0 3px #f08b3029}
+/* price */
+html.store-preview .customer-app .app-row strong{background:#fff;border:1px solid #e3e7ed;color:#c2570a;box-shadow:none;font-family:Poppins,-apple-system,'Segoe UI',sans-serif}
+/* badges: in stock green, out of stock grey, low stock orange */
+html.store-preview .customer-app .lb{background:#fff;border-color:#e3e7ed;color:#12233f}
+html.store-preview .customer-app .lb:before{background:#12925a}
+html.store-preview .customer-app .lb-warn:before{background:#c2570a}
+html.store-preview .customer-app .lb-gold{background:#fdf0e3;border-color:#f6d7bd;color:#a44b05}
+html.store-preview .customer-app .lb-off{background:#f2f5f9;border-color:#e3e7ed;color:#8b93a1}
+html.store-preview .customer-app .lb-off:before{background:#9aa4b2}
+/* bottom nav */
+html.store-preview .customer-app .app-bottom{background:#fff;border-color:#e3e7ed;box-shadow:0 -10px 26px -18px #12233f66}
+html.store-preview .customer-app .app-bottom button{color:#8b93a1}
+html.store-preview .customer-app .app-bottom .active{color:#e8730a}
+html.store-preview .customer-app .app-bottom .active svg{filter:none}
+/* chips, filters, small accents */
+html.store-preview .customer-app :is(.app-categories .active,.app-filters button.on,.prof-gender button.on){background:#12233f;border-color:#12233f;color:#fff}
+html.store-preview .customer-app :is(.app-filters select,.app-filters button,.prof-gender button,.prof-f input,.prof-f select){border-color:#e3e7ed;color:#12233f}
+html.store-preview .customer-app :is(.smart-tiles svg,.addr-act button,.order-links a,.auth-safe b svg){color:#a44b05}
+html.store-preview .customer-app .timeline li.done i{background:#f08b30}
+html.store-preview .customer-app .timeline li.done:not(:last-child):after{background:#f08b30}
+html.store-preview .customer-app .app-notice{background:#fdf0e3;color:#8a4a0c}
+html.store-preview .customer-app .app-announcement{background:linear-gradient(135deg,#12233f,#1b3358);color:#fff;border-color:#ffffff24}
+html.store-preview .customer-app .app-spinner{border-color:#e3e7ed;border-top-color:#f08b30}
+/* auth / login / OTP */
+html.store-preview .customer-app :is(.auth-shell,.auth-body,.auth-app){background:transparent}
+html.store-preview .customer-app .auth-hero{background:linear-gradient(165deg,#ffffff17,transparent 36%),linear-gradient(140deg,#3a67a3,#1b3358);border-radius:16px;box-shadow:inset 0 1px 0 #ffffff2b}
+html.store-preview .customer-app .auth-hero :is(h1,p,li){color:#fff}
+html.store-preview .customer-app .auth-hero li svg{color:#ffd8b0}
+html.store-preview .customer-app .auth-bar{background:#fff;border-color:#e3e7ed}
+html.store-preview .customer-app .auth-bar :is(h2,button){color:#12233f}
+html.store-preview .customer-app .auth-link{color:#a44b05}
+/* profile + orders surfaces */
+html.store-preview .customer-app .prof-signed .app-btn.outline{border-color:#12233f;color:#12233f}
+html.store-preview .customer-app .order-status{color:#a44b05}
+html.store-preview .customer-app :is(.prof-err,.auth-err){color:#b3261e}
+html.store-preview .customer-app :is(.prof-ok,.auth-ok){color:#12925a}

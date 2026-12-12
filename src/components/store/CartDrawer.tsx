@@ -88,7 +88,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 const itemTotal = unitPrice * quantity;
 
                 return (
-                  <div key={product.id} className="py-4 flex gap-3.5 items-center">
+                  <div key={product.id} className="store-cart-item py-4 flex gap-3.5 items-center">
                     <div className="w-16 h-16 rounded bg-[#E4E8D9] flex items-center justify-center text-[#3C6656] shrink-0 border border-[#CBCFB9] overflow-hidden">
                       {product.imageUrl ? (
                         <img

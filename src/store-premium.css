@@ -347,3 +347,13 @@ html.premium-store #products .store-more:not(:disabled):hover{background:var(--s
   html.premium-store .pdp .pdp-grid{grid-template-columns:minmax(0,1fr)}
   html.premium-store .pdp .pdp-thumbs{width:100%;max-width:100%}
 }
+
+/* Product tiles: one theme border on every tile - grid, search, cart - with the
+   same box so widths and heights do not move. */
+html.premium-store .visual-store #products .grid>div.group{border-color:#d7e1ee !important;border-radius:14px}
+html.premium-store .visual-store #products .grid>div.group:hover{border-color:var(--store-orange) !important}
+html.premium-store .visual-store #products .grid>div.group>div>.aspect-square{border:1px solid #E3E7ED}
+html.premium-store .store-cart .store-cart-item{border:1px solid #d7e1ee;border-radius:14px}
+html.premium-store .store-cart .store-cart-item:hover{border-color:var(--store-orange)}
+html.premium-store .store-cart .store-cart-item img{border-radius:10px}
+html.premium-store .store-cart .store-cart-item{padding-inline:10px}
