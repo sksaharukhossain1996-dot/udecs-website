@@ -499,3 +499,14 @@
   border-radius:0 !important;
 }
 .premium-admin .admin-content .bg-white{background-color:rgba(255,255,255,.62) !important;border-color:#A9B8C9 !important}
+
+/* ---------- 11. sidebar light for real (beats the component's inline !important) ---------- */
+.premium-admin .classic-win aside.udecs-workspace{
+  background:rgba(247,250,253,.8) !important;
+  background-image:none !important;
+  color:#1B3A5B !important;
+  border-right:1px solid #A9B8C9 !important;
+}
+.premium-admin .classic-win aside.udecs-workspace .workspace-logo img{border-radius:3px}
+/* the storefront footer must never peek under the admin window */
+body:has(.premium-admin) footer{display:none !important}
