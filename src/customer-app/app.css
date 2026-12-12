@@ -1051,3 +1051,14 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .premium-preview .customer-app .app-categories button:nth-child(5){background:#F3EEFB;border-color:#E0D6F2;color:#4A2E7A}
 .premium-preview .customer-app .app-categories button:nth-child(6){background:#FDF1F3;border-color:#F4D7DD;color:#8A2440}
 .premium-preview .customer-app .app-categories .active{background:#1B3A63 !important;border-color:#1B3A63 !important;color:#fff !important}
+
+/* Boss 23:01 correction - same structure as today, only colour + sliding hero.
+   So the preview keeps the existing layout: the extra trust strip and the footer
+   that the mockup suggested stay OFF until Boss asks for them. */
+.premium-preview .customer-app .pv-trust,
+.premium-preview .customer-app .pv-foot{display:none !important}
+@media (max-width:480px){
+  .premium-preview .customer-app .pv-hero-arrow{display:none}
+  .premium-preview .customer-app .pv-hero-slide{padding:26px 20px 40px}
+  .premium-preview .customer-app .pv-hero-slide h2{font-size:26px}
+}
