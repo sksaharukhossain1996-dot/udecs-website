@@ -4189,6 +4189,27 @@ function mysaSearchReply(query, res, extra) {
   return lines.join("\n").slice(0, 1400);
 }
 
+function mysaPolicyAnswer(q) {
+  const has = (re) => re.test(q);
+  const wantsNumbers = has(/pending|kitna|kitne|collection|sale|sales|hisab|hisaab|report|total/);
+  if (has(/free shipping|shipping|shipping charge|kitne din|kab tak pahunch|kab tak aayega|delivery time|delivery charge|dispatch ke baad/)) {
+    return "Boss, shipping (udecs.store policy, 08-10-2026 se):\n- Online orders Rs 1,000+ par free shipping.\n- India-wide, dispatch ke baad 5-7 din, guaranteed date nahi.\n- COD eligible orders par (dispatch se pehle seller confirm karta hai), COD par flat Rs 95 delivery charge.\n- Har order par 3% shopping charge.";
+  }
+  if (has(/return|refund|wapas|exchange/)) {
+    return "Boss, return/refund:\n- Retail: unused product 7 din me return.\n- B2B wholesale: dispatch ke baad return nahi; dispatch se pehle cancel, refund 5-7 din.\n- Refund parcel hamare paas pahunchne ke 5-7 din baad process hota hai.";
+  }
+  if (has(/\bcod\b|cash on delivery|payment method|payu|\bupi\b|online payment|shopping charge/) && !wantsNumbers) {
+    return "Boss, payment: COD (eligible orders, dispatch se pehle confirm, flat Rs 95 delivery charge), PayU online (card/net banking) aur direct UPI QR.\nHar order par 3% shopping charge. Online orders Rs 1,000+ par free shipping. Price me GST included, har order ke saath GST invoice (GSTIN 19AODPH1519N1ZS).";
+  }
+  if (has(/invoice|tax bill|gst invoice|bill chahiye/)) {
+    return "Boss, har order ke saath GST invoice jata hai, price me GST included hai, GSTIN 19AODPH1519N1ZS.";
+  }
+  if (has(/support|contact|helpline|customer care|complaint|shikayat/)) {
+    return "Boss, customer support: WhatsApp +91 9845485437 aur udecs.store@gmail.com. Support hours kahin publish nahi hain, isliye main unka waqt nahi bataungi.";
+  }
+  return null;
+}
+
 function mysaAnswer(text, snap) {
   const q = String(text || "").toLowerCase();
   const sales = mysaSales(snap);
@@ -4229,7 +4250,10 @@ function mysaAnswer(text, snap) {
     return msg + "\nDetail Stock Update tab me.";
   }
 
-  if (/pending|order|dispatch|ship|delivery|packed/.test(q)) {
+  const policy = mysaPolicyAnswer(q);
+  if (policy) return policy;
+
+  if (/pending|\borders?\b|dispatch|packed|delivery/.test(q)) {
     if (!pending) return "Boss, orders data abhi padh nahi payi (connection problem). Koi andaza number nahi dungi.";
     const oldest = pending.oldest ? String(pending.oldest).slice(0, 10) : "date unknown";
     return "Boss, open orders: " + pending.total + " (pending " + pending.pending + ", processing " + pending.processing + ", packed " + pending.packed + ").\nSabse purana: " + oldest + ".\nDispatch jo pending hai use pehle nikalo. Detail Orders tab me.";
@@ -4322,6 +4346,10 @@ async function mysaSendText(env, to, body) {
   return { ok: false, code: String(j?.error?.code || r.status) };
 }
 
+// Verified against the live udecs.store policy pages (effective 2026-10-08) by the Mysa agent.
+// Support hours are deliberately absent: they are not published anywhere.
+var MYSA_POLICY_FACTS = "Policy (verified from udecs.store policy pages, effective 08-10-2026): Payment - COD on eligible orders (seller confirms before dispatch; COD has a flat Rs 95 delivery charge), PayU online and direct UPI QR. Every order carries a 3% shopping charge; online orders of Rs 1,000 or more get free shipping. Shipping - India-wide, 5-7 days after dispatch, no guaranteed date. GST - GST is included in the price, every order gets a GST invoice, GSTIN 19AODPH1519N1ZS. Returns - retail: unused product returnable within 7 days; B2B wholesale: no return after dispatch (cancel before dispatch, refund in 5-7 days); refunds are processed 5-7 days after the parcel reaches us. Support - WhatsApp +91 9845485437, udecs.store@gmail.com.";
+
 function mysaFactsLine(snap) {
   const sales = mysaSales(snap);
   const pending = mysaPending(snap);
@@ -4343,7 +4371,7 @@ function mysaFactsLine(snap) {
 async function mysaAiAnswer(env, text, snap) {
   if (!env.AI || typeof env.AI.run !== "function") return null;
   const sys = "You are Mysa, a female business assistant for the owner of UDECS (Indian e-commerce store udecs.store). Address him as Boss and start every reply with \"Boss,\". Reply in Hinglish, maximum 4 short lines. Always use feminine Hindi verb forms: chahti hoon, jaanti hoon, sakti hoon, dungi - never chahta/jaanta. Use ONLY the facts given; never invent numbers, prices, statuses or dates. If the facts do not answer the question, say in one line that you do not have that data, then give one practical next step. Never promise to do work yourself (no \"main kar dungi\", \"turant karungi\") - you can only report figures and suggest. Never say you will pay, refund, change an order or message a customer - the owner does that. State facts first, in short sentences; do not start a sentence with \"Jaanti hoon\" or \"Chahti hoon\"; avoid repeating \"mujhe lagta hai\". No markdown, no bullet symbols.";
-  const facts = mysaFactsLine(snap);
+  const facts = mysaFactsLine(snap) + " " + MYSA_POLICY_FACTS;
   const models = ["@cf/openai/gpt-oss-20b", "@cf/openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
   for (const model of models) {
     try {
@@ -4458,7 +4486,7 @@ worker_default = {
           const model = url.searchParams.get("m") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
           const q = url.searchParams.get("q") || "business kaise badhau";
           const snapT = await mysaSnapshot(env);
-          const facts = mysaFactsLine(snapT);
+          const facts = mysaFactsLine(snapT) + " " + MYSA_POLICY_FACTS;
           const t0 = Date.now();
           let out = null, err = null;
           try {
