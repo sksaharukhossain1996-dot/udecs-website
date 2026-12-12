@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
 import { ProductIcon } from '../common/ProductIcon';
+import { RowActions, ConfirmDialog } from './RowActions';
+import { ProductEditDialog } from './ProductEditDialog';
+import { archiveOwnerListing } from '../../firebase/productListingService';
 import {
   Boxes,
   Plus,
@@ -31,6 +34,24 @@ export const AdminInventory: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
+  // Boss 5:25 PM: har row par Edit aur Delete (English labels, tap-friendly).
+  const [editProd, setEditProd] = useState<Product | null>(null);
+  const [delProd, setDelProd] = useState<Product | null>(null);
+  const [actBusy, setActBusy] = useState(false);
+  const [actMsg, setActMsg] = useState('');
+
+  async function doArchive(p: Product) {
+    setActBusy(true);
+    try {
+      await archiveOwnerListing(p, 'Owner reviewed removal from inventory list');
+      setActMsg('Deleted from udecs.store: ' + p.name);
+      setDelProd(null);
+    } catch (e: any) {
+      setActMsg('Delete not confirmed: ' + (e?.message || String(e)));
+    } finally {
+      setActBusy(false);
+    }
+  }
   // Owner asked for the ERP-style batch view: 24 rows per page so a 1,100+ product
   // catalog does not render every row at once on a phone.
   const [page, setPage] = useState(0);
@@ -339,18 +360,10 @@ export const AdminInventory: React.FC = () => {
                           +50
                         </button>
 
-                        <button
-                          disabled onClick={() => {
-                            if (window.confirm(`Delete "${prod.name}" from the store? This cannot be undone.`)) {
-                              alert('Legacy deletion is paused. Use reviewed Product listing controls.');
-                              
-                            }
-                          }}
-                          className="p-1 hover:bg-red-100 rounded text-red-700"
-                          title="Delete product"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
+                        <RowActions
+                          onEdit={() => setEditProd(prod)}
+                          onDelete={() => setDelProd(prod)}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -557,6 +570,33 @@ export const AdminInventory: React.FC = () => {
               </div>
             </form>
           </div>
+        </div>
+      )}
+      {delProd && (
+        <ConfirmDialog
+          open
+          title={`Delete "${delProd.name}"?`}
+          message={
+            <>
+              <p>This cannot be undone from here. The product is removed from udecs.store and from this list.</p>
+              <p className="text-xs">SKU: {delProd.sku}</p>
+            </>
+          }
+          busy={actBusy}
+          onCancel={() => setDelProd(null)}
+          onConfirm={() => void doArchive(delProd)}
+        />
+      )}
+      {editProd && (
+        <ProductEditDialog
+          product={editProd}
+          onClose={() => setEditProd(null)}
+          onSaved={() => { setActMsg('Product saved.'); setEditProd(null); }}
+        />
+      )}
+      {actMsg && (
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-[110] rounded-lg bg-[#17385b] text-white p-3 text-sm">
+          {actMsg}
         </div>
       )}
     </div>
