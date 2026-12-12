@@ -196,3 +196,50 @@
   .premium-admin .admin-topbar > *{min-width:0}
   .premium-admin .admin-topbar .text-right{min-width:0}
 }
+
+/* ==========================================================================
+   Boss final (12:29): Variant A with LIGHT glass - panels stay ~90% solid so
+   KPI numbers and table amounts are crisp; only a subtle translucency + blur
+   lets the UDECS watermark register. Plus Android/APK full-screen fit.
+   ========================================================================== */
+.premium-admin{
+  background:
+    radial-gradient(900px 520px at 12% -10%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(120% 90% at 50% -10%,#3C7EC0 0%,#2A5F97 45%,#173E68 100%) !important;
+}
+.premium-admin:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:url('/UDECS_Logo_Premium_Transparent.png') no-repeat center 46%/min(46vw,560px) auto;
+  opacity:.1;
+}
+.premium-admin .classic-win{
+  position:relative;z-index:1;
+  background:rgba(248,251,254,.93);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.premium-admin [class*="bg-white"]{background-color:rgba(255,255,255,.9) !important}
+.premium-admin [class*="bg-[#FBFAF5]"]{background-color:rgba(255,255,255,.9) !important}
+.premium-admin .admin-content table{background:rgba(255,255,255,.94)}
+.premium-admin .admin-content thead th{background:rgba(233,239,247,.97)}
+.premium-admin .admin-content tbody tr{background:rgba(255,255,255,.9)}
+.premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
+.premium-admin .admin-content select,
+.premium-admin .admin-content textarea{background:rgba(255,255,255,.96) !important}
+
+/* Android APK / phone full-screen fit: no horizontal scroll, safe areas kept,
+   100dvh so the address bar does not clip the window */
+.premium-admin{height:100dvh;max-height:100dvh}
+@media (max-width:900px){
+  .premium-admin{
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    padding-left:env(safe-area-inset-left,0px);
+    padding-right:env(safe-area-inset-right,0px);
+  }
+  .premium-admin .classic-win{background:rgba(248,251,254,.95)}
+  .premium-admin .admin-content{overflow-x:hidden;max-width:100%}
+  .premium-admin .admin-content > *{min-width:0;max-width:100%}
+  .premium-admin .admin-content table{max-width:100%}
+  .premium-admin .classic-statusbar{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
+}
