@@ -522,7 +522,7 @@ async function processAlert(id, { store, send, now = /* @__PURE__ */ __name(() =
     return "manual_review";
   }
   const retry = r.status === 429 || r.status >= 500;
-  await store.mark(id, lease, retry ? { state: "pending", nextAttemptAt: new Date(now() + Math.min(2 ** (e.attempts - 1), 6) * 36e5).toISOString(), lastError: "provider_unavailable" } : { state: "manual_review", reason: "provider_rejected", providerStatus: r.status });
+  await store.mark(id, lease, retry ? { state: "pending", nextAttemptAt: new Date(now() + Math.min(2 ** (e.attempts - 1), 10) * 6e4).toISOString(), lastError: "provider_unavailable" } : { state: "manual_review", reason: "provider_rejected", providerStatus: r.status });
   return retry ? "retry" : "manual_review";
 }
 __name(processAlert, "processAlert");
@@ -3739,6 +3739,8 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         const data = JSON.parse(text2);
         if (data.paymentMethod === "payu" && env.CUSTOMER_PAYU_ENABLED !== "true") return reply(503, { error: "Customer PayU temporarily unavailable. No order created." });
         const result = await orderService(db).create(data, request.headers.get("Idempotency-Key"), user);
+        // Boss 13 Dec: the owner alert must reach him in 1-2 minutes, not on the next hourly cron.
+        kickAlerts(env, db, fetcher);
         if (result.order.paymentMethod === "udecspay") {
           const o = result.order;
           if (!o.udecsPayLinkId) {
@@ -3817,7 +3819,26 @@ var isolatedOwnerRoute = ownerTestRouter({
   sender: async (env, s) => env.WA_TEMPLATE_SENDER.sendOwnerFixture(s)
 });
 var preservedOrderFetch = worker_default.fetch;
+// Every request passes through here, so this is where the request context is kept for work
+// that must run after the response (order alerts go out immediately instead of waiting for cron).
+var activeCtx = null;
+function kickAlerts(env, db, fetcher) {
+  if (!activeCtx || typeof activeCtx.waitUntil !== "function") return;
+  try {
+    activeCtx.waitUntil(
+      (async () => {
+        try {
+          const result = await runAlerts(env, { db, fetcher });
+          console.log("ORDER_ALERTS_KICK", JSON.stringify(result));
+        } catch (error) {
+          console.error("ORDER_ALERTS_KICK_FAILURE", JSON.stringify(alertDiagnostic(error, "kick")));
+        }
+      })()
+    );
+  } catch {}
+}
 worker_default = { ...worker_default, async fetch(request, env, ctx) {
+  activeCtx = ctx || null;
   const path = new URL(request.url).pathname;
   if (path.startsWith("/api/whatsapp/owner-test")) return await isolatedOwnerRoute(request, env) || new Response("Not found", { status: 404 });
   return preservedOrderFetch(request, env, ctx);

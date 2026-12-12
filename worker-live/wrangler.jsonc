@@ -19,7 +19,7 @@
     { "tag": "v1", "new_sqlite_classes": ["CustomerRateLimit"] },
     { "tag": "v2", "new_sqlite_classes": ["PublicRateLimit"] }
   ],
-  "triggers": { "crons": ["17 * * * *"] },
+  "triggers": { "crons": ["*/2 * * * *", "17 * * * *"] },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
