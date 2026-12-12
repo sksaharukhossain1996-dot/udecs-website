@@ -38,7 +38,7 @@ html.store-preview .customer-app .app-photo{background:#fff;border:1px solid #e3
 html.store-preview .customer-app :is(.app-panel,.app-cart-item,.recent-row button,.smart,.app-search,.addr,.order-card){background:#fff;border-color:#e3e7ed;box-shadow:0 2px 10px #12233f12}
 html.store-preview .customer-app .app-search:focus-within{border-color:#f08b30;box-shadow:0 0 0 3px #f08b3029}
 /* price */
-html.store-preview .customer-app .app-row strong{background:#fff;border:1px solid #e3e7ed;color:#c2570a;box-shadow:none;font-family:Poppins,-apple-system,'Segoe UI',sans-serif}
+html.store-preview .customer-app .app-row strong{background:#fff;border:1px solid #e3e7ed;color:#a44b05;box-shadow:none;font-family:Poppins,-apple-system,'Segoe UI',sans-serif}
 /* badges: in stock green, out of stock grey, low stock orange */
 html.store-preview .customer-app .lb{background:#fff;border-color:#e3e7ed;color:#12233f}
 html.store-preview .customer-app .lb:before{background:#12925a}
@@ -73,3 +73,6 @@ html.store-preview .customer-app .prof-signed .app-btn.outline{border-color:#122
 html.store-preview .customer-app .order-status{color:#a44b05}
 html.store-preview .customer-app :is(.prof-err,.auth-err){color:#b3261e}
 html.store-preview .customer-app :is(.prof-ok,.auth-ok){color:#12925a}
+/* product detail price: same orange as the store */
+html.store-preview .customer-app .pdp :is(.pdp-amt,.pdp-buy-price,.pdp-sticky-price span){color:#a44b05}
+html.store-preview .customer-app .app-cart-item strong{color:#a44b05}
