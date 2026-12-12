@@ -166,3 +166,15 @@ html.premium-store body .pv-hero .pv-hero-dots button.on{background:#f08b30 !imp
   html.premium-store body .pv-hero .pv-ship-strip{gap:4px 12px;margin-top:14px}
   html.premium-store body .pv-hero .pv-ship-strip span{font-size:10.5px}
 }
+
+/* mobile: the fixed desktop height clipped the ship strip - let the slide grow */
+@media(max-width:760px){
+  html.premium-store body .pv-hero .pv-hero-slide{height:auto !important;max-height:none !important;padding:26px 0 52px !important}
+  html.premium-store body .pv-hero .pv-hero-inner{padding:0 20px !important}
+  html.premium-store body .pv-hero .pv-ship-strip{gap:3px 12px;margin-top:12px}
+  html.premium-store body .pv-hero .pv-ship-strip b,
+  html.premium-store body .pv-hero .pv-ship-strip small{font-size:10px}
+  html.premium-store body .pv-hero .pv-hero-ctas{gap:8px}
+  html.premium-store body .pv-hero .pv-hero-cta{padding:10px 15px !important;font-size:12.5px !important}
+  html.premium-store body .pv-hero .pv-hero-dots{bottom:10px}
+}
