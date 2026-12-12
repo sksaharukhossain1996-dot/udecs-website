@@ -87,6 +87,11 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    {field('Product name','name')}
    {field('SKU','sku')}
    <p className="text-xs text-[#475569]">Old orders keep their original SKU. The previous SKU stays saved on this product as an alias.</p>
+   {(() => {
+    const prev = Array.isArray((product as any).previousSkus) ? (product as any).previousSkus.filter((x: any) => typeof x === 'string') : [];
+    if (!prev.length) return null;
+    return <p className="text-xs text-[#475569]"><strong>Previous SKUs:</strong> {prev.join(', ')}</p>;
+   })()}
    {field('Description','description')}
    {field('Retail price (Rs, existing tax basis unchanged)','price')}
    {field('Wholesale price (Rs, existing tax basis unchanged)','wholesalePrice')}
