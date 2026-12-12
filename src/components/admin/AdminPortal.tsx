@@ -90,6 +90,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const [legacyOverviewOpen,setLegacyOverviewOpen]=useState(false);
   const [quotationSeed,setQuotationSeed]=useState<any>(null);
   const [localBack, setLocalBack] = useState<LocalBack[]>([]);
+  // classic window buttons: minimise collapses the sidebar, full screen uses the browser API
+  const [winMin, setWinMin] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  useEffect(() => {
+    const onFs = () => setIsFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+  const toggleFull = () => {
+    try {
+      if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.();
+      else void document.exitFullscreen?.();
+    } catch { /* browser refused full screen, nothing else changes */ }
+  };
   const dirty = useRef(false);
   const registerBack = useCallback((entry: LocalBack) => { setLocalBack(x => [...x, entry]); return () => setLocalBack(x => x.filter(y => y !== entry)); }, []);
   const allowLeave = () => !dirty.current || window.confirm('Leave this page? Unsaved changes will not be saved.');
@@ -218,13 +232,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
   // Logged-in full ERP View
   return (
-    <ManagementBackContext.Provider value={registerBack}><div className="premium-admin fixed inset-0 z-50 flex overflow-hidden animate-fadeIn">
+    <ManagementBackContext.Provider value={registerBack}><div className={`premium-admin fixed inset-0 z-50 flex overflow-hidden animate-fadeIn${winMin ? ' admin-min' : ''}`}>
       <div className="classic-win">
       {/* Classic Elite Ultra title bar */}
       <div className="classic-titlebar">
         <div className="ct"><img src="/app-logo.png" alt="" />UDECS Management — {CLASSIC_TAB_LABEL[currentTab] || 'Dashboard'}</div>
         <div className="cb">
-          <button type="button" title="Return to storefront" aria-label="Return to storefront" onClick={() => { if (allowLeave()) onClose(); }}>▭</button>
+          <button type="button" title="Minimise sidebar" aria-label="Minimise sidebar" onClick={() => setWinMin(v => !v)}>—</button>
+          <button type="button" title={isFull ? 'Exit full screen' : 'Full screen'} aria-label={isFull ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>{isFull ? '❐' : '□'}</button>
           <button type="button" title="Close this view" aria-label="Close this view" onClick={closeView}>✕</button>
         </div>
       </div>

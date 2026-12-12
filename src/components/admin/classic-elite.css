@@ -307,3 +307,21 @@
   background:linear-gradient(180deg,#F2F5F9,#DCE4EE);
   box-shadow:inset 1px 1px 0 #FFFFFF;font-weight:600;
 }
+
+/* Boss 12:38: three classic window buttons, same size, never clipped.
+   - minimise (collapses the sidebar), square full screen, red X close. */
+.premium-admin .classic-titlebar .cb{gap:4px;padding-right:2px}
+.premium-admin .classic-titlebar .cb button{
+  width:28px;height:22px;min-width:28px;padding:0;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #0B2A4A;border-radius:0;
+  background:linear-gradient(180deg,#3E6E9E,#2A5F97);
+  color:#EAF2FA;font-size:12px;font-weight:700;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);
+}
+.premium-admin .classic-titlebar .cb button:hover{background:linear-gradient(180deg,#4A7EAE,#2F6AA6)}
+.premium-admin .admin-min aside.udecs-workspace{display:none !important}
+@media (max-width:900px){
+  .premium-admin .classic-titlebar .cb button{width:36px;height:32px;min-width:36px;font-size:14px}
+  .premium-admin .classic-titlebar .cb{gap:6px;padding-right:4px}
+}
