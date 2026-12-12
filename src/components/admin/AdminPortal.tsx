@@ -104,6 +104,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   // classic window buttons: minimise collapses the sidebar, full screen uses the browser API
   const [winMin, setWinMin] = useState(false);
   const [isFull, setIsFull] = useState(false);
+  // Boss 12:55: Back never drops to the storefront - it asks "Log out?" first.
+  const [logoutAsk, setLogoutAsk] = useState(false);
   useEffect(() => {
     const onFs = () => setIsFull(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
@@ -118,10 +120,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const dirty = useRef(false);
   const registerBack = useCallback((entry: LocalBack) => { setLocalBack(x => [...x, entry]); return () => setLocalBack(x => x.filter(y => y !== entry)); }, []);
   const allowLeave = () => !dirty.current || window.confirm('Leave this page? Unsaved changes will not be saved.');
+  const requestExit = () => { if(!allowLeave()) return; dirty.current=false; setLogoutAsk(true); };
+  const doLogout = () => { setLogoutAsk(false); dirty.current=false; try { void signOutFirebaseAuth?.(); } catch { /* stay signed in if the store refused */ } };
   const setCurrentTab = (tab: AdminTab) => { if(tab === currentTab || !allowLeave()) return; dirty.current = false; setNavigation(x => visit(x,tab)); };
-  const goBack = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(!navigation.history.length && currentTab==='overview'){ onClose(); return; } setNavigation(x => previous(x,'overview')); };
+  const goBack = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(!navigation.history.length && currentTab==='overview'){ requestExit(); return; } setNavigation(x => previous(x,'overview')); };
   // X closes the current view: back to the Dashboard, or out to the storefront when already there.
-  const closeView = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(currentTab==='overview'){ onClose(); return; } setNavigation(x => visit({current:x.current,history:[]},'overview')); };
+  const closeView = () => { if(localBack.length) { localBack.at(-1)!.run(); return; } if(!allowLeave()) return; dirty.current=false; if(currentTab==='overview'){ requestExit(); return; } setNavigation(x => visit({current:x.current,history:[]},'overview')); };
   const goBackRef = useRef(goBack); goBackRef.current = goBack;
   // Export buttons stay disabled until their list has loaded; say so instead of looking broken.
   useEffect(() => { if(!isOpen) return; const hint='Loading data. Export works as soon as the list has loaded.'; const mark=()=>document.querySelectorAll<HTMLButtonElement>('.premium-admin button').forEach(b=>{ if(/^Export/i.test((b.textContent||'').trim())){ if(b.disabled){ if(!b.title) b.title=hint; } else if(b.title===hint) b.removeAttribute('title'); } }); mark(); const mo=new MutationObserver(mark); mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']}); return ()=>mo.disconnect(); }, [isOpen]);
@@ -298,7 +302,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       <AdminSidebar
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
-        onExitAdmin={() => { if(allowLeave()) onClose(); }}
+        onExitAdmin={() => requestExit()}
       />
 
       {/* Main Content Area with Executive Top Bar */}
@@ -364,7 +368,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
             </div>
 
             <button
-              onClick={() => { if(allowLeave()) onClose(); }}
+              onClick={() => requestExit()}
               className="text-xs text-[#565F52] hover:text-[#0F1913] p-1.5 rounded hover:bg-slate-100 flex items-center gap-1"
               title="Return to Storefront"
             >
@@ -410,6 +414,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
         </div></main>
       </div>
       </div>
+      {logoutAsk && (
+        <div className="classic-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+          <div className="classic-modal">
+            <div className="classic-modal-title" id="logout-title">Log out?</div>
+            <div className="classic-modal-body">Aap Management software se bahar ja rahe hain. Log out karne par dobara sign in karna hoga.</div>
+            <div className="classic-modal-actions">
+              <button type="button" className="cm-primary" onClick={doLogout}>Log out</button>
+              <button type="button" onClick={() => setLogoutAsk(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Classic status bar */}
       <div className="classic-statusbar">
         <span>Ready</span>
