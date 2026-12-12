@@ -628,3 +628,23 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
   background:linear-gradient(135deg,var(--v2-orange2),var(--v2-orange))!important;color:#fff!important;
   border-color:#ffffff3d!important;box-shadow:0 14px 26px -16px #f1730fcc,inset 0 1px 0 #ffffff59!important;
 }
+
+/* ---------- v2 BLOCK 3b: profile / account polish ---------- */
+.customer-app .profile .prof-signed{gap:14px;align-items:center;flex-wrap:wrap}
+.customer-app .profile .prof-signed>span{flex:1 1 220px;min-width:0}
+.customer-app .profile .prof-signed b{font-size:14px;color:var(--v2-navy)}
+.customer-app .profile .prof-signed small{overflow-wrap:anywhere;word-break:break-word;color:var(--v2-muted)!important;font-size:11.5px!important}
+.customer-app .profile .prof-signed .app-btn{flex:0 0 auto;white-space:nowrap}
+.customer-app .profile .app-btn.outline{
+  border:1.5px solid var(--v2-line)!important;background:#fff!important;color:var(--v2-navy)!important;
+  border-radius:12px!important;font-weight:800!important;font-size:12.5px!important;min-height:44px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+}
+.customer-app .profile .prof-signed .app-btn.outline{
+  border-color:#e5484d33!important;background:#FFF4F2!important;color:#B42318!important;min-height:42px!important;
+  padding:0 14px!important;box-shadow:inset 0 1px 0 #fff!important;
+}
+.customer-app .profile .prof-signed .app-btn.outline:hover{background:#FFE9E6!important;border-color:#e5484d66!important}
+.customer-app .profile .app-btn:disabled{opacity:.55;filter:saturate(.85)}
+.customer-app .profile .app-panel h3{font-family:'Archivo',sans-serif;font-weight:800;letter-spacing:-.015em;color:var(--v2-navy)!important}
+.customer-app .profile .addr{border:1px solid var(--v2-line);border-radius:16px;background:linear-gradient(180deg,#fff,#FBFDFF);box-shadow:0 10px 24px -20px #0b234066}
