@@ -11,7 +11,10 @@ let mode:Mode='unknown';
 
 async function freshToken():Promise<string|null>{
   const u=customerAuth.currentUser;
-  if(!u||!u.emailVerified)return null;
+  if(!u)return null;
+  // Email-verified customers and WhatsApp/phone-OTP customers both get a token; the worker
+  // decides what each may write.
+  if(!u.emailVerified&&!u.phoneNumber)return null;
   try{return await u.getIdToken();}catch{return null;}
 }
 

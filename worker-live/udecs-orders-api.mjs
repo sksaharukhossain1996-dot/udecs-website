@@ -2523,15 +2523,17 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         const customerRef = db.collection("customers").doc(user.uid);
         try {
           if (path === "/api/customer/profile-save") {
-            if (!user.emailVerified || !user.email) return reply(403, { error: "Sign in with your verified email first." });
+            const emailUser = user.emailVerified === true && !!user.email;
+            const phoneUser = !emailUser && !!user.phone;
+            if (!emailUser && !phoneUser) return reply(403, { error: "Sign in with your verified email or mobile OTP first." });
             const name = need(body.name, 2, 120);
-            const phone = need(body.phone, 7, 16);
+            const phone = phoneUser ? String(user.phone) : need(body.phone, 7, 16);
             if (!/^\+?[0-9]{7,15}$/.test(phone)) return reply(400, { error: "Enter a valid phone number." });
             const gender = ["female", "male", "other", "prefer_not_to_say"].includes(body.gender) ? body.gender : null;
             if (!gender) return reply(400, { error: "Choose a gender option." });
             const address = need(body.address, 5, 500);
             const extra = body.extra && typeof body.extra === "object" ? body.extra : {};
-            const patch = { name, phone, email: String(user.email).toLowerCase(), gender, address, source: "mysa", phoneVerified: false, noticeVersion: "customer-profile-v2", updatedAt: nowIso };
+            const patch = { name, phone, email: emailUser ? String(user.email).toLowerCase() : "", gender, address, source: "mysa", phoneVerified: phoneUser, noticeVersion: "customer-profile-v2", updatedAt: nowIso };
             const langs = ["english", "hindi", "bengali", "marathi", "telugu", "tamil", "gujarati", "urdu", "kannada", "odia", "malayalam", "punjabi", "assamese"];
             if (langs.includes(extra.commLanguage)) patch.commLanguage = extra.commLanguage;
             if (["payu", "upi", "cod"].includes(extra.payPref)) patch.payPref = extra.payPref;
