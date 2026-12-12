@@ -148,3 +148,122 @@
   .premium-admin .classic-win{margin:0;border:0;box-shadow:none}
   .premium-admin{background:#fff !important}
 }
+
+/* ==========================================================================
+   Boss refinement (12:19-12:20): transparent frosted glass finish, the UDECS
+   logo stays visible, and a large faded logo watermark sits behind the panels.
+   Readability first: panels keep enough opacity that navy text and the orders
+   table stay crisp over the watermark.
+   ========================================================================== */
+
+.premium-admin{
+  background:
+    radial-gradient(900px 520px at 12% -10%,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 60%),
+    radial-gradient(120% 90% at 50% -10%,#3C7EC0 0%,#2A5F97 45%,#173E68 100%) !important;
+}
+/* large faded UDECS mark on the desktop behind the window */
+.premium-admin:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:url('/UDECS_Logo_Premium_Transparent.png') no-repeat center 46%/min(46vw,560px) auto;
+  opacity:.16;
+}
+
+.premium-admin .classic-win{
+  position:relative;z-index:1;
+  background:rgba(247,250,253,.62);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+  backdrop-filter:blur(22px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 30px 70px -24px #05131fcc, inset 0 1px 0 rgba(255,255,255,.75);
+}
+.premium-admin .classic-titlebar{
+  background:linear-gradient(180deg,rgba(44,95,150,.92),rgba(23,62,104,.94));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.premium-admin .classic-menubar{
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.6);
+}
+.premium-admin .classic-statusbar{
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top:1px solid rgba(255,255,255,.6);
+}
+.premium-admin .admin-topbar{
+  background:rgba(255,255,255,.6) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  backdrop-filter:blur(14px) saturate(1.2);
+  border-bottom:1px solid rgba(255,255,255,.65) !important;
+}
+.premium-admin .admin-content{
+  background:transparent !important;
+}
+/* the watermark the portal already renders: a little stronger, still behind text */
+.premium-admin .portal-watermark img{opacity:.15 !important}
+
+/* glass panels: every white admin card becomes frosted glass */
+.premium-admin [class*="bg-white"]{
+  background-color:rgba(255,255,255,.58) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  backdrop-filter:blur(14px) saturate(1.15);
+  border-color:rgba(255,255,255,.7) !important;
+  box-shadow:0 10px 26px -18px #0b234073, inset 0 1px 0 rgba(255,255,255,.85);
+}
+.premium-admin [class*="bg-[#FBFAF5]"]{
+  background-color:rgba(255,255,255,.58) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  backdrop-filter:blur(14px) saturate(1.15);
+}
+/* tables keep a solid-enough backing so rows never go see-through */
+.premium-admin .admin-content table{background:rgba(255,255,255,.66)}
+.premium-admin .admin-content thead th{background:rgba(233,239,247,.92);border-bottom:1px solid rgba(169,184,201,.9)}
+.premium-admin .admin-content tbody td{border-top:1px solid rgba(226,233,241,.95)}
+.premium-admin .admin-content tbody tr{background:rgba(255,255,255,.55)}
+.premium-admin .admin-content tbody tr:hover{background:rgba(255,255,255,.8)}
+/* forms stay opaque enough to read while typing */
+.premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
+.premium-admin .admin-content select,
+.premium-admin .admin-content textarea{background:rgba(255,255,255,.9) !important}
+
+@media (max-width:900px){
+  .premium-admin:before{background-size:86vw auto;opacity:.12}
+  .premium-admin .classic-win{background:rgba(247,250,253,.74)}
+}
+
+/* ==========================================================================
+   Boss refinement (12:23): every close/X control is danger red, the Back
+   control is always present and identical in the chrome, and mobile rows wrap
+   instead of pushing content off-screen.
+   ========================================================================== */
+.premium-admin .classic-titlebar .cb button:last-child{
+  background:linear-gradient(180deg,#E23B4E,#C81E33) !important;
+  color:#fff !important;border:1px solid #9E1428 !important;font-weight:700 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+.premium-admin .classic-titlebar .cb button:last-child:hover{
+  background:linear-gradient(180deg,#D02438,#A8172B) !important;
+}
+/* any dismiss control that is labelled Close/Dismiss reads as danger red */
+.premium-admin button[aria-label*="close" i],
+.premium-admin button[title*="close" i],
+.premium-admin button[aria-label*="dismiss" i],
+.premium-admin button[title*="dismiss" i]{
+  color:#C81E33 !important;border-color:#E7A9B1 !important;
+}
+.premium-admin button[aria-label*="close" i]:hover,
+.premium-admin button[title*="close" i]:hover{
+  background:#FDECEE !important;color:#9E1428 !important;
+}
+/* Back: same place, same shape, on every screen (topbar, left of the title) */
+.premium-admin .admin-topbar button[aria-label*="back" i],
+.premium-admin .admin-topbar a[aria-label*="back" i]{
+  background:rgba(255,255,255,.92) !important;border:1px solid rgba(23,62,104,.35) !important;
+  color:#173E68 !important;font-weight:700 !important;
+}
+@media (max-width:900px){
+  /* quick-action rows and toolbars wrap instead of overflowing the phone width */
+  .premium-admin .admin-content .flex{flex-wrap:wrap}
+  .premium-admin .admin-content button{max-width:100%}
+  .premium-admin .admin-content .text-right{min-width:0}
+}
