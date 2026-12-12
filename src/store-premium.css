@@ -302,3 +302,16 @@ html.premium-store body .visual-store footer .store-copyright :is(p,span){color:
 @media(max-width:640px){
   html.premium-store body .visual-store .pv-old-hero .udecs-app-dl{max-width:calc(100% - 46px)}
 }
+
+/* Keep carousel controls clear of the shipping copy and leave a real support rail. */
+@media(min-width:761px){
+  html.premium-store body .pv-hero .pv-hero-dots{left:54%}
+}
+@media(min-width:1024px){
+  html.premium-store .visual-store footer .store-footer-contact{grid-column:span 3 / span 3;align-self:start}
+  html.premium-store .visual-store footer .grid:has(>.store-footer-contact)>div:first-child{grid-column:span 3 / span 3}
+}
+@media(max-width:640px){
+  html.premium-store .visual-store>main>section:is(#categories,#products,#wholesale){padding-inline-end:calc(46px + env(safe-area-inset-right,0px))}
+  html.premium-store .visual-store .store-filter-chips button{flex-shrink:0;white-space:nowrap}
+}
