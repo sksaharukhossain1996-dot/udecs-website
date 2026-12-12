@@ -5,6 +5,8 @@ import { ProductIcon } from '../common/ProductIcon';
 import { RowActions, ConfirmDialog } from './RowActions';
 import { ProductEditDialog } from './ProductEditDialog';
 import { archiveOwnerListing } from '../../firebase/productListingService';
+import { auth } from '../../firebase/config';
+import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import {
   Boxes,
   Plus,
@@ -39,6 +41,49 @@ export const AdminInventory: React.FC = () => {
   const [delProd, setDelProd] = useState<Product | null>(null);
   const [actBusy, setActBusy] = useState(false);
   const [actMsg, setActMsg] = useState('');
+
+  // Boss 5:43 PM: stock/alert writes server par jaate hain, audit bhi banta hai,
+  // aur save ke baad server se padhi hui value hi dikhti hai (optimistic nahi).
+  const [stockView, setStockView] = useState<Record<string, { stock: number; minStockAlert: number }>>({});
+  const [invMsg, setInvMsg] = useState('');
+  const [adjProd, setAdjProd] = useState<Product | null>(null);
+  const [adjDelta, setAdjDelta] = useState('');
+  const [adjAlert, setAdjAlert] = useState('');
+  const [adjReason, setAdjReason] = useState('');
+  const [adjOpen, setAdjOpen] = useState(false);
+
+  async function invPost(path: string, body: any) {
+    const token = await auth.currentUser?.getIdToken();
+    if (!token) throw new Error('Sign in again to save inventory.');
+    const r = await fetch(ORDER_SERVICE_ORIGIN + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error((d && d.error) || ('Save failed (' + r.status + ')'));
+    return d as any;
+  }
+
+  async function saveStock(prod: Product, delta: number, reason: string) {
+    setActBusy(true); setInvMsg('');
+    try {
+      const d = await invPost('/api/owner/stock-adjust', { productId: prod.id, delta, reason });
+      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert) } }));
+      setInvMsg('Stock saved for ' + prod.name + ': ' + d.verified.stock + ' units (confirmed on server).');
+    } catch (e: any) { setInvMsg(String(e?.message || e)); }
+    finally { setActBusy(false); }
+  }
+
+  async function saveAlert(prod: Product, minStockAlert: number) {
+    setActBusy(true); setInvMsg('');
+    try {
+      const d = await invPost('/api/owner/product-patch', { productId: prod.id, minStockAlert });
+      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert) } }));
+      setInvMsg('Low-stock alert saved for ' + prod.name + ': ' + d.verified.minStockAlert + ' units (confirmed on server).');
+    } catch (e: any) { setInvMsg(String(e?.message || e)); }
+    finally { setActBusy(false); }
+  }
 
   async function doArchive(p: Product) {
     setActBusy(true);
@@ -151,24 +196,34 @@ export const AdminInventory: React.FC = () => {
 
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
-      <p role="status" className="p-4 rounded border bg-amber-50 text-sm">Legacy inventory writes are temporarily paused: these controls did not reliably confirm cloud saves and could overwrite concurrent stock. Read-only catalog remains available. Use Product listing for reviewed new listings/deletion. Transactional stock/cost ledger is pending.</p>{/* Header */}
+      {invMsg && <p role="status" className="p-3 rounded border border-[#CBCFB9] bg-white text-sm">{invMsg}</p>}{/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#CBCFB9]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0F1913]">
-            {language === 'bn' ? 'অটোমেটেড ইনভেন্টরি ম্যানেজমেন্ট সিস্টেম' : 'Inventory - read-only legacy view'}
+            Inventory
           </h1>
           <p className="text-xs text-[#565F52] mt-0.5">
-            Loaded catalog stock view. Legacy edits paused; transactional movements pending.
+            Stock levels, low-stock alerts and adjustments. Every save is confirmed on the server and written to the audit trail.
           </p>
         </div>
 
-        <button
-          disabled title="Legacy writes paused; use Product listing for reviewed additions" onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 bg-[#0F1913] hover:bg-[#182620] text-white px-4 py-2 rounded text-xs font-semibold shadow-xs"
-        >
-          <Plus className="w-4 h-4 text-[#CC9A2E]" />
-          <span>Add New Product SKU</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => { setAdjProd(products[0] || null); setAdjDelta(''); setAdjAlert(''); setAdjReason(''); setAdjOpen(true); }}
+            className="inline-flex items-center gap-2 border border-[#CBCFB9] bg-white text-[#0F1913] px-4 py-2 rounded text-xs font-semibold min-h-[40px]"
+          >
+            Adjust stock
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-2 bg-[#0F1913] hover:bg-[#182620] text-white px-4 py-2 rounded text-xs font-semibold shadow-xs min-h-[40px]"
+          >
+            <Plus className="w-4 h-4 text-[#CC9A2E]" />
+            <span>Add new product</span>
+          </button>
+        </div>
       </div>
 
       {/* Metrics Row */}
@@ -252,7 +307,10 @@ export const AdminInventory: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-[#CBCFB9]/40">
               {pageProducts.map((prod) => {
-                const isLow = prod.stock <= prod.minStockAlert;
+                const sv = stockView[prod.id];
+                const shownStock = sv ? sv.stock : prod.stock;
+                const shownAlert = sv ? sv.minStockAlert : prod.minStockAlert;
+                const isLow = shownStock <= shownAlert;
                 return (
                   <tr key={prod.id} className="hover:bg-[#FBFAF5] transition-colors">
                     <td className="p-3">
@@ -312,10 +370,10 @@ export const AdminInventory: React.FC = () => {
 
                     <td className="p-3">
                       <span className="font-mono text-sm font-bold text-[#0F1913] block">
-                        {prod.stock} units
+                        {shownStock} units
                       </span>
                       <span className="text-[10px] text-[#565F52]">
-                        Alert: &lt;{prod.minStockAlert}
+                        Alert: &lt;{shownAlert}
                       </span>
                     </td>
 
@@ -336,16 +394,16 @@ export const AdminInventory: React.FC = () => {
                     <td className="p-3 text-right">
                       <div className="inline-flex items-center gap-1 border border-[#CBCFB9] rounded bg-[#FBFAF5] p-0.5">
                         <button
-                          onClick={() => handleStockAdjust(prod, -1)}
-                          disabled
-                          className="p-1 hover:bg-[#E4E8D9] rounded text-[#0F1913] disabled:opacity-40"
+                          onClick={() => void saveStock(prod, -1, 'Quick adjust: -1 unit from inventory list')}
+                          disabled={actBusy || prod.stockManaged === false}
+                          className="p-1 hover:bg-[#E4E8D9] rounded text-[#0F1913] disabled:opacity-40 min-w-[28px] min-h-[28px]"
                           title="Deduct 1 unit"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
 
                         <button
-                          disabled onClick={() => handleStockAdjust(prod, 10)}
+                          disabled={actBusy || prod.stockManaged === false} onClick={() => void saveStock(prod, 10, 'Quick restock: +10 units from inventory list')}
                           className="px-2 py-0.5 text-[10px] font-bold bg-[#182620] text-white hover:bg-[#0F1913] rounded"
                           title="Restock +10 units"
                         >
@@ -353,7 +411,7 @@ export const AdminInventory: React.FC = () => {
                         </button>
 
                         <button
-                          disabled onClick={() => handleStockAdjust(prod, 50)}
+                          disabled={actBusy || prod.stockManaged === false} onClick={() => void saveStock(prod, 50, 'Quick restock: +50 units from inventory list')}
                           className="px-2 py-0.5 text-[10px] font-bold bg-[#CC9A2E] text-[#0F1913] hover:bg-[#A87C1F] hover:text-white rounded"
                           title="Bulk Pallet Restock +50 units"
                         >
@@ -569,6 +627,48 @@ export const AdminInventory: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {adjOpen && (
+        <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
+          <div role="dialog" aria-modal="true" aria-label="Adjust stock" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4">
+            <h3 className="text-xl font-bold text-[#17385b]">Adjust stock</h3>
+            <label className="block text-sm">Product
+              <select className="biz-input mt-1 w-full" value={adjProd ? adjProd.id : ''} onChange={e => { const p = products.find(x => x.id === e.target.value) || null; setAdjProd(p); setAdjDelta(''); setAdjAlert(p ? String(p.minStockAlert) : ''); }}>
+                <option value="">Select a product</option>
+                {products.slice(0, 400).map(p => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
+              </select>
+            </label>
+            <label className="block text-sm">Stock change (use minus to reduce)
+              <input className="biz-input mt-1 w-full" inputMode="numeric" value={adjDelta} onChange={e => setAdjDelta(e.target.value.replace(/[^0-9-]/g, ''))} placeholder="e.g. 10 or -3" />
+            </label>
+            <label className="block text-sm">Low-stock alert (units)
+              <input className="biz-input mt-1 w-full" inputMode="numeric" value={adjAlert} onChange={e => setAdjAlert(e.target.value.replace(/[^0-9]/g, ''))} placeholder={adjProd ? String(adjProd.minStockAlert) : '10'} />
+            </label>
+            <label className="block text-sm">Reason (saved in the audit trail)
+              <input className="biz-input mt-1 w-full" value={adjReason} onChange={e => setAdjReason(e.target.value)} placeholder="e.g. Supplier delivery received" />
+            </label>
+            <div className="flex flex-wrap gap-3 justify-end">
+              <button type="button" onClick={() => setAdjOpen(false)} disabled={actBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Cancel</button>
+              <button
+                type="button"
+                disabled={actBusy || !adjProd || (adjDelta === '' && adjAlert === '') || adjReason.trim().length < 3}
+                onClick={() => {
+                  const p = adjProd; if (!p) return;
+                  const delta = adjDelta === '' ? 0 : Number(adjDelta);
+                  const alertVal = adjAlert === '' ? null : Number(adjAlert);
+                  void (async () => {
+                    if (delta !== 0) await saveStock(p, delta, adjReason.trim());
+                    if (alertVal !== null && Number.isInteger(alertVal) && alertVal !== p.minStockAlert) await saveAlert(p, alertVal);
+                    setAdjOpen(false);
+                  })();
+                }}
+                className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
+              >
+                {actBusy ? 'Saving...' : 'Save'}
+              </button>
+            </div>
           </div>
         </div>
       )}
