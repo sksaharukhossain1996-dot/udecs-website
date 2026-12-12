@@ -46,19 +46,19 @@
 .premium-admin .classic-titlebar .cb button:hover{background:linear-gradient(180deg,#5C90C6,#34689C)}
 
 /* ---------- menu bar ---------- */
-.premium-admin .classic-menubar{
+.premium-admin .classic-tabs{
   display:flex;align-items:center;gap:2px;height:28px;padding:0 8px;flex:none;overflow-x:auto;
   background:#E4EAF2;border-bottom:1px solid #B9C6D6;color:#1E3A5A;
   scrollbar-width:none;
 }
-.premium-admin .classic-menubar::-webkit-scrollbar{display:none}
-.premium-admin .classic-menubar button{
+.premium-admin .classic-tabs::-webkit-scrollbar{display:none}
+.premium-admin .classic-tabs button{
   font-family:inherit;font-size:12px;font-weight:600;color:#1E3A5A;background:none;border:0;
   padding:3px 9px;border-radius:2px;cursor:pointer;white-space:nowrap;
 }
-.premium-admin .classic-menubar button:hover{background:#2F6BA8;color:#fff}
-.premium-admin .classic-menubar button.on{background:linear-gradient(180deg,#2F6BA8,#1B4A7C);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
-.premium-admin .classic-menubar .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding-left:12px;white-space:nowrap}
+.premium-admin .classic-tabs button:hover{background:#2F6BA8;color:#fff}
+.premium-admin .classic-tabs button.on{background:linear-gradient(180deg,#2F6BA8,#1B4A7C);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
+.premium-admin .classic-tabs .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding-left:12px;white-space:nowrap}
 
 /* ---------- status bar ---------- */
 .premium-admin .classic-statusbar{
@@ -138,12 +138,12 @@
 @media (max-width: 900px){
   .premium-admin .classic-win{margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0}
   .premium-admin .admin-content{padding:10px 10px 16px}
-  .premium-admin .classic-menubar .cm-right{display:none}
+  .premium-admin .classic-tabs .cm-right{display:none}
 }
 
 @media print{
   .premium-admin .classic-titlebar,
-  .premium-admin .classic-menubar,
+  .premium-admin .classic-tabs,
   .premium-admin .classic-statusbar{display:none !important}
   .premium-admin .classic-win{margin:0;border:0;box-shadow:none}
   .premium-admin{background:#fff !important}
@@ -243,8 +243,8 @@
   .premium-admin .admin-content table{max-width:100%}
   .premium-admin .classic-statusbar{padding-bottom:calc(2px + env(safe-area-inset-bottom,0px))}
   /* menu tabs wrap instead of running off the right edge on a phone */
-  .premium-admin .classic-menubar{flex-wrap:wrap;row-gap:2px}
-  .premium-admin .classic-menubar .cm-right{display:none}
+  .premium-admin .classic-tabs{flex-wrap:wrap;row-gap:2px}
+  .premium-admin .classic-tabs .cm-right{display:none}
   /* the tabs toggle becomes a compact pill bottom-right, clear of the cards */
   .premium-admin .workspace-menu-toggle{
     left:auto;right:12px;bottom:calc(44px + env(safe-area-inset-bottom,0px));
@@ -256,15 +256,15 @@
    Boss 12:37: the top tabs and the whole sidebar follow the classic model -
    beveled square tabs, classic group panels, pressed active states. Look only.
    ========================================================================== */
-.premium-admin .classic-menubar{gap:2px;padding:4px 6px 0;background:linear-gradient(180deg,#DCE4EE,#C9D5E3);border-bottom:1px solid #8FA2B8}
-.premium-admin .classic-menubar button{
+.premium-admin .classic-tabs{gap:2px;padding:4px 6px 0;background:linear-gradient(180deg,#DCE4EE,#C9D5E3);border-bottom:1px solid #8FA2B8}
+.premium-admin .classic-tabs button{
   border-radius:0;border:1px solid #8FA2B8;border-bottom:0;
   background:linear-gradient(180deg,#F2F5F9,#DCE4EE);color:#1B3A5B;
   font-weight:600;font-size:12px;padding:4px 14px 5px;
   box-shadow:inset 1px 1px 0 #FFFFFF,inset -1px 0 0 #B9C6D4;
 }
-.premium-admin .classic-menubar button:hover{background:linear-gradient(180deg,#FFFFFF,#E7EEF7)}
-.premium-admin .classic-menubar button.on{
+.premium-admin .classic-tabs button:hover{background:linear-gradient(180deg,#FFFFFF,#E7EEF7)}
+.premium-admin .classic-tabs button.on{
   background:#FFFFFF;color:#0F2A45;
   box-shadow:inset 0 2px 0 #F59625,inset 1px 0 0 #FFFFFF,inset -1px 0 0 #B9C6D4;
   position:relative;top:1px;padding-bottom:6px;
@@ -324,4 +324,144 @@
 @media (max-width:900px){
   .premium-admin .classic-titlebar .cb button{width:36px;height:32px;min-width:36px;font-size:14px}
   .premium-admin .classic-titlebar .cb{gap:6px;padding-right:4px}
+}
+
+/* ==========================================================================
+   Boss final (12:44): the whole software matches the A reference - flat menu
+   bar, toolbar row, flat classic sidebar, classic content panels - with every
+   surface transparent over the UDECS watermark, and a classic bottom border.
+   Presentation only: no behaviour, data, permission or API is changed.
+   ========================================================================== */
+
+/* ---------- 1. menu bar: flat classic text menu ---------- */
+.premium-admin .classic-menubar{
+  display:flex;align-items:center;flex-wrap:wrap;flex:none;
+  padding:0 6px;min-height:26px;
+  background:linear-gradient(180deg,#F4F7FB,#E4EBF3);
+  border-bottom:1px solid #A9B8C9;
+  box-shadow:inset 0 1px 0 #FFFFFF;
+}
+.premium-admin .classic-menubar button{
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  font-size:11.5px;font-weight:600;color:#1B3A5B;padding:3px 10px;margin:0;
+}
+.premium-admin .classic-menubar button:hover{background:#DCE4EE;box-shadow:inset 0 0 0 1px #B9C6D4}
+.premium-admin .classic-menubar .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding:0 4px}
+
+/* ---------- 2. toolbar row: beveled classic buttons + search ---------- */
+.premium-admin .classic-toolbar{
+  display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;
+  padding:5px 8px;background:linear-gradient(180deg,#EDF2F8,#DCE4EE);
+  border-bottom:1px solid #A9B8C9;box-shadow:inset 0 1px 0 #FFFFFF;
+}
+.premium-admin .classic-toolbar button{
+  border-radius:0;border:1px solid #8FA2B8;
+  background:linear-gradient(180deg,#FFFFFF,#DCE4EE);color:#17334F;
+  font-size:11.5px;font-weight:600;padding:3px 11px;line-height:1.5;
+  box-shadow:inset 1px 1px 0 #FFFFFF;
+}
+.premium-admin .classic-toolbar button:hover{background:linear-gradient(180deg,#FFFFFF,#E7EEF7)}
+.premium-admin .classic-toolbar button:active{box-shadow:inset 1px 1px 3px rgba(9,30,54,.25)}
+.premium-admin .classic-toolbar .tb-primary{
+  background:linear-gradient(180deg,#2E5C8A,#1B3A5B);border-color:#0B2A4A;color:#FFFFFF;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.3);
+}
+.premium-admin .classic-toolbar .tb-primary:hover{background:linear-gradient(180deg,#35699B,#20456A)}
+.premium-admin .classic-toolbar .tb-plus{font-weight:800;margin-right:4px}
+.premium-admin .classic-toolbar .tb-search{
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.9);border:1px solid #A9B8C9;padding:2px 8px;
+  box-shadow:inset 1px 1px 0 #FFFFFF;color:#5A6B7D;
+}
+.premium-admin .classic-toolbar .tb-search input{
+  border:0;background:transparent;font-size:11.5px;color:#17334F;width:220px;outline:none;
+}
+
+/* ---------- 3. flat classic sidebar (plain text, solid navy active row) ---------- */
+.premium-admin .udecs-workspace{background:rgba(247,250,253,.72) !important;border-right:1px solid #A9B8C9 !important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.premium-admin .udecs-workspace .workspace-owner{background:transparent !important;border:0 !important;border-bottom:1px solid #C9D5E3 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:9px 12px !important}
+.premium-admin .udecs-workspace .workspace-avatar{border-radius:3px !important;background:#1F3F63 !important}
+.premium-admin .udecs-workspace .workspace-search label{background:rgba(255,255,255,.9) !important;border:1px solid #A9B8C9 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important}
+.premium-admin .udecs-workspace nav{padding:2px 6px 10px !important}
+.premium-admin .udecs-workspace nav section{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;margin:0 0 2px !important;padding:0 !important;overflow:visible !important}
+.premium-admin .udecs-workspace nav h2{background:transparent !important;border:0 !important;box-shadow:none !important;color:#5A6B7D !important;font-size:10px !important;letter-spacing:.9px !important;padding:9px 10px 3px !important;margin:0 !important}
+.premium-admin .udecs-workspace nav button{background:transparent !important;border:0 !important;border-bottom:0 !important;box-shadow:none !important;border-radius:0 !important;min-height:31px !important;padding:5px 10px !important;font-size:12.5px !important;color:#20303F !important}
+.premium-admin .udecs-workspace nav button:hover{background:#E9EEF5 !important;box-shadow:none !important}
+.premium-admin .udecs-workspace nav button[aria-current=page]{background:#1F3F63 !important;color:#FFFFFF !important;border:0 !important;border-left:3px solid #F59625 !important;box-shadow:none !important}
+.premium-admin .udecs-workspace nav button[aria-current=page] span,
+.premium-admin .udecs-workspace nav button[aria-current=page] svg{color:#FFFFFF !important}
+.premium-admin .workspace-icon{background:transparent !important;border:0 !important;box-shadow:none !important;width:18px !important;height:18px !important;border-radius:0 !important}
+.premium-admin .udecs-workspace nav button svg{width:14px !important;height:14px !important;color:#7C8FA3 !important}
+.premium-admin .udecs-workspace nav button[aria-current=page] .workspace-icon{background:transparent !important;border:0 !important}
+.premium-admin .udecs-workspace .workspace-footer{background:transparent !important;border-top:1px solid #C9D5E3 !important;padding:8px !important}
+.premium-admin .udecs-workspace .workspace-footer button{background:linear-gradient(180deg,#FFFFFF,#DCE4EE) !important;border:1px solid #8FA2B8 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important;font-weight:600 !important}
+
+/* ---------- 4. content area: square classic panels, table, chips, buttons ---------- */
+.premium-admin .admin-content{background:transparent !important}
+.premium-admin .admin-content .rounded,
+.premium-admin .admin-content .rounded-md,
+.premium-admin .admin-content .rounded-lg,
+.premium-admin .admin-content .rounded-xl,
+.premium-admin .admin-content .rounded-2xl,
+.premium-admin .admin-content .rounded-3xl{border-radius:0 !important}
+.premium-admin .admin-content [class*="shadow-"]{box-shadow:inset 1px 1px 0 #FFFFFF,2px 2px 0 rgba(9,30,54,.07) !important}
+.premium-admin .admin-content table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.66)}
+.premium-admin .admin-content thead th{
+  background-image:linear-gradient(180deg,#E8EEF6,#D5DFEB) !important;
+  border-bottom:1px solid #A9B8C9 !important;border-top:1px solid #FFFFFF !important;
+  font-size:10.5px !important;font-weight:800 !important;letter-spacing:.5px !important;
+  text-transform:uppercase;color:#2A4763 !important;
+}
+.premium-admin .admin-content tbody td{border-bottom:1px solid #D6DEE8 !important}
+.premium-admin .admin-content tbody tr:nth-child(odd){background:rgba(255,255,255,.62)}
+.premium-admin .admin-content tbody tr:nth-child(even){background:rgba(238,244,251,.58)}
+.premium-admin .admin-content tbody tr:hover{background:rgba(226,236,247,.7) !important}
+/* square status chips (empty rounded spans are dots - leave them alone) */
+.premium-admin .admin-content span[class*="rounded-full"]:not(:empty),
+.premium-admin .admin-content span[class*="rounded-md"]:not(:empty){
+  border-radius:0 !important;border:1px solid currentColor !important;padding:1px 7px !important;
+  font-weight:700 !important;letter-spacing:.3px;
+}
+/* beveled classic buttons inside the content area */
+.premium-admin .admin-content button[class*="rounded"]{
+  border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF;border-color:#A9B8C9;
+}
+.premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
+.premium-admin .admin-content select,
+.premium-admin .admin-content textarea{border-radius:0 !important;border:1px solid #A9B8C9 !important;background:rgba(255,255,255,.9) !important}
+
+/* ---------- 5. transparency: every surface lets the watermark through ---------- */
+.premium-admin:before{opacity:.17 !important}
+.premium-admin .classic-win{background:rgba(244,249,254,.62) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.premium-admin [class*="bg-white"]{background-color:rgba(255,255,255,.62) !important}
+.premium-admin [class*="bg-[#FBFAF5]"]{background-color:rgba(255,255,255,.6) !important}
+.premium-admin .admin-topbar{background:linear-gradient(180deg,rgba(247,250,253,.72),rgba(233,239,247,.72)) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.premium-admin .admin-content .portal-watermark img{opacity:.075}
+
+/* ---------- 6. bottom classic border: double bevel + navy gradient + gold ---------- */
+.premium-admin .classic-statusbar{
+  height:27px !important;padding:0 12px !important;
+  background:linear-gradient(180deg,#2C5F96,#173E68) !important;
+  color:#EAF2FA !important;
+  border-top:2px solid #0B2A4A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 3px 0 rgba(255,255,255,.14) !important;
+  position:relative;
+}
+.premium-admin .classic-statusbar:before{
+  content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,#C8952F,#F3D07A,#C8952F);
+}
+.premium-admin .classic-statusbar .cs-r{color:#FFFFFF !important;font-weight:600}
+
+/* ---------- 7. Orders tab: the list comes first, the import panel after it ---------- */
+.premium-admin .admin-module[data-tab="orders"]{display:flex;flex-direction:column}
+.premium-admin .admin-module[data-tab="orders"] > div:has(> .import-panel){order:9}
+
+/* ---------- 8. phone: same chrome, no clipping ---------- */
+@media (max-width:900px){
+  .premium-admin .classic-statusbar{display:flex !important;height:auto !important;min-height:26px;padding-bottom:calc(2px + env(safe-area-inset-bottom,0px)) !important;font-size:10px}
+  .premium-admin .classic-menubar .cm-right{display:none}
+  .premium-admin .classic-toolbar{padding:4px 6px;gap:4px}
+  .premium-admin .classic-toolbar button{font-size:11px;padding:3px 8px}
+  .premium-admin .classic-toolbar .tb-search{display:none}
 }

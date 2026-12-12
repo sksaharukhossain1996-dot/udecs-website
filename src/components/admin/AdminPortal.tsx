@@ -15,6 +15,17 @@ const CLASSIC_MENU: { tab: AdminTab; label: string }[] = [
   { tab: 'customers', label: 'Customers' },
   { tab: 'settings', label: 'Settings' },
 ];
+// Classic (A reference) top menu: File / Edit / View / Orders / Reports / Tools / Help.
+// Each item simply opens a tab that already exists - no new behaviour, no fake action.
+const CLASSIC_MENUBAR: { tab: AdminTab; label: string }[] = [
+  { tab: 'overview', label: 'File' },
+  { tab: 'product_listing', label: 'Edit' },
+  { tab: 'inventory', label: 'View' },
+  { tab: 'orders', label: 'Orders' },
+  { tab: 'gst', label: 'Reports' },
+  { tab: 'settings', label: 'Tools' },
+  { tab: 'software_health', label: 'Help' },
+];
 const CLASSIC_TAB_LABEL: Record<string, string> = {
   overview: 'Overview', orders: 'Orders', product_listing: 'Product Listing', inventory: 'Inventory',
   gst: 'GST Reports', customers: 'Customers', settings: 'Settings', website_control: 'Website Settings',
@@ -243,12 +254,44 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           <button type="button" title="Close this view" aria-label="Close this view" onClick={closeView}>✕</button>
         </div>
       </div>
-      {/* Classic menu bar: every item opens a tab that already exists */}
+      {/* Classic menu bar - File / Edit / View / Orders / Reports / Tools / Help */}
       <div className="classic-menubar" role="menubar" aria-label="Management menu">
-        {CLASSIC_MENU.filter(item => !isManagementTabHidden(item.tab)).map(item => (
-          <button key={item.tab} type="button" role="menuitem" className={currentTab === item.tab ? 'on' : ''} onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
+        {CLASSIC_MENUBAR.filter(item => !isManagementTabHidden(item.tab)).map(item => (
+          <button key={item.label} type="button" role="menuitem" onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
         ))}
         <span className="cm-right">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span>
+      </div>
+      {/* Classic toolbar row - each button opens the tab that owns that work */}
+      <div className="classic-toolbar" role="toolbar" aria-label="Quick tools">
+        <button type="button" className="tb-primary" onClick={() => setCurrentTab('orders')}><span className="tb-plus" aria-hidden="true">+</span> New order</button>
+        <button type="button" onClick={() => setCurrentTab('product_listing')}>Add product</button>
+        <button type="button" onClick={() => setCurrentTab('gst')}>GST report</button>
+        <button type="button" onClick={() => setCurrentTab('gst')}>Export CSV</button>
+        <div className="tb-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            aria-label="Search orders, SKU or customer"
+            placeholder="Search orders, SKU, customer..."
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              const q = e.currentTarget.value.trim();
+              if (!q) return;
+              const box = document.querySelector<HTMLInputElement>('.premium-admin .workspace-search input');
+              if (!box) return;
+              const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+              setter?.call(box, q);
+              box.dispatchEvent(new Event('input', { bubbles: true }));
+              box.focus();
+            }}
+          />
+        </div>
+      </div>
+      {/* Classic beveled tab strip */}
+      <div className="classic-tabs" role="tablist" aria-label="Sections">
+        {CLASSIC_MENU.filter(item => !isManagementTabHidden(item.tab)).map(item => (
+          <button key={item.tab} type="button" role="tab" aria-selected={currentTab === item.tab} className={currentTab === item.tab ? 'on' : ''} onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
+        ))}
       </div>
       <div className="classic-shell">
       {/* Sidebar */}
@@ -339,7 +382,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
         </header>
 
         {/* Main Content Area */}
-        <main className="admin-content flex-1 overflow-y-auto relative"><style>{`.portal-watermark{position:sticky;top:0;height:0;width:100%;z-index:20;pointer-events:none;user-select:none}.portal-watermark img{position:absolute;top:18vh;right:8%;width:min(54vw,520px);height:auto;opacity:.055;pointer-events:none}@media(max-width:640px){.portal-watermark img{top:24vh;right:5%;width:90%;opacity:.045}}@media print{.portal-watermark{display:none}}`}</style><div aria-hidden="true" className="portal-watermark"><img src="/UDECS_Logo_Premium_Transparent.png" alt="" draggable={false}/></div><div className="admin-module" onChangeCapture={e => { const target = e.target as HTMLElement; if(currentTab !== 'b2b_quotation' && target.closest('form')) dirty.current=true; }}>
+        <main className="admin-content flex-1 overflow-y-auto relative"><style>{`.portal-watermark{position:sticky;top:0;height:0;width:100%;z-index:20;pointer-events:none;user-select:none}.portal-watermark img{position:absolute;top:18vh;right:8%;width:min(54vw,520px);height:auto;opacity:.055;pointer-events:none}@media(max-width:640px){.portal-watermark img{top:24vh;right:5%;width:90%;opacity:.045}}@media print{.portal-watermark{display:none}}`}</style><div aria-hidden="true" className="portal-watermark"><img src="/UDECS_Logo_Premium_Transparent.png" alt="" draggable={false}/></div><div className="admin-module" data-tab={currentTab} onChangeCapture={e => { const target = e.target as HTMLElement; if(currentTab !== 'b2b_quotation' && target.closest('form')) dirty.current=true; }}>
           {PAGE_EXPORT_TABS.includes(currentTab)&&<PageExport key={'x'+currentTab} tab={currentTab}/>}<ListImport key={currentTab} tab={currentTab}/>{currentTab === 'overview' && (
             <div className="hub"><AdminOverview onNavigate={(tab) => setCurrentTab(tab)} /></div>
           )}
@@ -370,7 +413,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       {/* Classic status bar */}
       <div className="classic-statusbar">
         <span>Ready</span>
-        <span>{products.length} products loaded</span>
+        <span>{products.length} products live</span>
         <span>{CLASSIC_TAB_LABEL[currentTab] || 'Management'}</span>
         <span className="cs-r"><span>UDECS ERP</span><span>{new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST</span></span>
       </div>
