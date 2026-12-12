@@ -542,3 +542,43 @@ body:has(.premium-admin) footer{display:none !important}
   background:linear-gradient(180deg,#A8402F,#7E2A1E);border-color:#5C1D14;color:#FFFFFF;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.3);
 }
+
+/* ---------- 14. Boss 12:57: every sidebar item is its own classic box ---------- */
+.premium-admin aside.udecs-workspace nav{padding:4px 8px 12px !important}
+.premium-admin aside.udecs-workspace nav section{margin:0 0 6px !important;padding:0 !important;background:transparent !important;border:0 !important}
+.premium-admin aside.udecs-workspace nav button{
+  margin:0 0 5px !important;min-height:34px !important;
+  border:1px solid #A9B8C9 !important;border-radius:0 !important;
+  background:linear-gradient(180deg,#FFFFFF,#E4EBF3) !important;
+  box-shadow:inset 1px 1px 0 #FFFFFF,1px 1px 0 rgba(9,30,54,.05) !important;
+  color:#1B3A5B !important;font-weight:600 !important;
+  padding:5px 8px !important;
+}
+.premium-admin aside.udecs-workspace nav button:hover{
+  background:linear-gradient(180deg,#FFFFFF,#D9E6F4) !important;border-color:#8FA2B8 !important;
+}
+.premium-admin aside.udecs-workspace nav button[aria-current=page]{
+  background:linear-gradient(180deg,#2A5580,#1B3A5B) !important;
+  border:1px solid #0B2A4A !important;border-left:3px solid #F59625 !important;
+  color:#FFFFFF !important;
+  box-shadow:inset 1px 1px 3px rgba(4,18,34,.45) !important;
+}
+.premium-admin aside.udecs-workspace nav button[aria-current=page] span,
+.premium-admin aside.udecs-workspace nav button[aria-current=page] svg{color:#FFFFFF !important}
+.premium-admin aside.udecs-workspace .workspace-icon{
+  width:20px !important;height:20px !important;border-radius:0 !important;
+  background:#E7EDF5 !important;border:1px solid #C3CFDC !important;
+  box-shadow:inset 1px 1px 0 #FFFFFF !important;
+}
+.premium-admin aside.udecs-workspace nav button[aria-current=page] .workspace-icon{
+  background:#12304C !important;border-color:#0B2A4A !important;
+}
+.premium-admin aside.udecs-workspace nav h2{
+  background:linear-gradient(180deg,#E8EEF6,#D5DFEB) !important;
+  border:1px solid #A9B8C9 !important;border-bottom:0 !important;
+  color:#2A4763 !important;padding:4px 8px !important;margin:8px 0 5px !important;
+  box-shadow:inset 1px 1px 0 #FFFFFF !important;
+}
+@media (max-width:900px){
+  .premium-admin aside.udecs-workspace nav button{min-height:44px !important;margin-bottom:6px !important}
+}
