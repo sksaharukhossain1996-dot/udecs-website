@@ -146,7 +146,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
-                          {Number.isFinite(maxOrderQty(product)) && quantity >= maxOrderQty(product) && (
+                          {Number.isFinite(maxOrderQty(product)) && maxOrderQty(product) > 0 && quantity >= maxOrderQty(product) && (
                             <span className="text-[10px] text-[#A87C1F] font-bold">Only {maxOrderQty(product)} available</span>
                           )}
                         </div>

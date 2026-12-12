@@ -187,7 +187,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
                 </button>
               </div>
               {minQty > 1 && <span className="pdp-qty-min">Minimum {minQty}</span>}
-              {capped && qty >= qtyCap && <span className="pdp-qty-min">Only {qtyCap} available</span>}
+              {capped && qtyCap > 0 && qty >= qtyCap && <span className="pdp-qty-min">Only {qtyCap} available</span>}
             </div>
 
             <button type="button" className="pdp-add" disabled={!showActions} onClick={() => add(false)}>
