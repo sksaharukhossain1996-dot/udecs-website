@@ -1,2 +1,107 @@
 import {useLocalBack} from '../../navigation/ManagementBack';
-import React,{useState}from 'react';import type{Product}from '../../types';import{editOwnerListing}from '../../firebase/productListingService';import type{ProductEditInput}from '../../lib/productEdit';export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onClose:()=>void;onSaved:()=>void}){const[input,setInput]=useState<ProductEditInput>({name:product.name,description:product.description||'',price:String(product.price),wholesalePrice:String(product.wholesalePrice),hsn:product.hsn,gstRate:String(product.gstRate)}),[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');const back=()=>{if(busy)return;if(!attempted&&(input.name!==product.name||input.description!==(product.description||'')||input.price!==String(product.price)||input.wholesalePrice!==String(product.wholesalePrice)||input.hsn!==product.hsn||input.gstRate!==String(product.gstRate))&&!confirm('Return to product list? Unsaved edits will not be saved.'))return;if(attempted&&!confirm('An edit may have saved. Refresh the live list before another edit. Close?'))return;onClose()};useLocalBack(true,'Back to product list',back);return<div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4"><form role="dialog"aria-label="Edit product metadata"className="bg-white max-w-xl w-full rounded-xl p-5 space-y-3 max-h-[90vh] overflow-auto"onSubmit={e=>{e.preventDefault();setBusy(true);setAttempted(true);setError('');void editOwnerListing(product,input).then(onSaved).catch(e=>setError(String(e))).finally(()=>setBusy(false))}}><h3 className="text-xl font-bold">Edit product</h3><p>SKU: {product.sku}. Available stock: {product.stock}. Stock, SKU, supplier, photos, order history and minimum order remain unchanged. Stock changes use Stock Update.</p>{(['name','description','price','wholesalePrice','hsn','gstRate']as const).map(k=><label className="block"key={k}>{({name:'Product name',description:'Description',price:'Retail price (Rs, existing tax basis unchanged)',wholesalePrice:'Wholesale price (Rs, existing tax basis unchanged)',hsn:'HSN from invoice',gstRate:'GST rate from invoice'})[k]}{k==='gstRate'?<select className="block border p-2 w-full"disabled={busy||attempted}value={input[k]}onChange={e=>setInput({...input,[k]:e.target.value})}>{[5,12,18,28].map(v=><option key={v}value={v}>{v}%</option>)}</select>:<input className="block border p-2 w-full"disabled={busy||attempted}value={input[k]}onChange={e=>setInput({...input,[k]:e.target.value})}/>}</label>)}{error&&<p role="alert"className="text-red-700">{error}</p>}<p>Saving publishes these metadata changes to udecs.store. If the product changed since opening, save stops.</p><button disabled={busy||attempted}className="border p-2 rounded">Save reviewed edit</button><button type="button"disabled={busy}className="border p-2 rounded ml-2"onClick={back}>← Back</button></form></div>}
+import React,{useState}from 'react';
+import type{Product}from '../../types';
+import {auth} from '../../firebase/config';
+import {ORDER_SERVICE_ORIGIN} from '../../customer-stage/orderRuntime';
+
+// Boss 6:02 PM: Edit Product ka save ab seedha Firestore par nahi jata - owner-only
+// worker endpoint se hota hai (wahi rasta jo stock/price/customer writes ka hai).
+// Raw FirebaseError kabhi screen par nahi: saaf English line + Retry.
+const friendly=(msg:string)=>{
+ const m=String(msg||'');
+ if(/permission-denied|insufficient permissions|unauthorized|401|403/i.test(m))return 'Could not save - your session may have expired. Reload and sign in again.';
+ if(/failed to fetch|network|timeout|abort/i.test(m))return 'Could not reach the server. Check your internet and try again.';
+ return m||'Could not save. Try again.';
+};
+
+export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onClose:()=>void;onSaved:()=>void}){
+ const[input,setInput]=useState({
+  name:product.name,
+  description:product.description||'',
+  price:String(product.price),
+  wholesalePrice:String(product.wholesalePrice),
+  hsn:product.hsn,
+  gstRate:String(product.gstRate),
+ });
+ const[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');
+
+ const dirty=()=>input.name!==product.name||input.description!==(product.description||'')||input.price!==String(product.price)||input.wholesalePrice!==String(product.wholesalePrice)||input.hsn!==product.hsn||input.gstRate!==String(product.gstRate);
+ const back=()=>{
+  if(busy)return;
+  if(!attempted&&dirty()&&!confirm('Return to product list? Unsaved edits will not be saved.'))return;
+  onClose();
+ };
+ useLocalBack(true,'Back to product list',back);
+
+ async function save(){
+  setError('');
+  const price=Number(input.price),wp=Number(input.wholesalePrice),gst=Number(input.gstRate);
+  if(input.name.trim().length<2){setError('Enter the product name.');return;}
+  if(!Number.isInteger(price)||price<1){setError('Enter a selling price of at least 1 rupee.');return;}
+  if(!Number.isInteger(wp)||wp<0){setError('Enter a whole wholesale price of 0 or more.');return;}
+  if(!/^[0-9]{4,8}$/.test(input.hsn.trim())){setError('HSN must be 4 to 8 digits.');return;}
+  setBusy(true);setAttempted(true);
+  try{
+   const token=await auth.currentUser?.getIdToken();
+   if(!token)throw new Error('unauthorized');
+   const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/owner/product-patch',{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({productId:product.id,name:input.name.trim(),description:input.description,price,wholesalePrice:wp,hsn:input.hsn.trim(),gstRate:gst}),
+   });
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error((d&&d.error)||('Save failed ('+r.status+')'));
+   onSaved();
+  }catch(e:any){
+   setError(friendly(e?.message||String(e)));
+  }finally{setBusy(false);}
+ }
+
+ const field=(label:string,key:'name'|'description'|'price'|'wholesalePrice'|'hsn')=>(
+  <label className="block" key={key}>
+   {label}
+   <input
+    className="block border p-2 w-full"
+    disabled={busy}
+    value={input[key]}
+    onChange={e=>{setError('');setAttempted(false);setInput({...input,[key]:e.target.value});}}
+   />
+  </label>
+ );
+
+ return <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
+  <form
+   role="dialog"
+   aria-label="Edit product metadata"
+   className="bg-white max-w-xl w-full rounded-xl p-5 space-y-3 max-h-[90vh] overflow-auto"
+   onSubmit={e=>{e.preventDefault();void save();}}
+  >
+   <h3 className="text-xl font-bold">Edit product</h3>
+   <p>SKU: {product.sku}. Available stock: {product.stock}. Stock, SKU, supplier, photos, order history and minimum order remain unchanged. Stock changes use Stock Update.</p>
+   {field('Product name','name')}
+   {field('Description','description')}
+   {field('Retail price (Rs, existing tax basis unchanged)','price')}
+   {field('Wholesale price (Rs, existing tax basis unchanged)','wholesalePrice')}
+   {field('HSN from invoice','hsn')}
+   <label className="block">GST rate from invoice
+    <select
+     className="block border p-2 w-full"
+     disabled={busy}
+     value={input.gstRate}
+     onChange={e=>{setError('');setAttempted(false);setInput({...input,gstRate:e.target.value});}}
+    >
+     {[5,12,18,28].map(v=><option key={v} value={v}>{v}%</option>)}
+    </select>
+   </label>
+   {error&&<div role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm space-y-2">
+    <p>{error}</p>
+    <button type="button" className="border border-red-300 rounded px-3 py-1 text-xs font-semibold" onClick={()=>{setError('');setAttempted(false);}}>Retry</button>
+   </div>}
+   <p>Saving publishes these metadata changes to udecs.store. If the product changed since opening, save stops.</p>
+   <div className="flex gap-2">
+    <button disabled={busy} className="border p-2 rounded">{busy?'Saving...':'Save reviewed edit'}</button>
+    <button type="button" disabled={busy} className="border p-2 rounded" onClick={back}>← Back</button>
+   </div>
+  </form>
+ </div>;
+}

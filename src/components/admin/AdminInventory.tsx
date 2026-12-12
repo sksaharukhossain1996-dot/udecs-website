@@ -4,7 +4,6 @@ import { Product } from '../../types';
 import { ProductIcon } from '../common/ProductIcon';
 import { RowActions, ConfirmDialog } from './RowActions';
 import { ProductEditDialog } from './ProductEditDialog';
-import { archiveOwnerListing } from '../../firebase/productListingService';
 import { auth } from '../../firebase/config';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import {
@@ -160,7 +159,16 @@ export const AdminInventory: React.FC = () => {
   async function doArchive(p: Product) {
     setActBusy(true);
     try {
-      await archiveOwnerListing(p, 'Owner reviewed removal from inventory list');
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Could not delete - your session may have expired. Reload and sign in again.');
+      const r = await fetch(ORDER_SERVICE_ORIGIN + '/api/owner/product-archive', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ productId: p.id }),
+      });
+      const dd = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((dd && dd.error) || ('Delete failed (' + r.status + ')'));
+      if (!dd.hidden) throw new Error('Delete did not confirm on the server. Refresh and check.');
       setActMsg('Deleted from udecs.store: ' + p.name);
       setDelProd(null);
     } catch (e: any) {
