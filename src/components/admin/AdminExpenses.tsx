@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { auth, db } from '../firebase/config';
+import { auth, db } from '../../firebase/config';
 import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/firestore';
-import { ADMIN_EMAILS } from '../firebase/firestoreService';
-import { ORDER_SERVICE_ORIGIN } from '../customer-stage/orderRuntime';
+import { ADMIN_EMAILS } from '../../firebase/firestoreService';
+import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 
 // Boss 6:09 PM Round 2: Expenses module - list + Add/Edit/Delete + monthly total + CSV.
 // Reads Firestore se, writes sirf owner-only worker endpoints se.
