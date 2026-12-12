@@ -256,8 +256,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       </div>
       {/* Classic menu bar - File / Edit / View / Orders / Reports / Tools / Help */}
       <div className="classic-menubar" role="menubar" aria-label="Management menu">
-        {CLASSIC_MENUBAR.filter(item => !isManagementTabHidden(item.tab)).map(item => (
-          <button key={item.label} type="button" role="menuitem" onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
+        {CLASSIC_MENUBAR.map(item => (
+          <button key={item.label} type="button" role="menuitem" onClick={() => setCurrentTab(isManagementTabHidden(item.tab) ? 'settings' : item.tab)}>{item.label}</button>
         ))}
         <span className="cm-right">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span>
       </div>
