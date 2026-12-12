@@ -44,9 +44,9 @@ const Art = ({ kind }: { kind: string }) => {
 };
 
 const SLIDES = [
-  { eyebrow: 'THE UNICK COLLECTION', title: 'Home & kitchen, delivered across India.', body: '400+ products. GST bill with every order, COD available.', cta: 'Explore Catalog', href: '#products', tint: 'a' },
-  { eyebrow: 'KITCHEN & DINING', title: 'Everyday cooking, made easier.', body: 'Cookware, tools and dining for the Indian kitchen.', cta: 'Shop kitchen', href: '#products?category=kitchen', tint: 'b' },
-  { eyebrow: 'WHOLESALE & B2B', title: 'Buy in bulk, priced by the piece.', body: 'Minimum 100 pieces per product, GST shown before payment.', cta: 'See wholesale', href: '#products?category=b2b', tint: 'c' },
+  { eyebrow: 'THE UNICK COLLECTION', title: 'Home & kitchen, delivered across India.', body: '400+ products. GST bill with every order, COD available.', cta: 'Shop Best Sellers', href: '#products', tint: 'a' },
+  { eyebrow: 'KITCHEN & DINING', title: 'Everyday cooking, made easier.', body: 'Cookware, tools and dining for the Indian kitchen.', cta: 'Shop Best Sellers', href: '#products?category=kitchen', tint: 'b' },
+  { eyebrow: 'WHOLESALE & B2B', title: 'Buy in bulk, priced by the piece.', body: 'Minimum 100 pieces per product, GST shown before payment.', cta: 'Shop Best Sellers', href: '#products?category=b2b', tint: 'c' },
 ];
 
 export const PvHero: React.FC = () => {
@@ -75,7 +75,10 @@ export const PvHero: React.FC = () => {
               <span className="pv-hero-eyebrow">{s.eyebrow}</span>
               <h1>{s.title}</h1>
               <p>{s.body}</p>
-              <a className="pv-hero-cta" href={s.href}>{s.cta}</a>
+              <div className="pv-hero-ctas">
+                <a className="pv-hero-cta" href={s.href}>{s.cta}</a>
+                <a className="pv-hero-cta ghost" href="#products">Browse Categories</a>
+              </div>
             </div>
             <div className={`pv-hero-art art-${s.tint}`}>
               <Art kind={s.tint} />
