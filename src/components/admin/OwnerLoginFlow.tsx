@@ -14,12 +14,14 @@ const readPinEmail=()=>{try{return String(localStorage.getItem(PIN_EMAIL_KEY)||'
 const markPinEmail=(e:string)=>{try{if(e)localStorage.setItem(PIN_EMAIL_KEY,String(e).toLowerCase());}catch{}};
 const clearPinEmail=()=>{try{localStorage.removeItem(PIN_EMAIL_KEY);}catch{}};
 type Step='login'|'pin'|'unlock';
-const card='border border-[#A9CBE8] rounded-xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative space-y-4 text-[#0B2742]';
-const cardBg={background:'linear-gradient(180deg,#EAF4FE 0%,#D9EAFA 100%)'};
-const input='w-full rounded-lg border border-[#A9CBE8] bg-white p-3 text-base text-[#0B2742]';
-const primary='w-full text-white px-4 py-3 rounded-lg font-semibold disabled:opacity-50';
-const primaryBg={background:'linear-gradient(180deg,#1E4E7E 0%,#123354 100%)'};
-const ghost='w-full border border-[#A9CBE8] px-4 py-3 rounded-lg font-semibold bg-white text-[#123354]';
+// Boss 3:26 PM: login screen ka design 4 din pehle (8 Dec) jaisa - wahi
+// DesktopOwnerLogin card jo Android/Windows Management app use karta tha:
+// brand watermark, logo, "UDECS Management", role select, owner ID, app password,
+// ek dark "Sign in to Management" button. Flow naya hi hai (2 step, OTP nahi).
+const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]';
+const input='biz-input mt-1';
+const primary='biz-btn w-full';
+const ghost='w-full text-xs underline text-[#17385b] bg-transparent';
 const lockText=(until:number)=>'Bahut zyada galat koshish. '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute baad try karein.';
 export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleError,initialStep,seed}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle:()=>void;googleBusy:boolean;googleError:string;initialStep?:Step;seed?:{email?:string;password?:string;code?:string;pin?:string}}){
  const[step,setStep]=useState<Step>(initialStep||'login');
@@ -112,38 +114,51 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
   finally{setBusy(false);}
  }
  const digits=(v:string,n:number)=>v.replace(/\D/g,'').slice(0,n);
- return <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1913]/70 backdrop-blur-sm">
-  <div className={card} style={cardBg}>
-   <button onClick={onClose} aria-label="Close login" className="absolute top-3 right-3 w-9 h-9 rounded-full border border-red-300 bg-red-50 text-red-700 font-bold">✕</button>
-   <div className="text-center space-y-1">
-    <img src="./UDECS_Logo_Premium_Transparent.png" alt="UDECS" className="h-14 mx-auto"/>
-    <h2 className="text-xl font-bold">UDECS Management</h2>
-    <p className="text-xs text-[#33587A]">{step==='login'?'Step 1 of 2 · sign in':step==='pin'?'Step 2 of 2 · set your PIN':'Step 2 of 2 · PIN'}</p>
+ const submitPin=(e:React.FormEvent)=>{e.preventDefault();void savePin();};
+ const stepLine=step==='login'?'Step 1 of 2':step==='pin'?'Step 2 of 2 · set your PIN':'Step 2 of 2 · PIN';
+ return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
+  <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
+   <div className="flex items-center justify-between gap-3">
+    <button type="button" onClick={onClose} className="text-xs underline text-[#17385b] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
+    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#33587A]">{stepLine}</span>
    </div>
+   <div className="text-center">
+    <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
+    <h1 className="text-2xl font-bold">UDECS Management</h1>
+    <p className="text-sm mt-2">Laptop Management · owner sign-in</p>
+   </div>
+   {step==='login'&&<p className="text-sm">Your app password is separate from Gmail. Cloud records stay in Firebase. Internet is required.</p>}
    {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm break-words">{err}</p>}
    {note&&!err&&<p role="status" className="p-3 rounded bg-emerald-50 text-emerald-800 text-sm break-words">{note}</p>}
    {step==='login'&&<>
-    <form onSubmit={passwordLogin} className="space-y-3">
-     <label className="block text-sm">User ID<input className={input} type="email" autoComplete="username" value={email} disabled={busy} onChange={e=>setEmail(e.target.value)} required/></label>
-     <label className="block text-sm">Password (app password, Gmail nahi)<input className={input} type="password" autoComplete="current-password" value={pw} disabled={busy} onChange={e=>setPw(e.target.value)} required/></label>
-     <button className={primary} style={primaryBg} disabled={busy||!pw||locked}>{busy?'Checking...':'Sign in'}</button>
-    </form>
-    <p className="text-center text-xs text-[#33587A]">ya</p>
-    <button type="button" className={ghost} disabled={googleBusy} onClick={onGoogle}>{googleBusy?'Google...':'Sign in with Google'}</button>
+    <label className="block text-sm">Login role
+     <select className={input} value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setPw('');setErr('');}}>
+      <option value={ADMIN_EMAILS[1]}>Admin</option>
+      <option value={ADMIN_EMAILS[0]}>Founder/HR</option>
+     </select></label>
+    <label className="block text-sm">Owner login ID
+     <input className={input} type="email" autoComplete="username" required value={email} readOnly placeholder="Your owner email"/></label>
+    <label className="block text-sm">App password
+     <input className={input} type="password" autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
+    <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
+    <button type="button" className={ghost} disabled={googleBusy} onClick={onGoogle}>{googleBusy?'Connecting to Google...':'Sign in with Google'}</button>
     {googleError&&<p className="text-xs text-red-700 break-words">{googleError}</p>}
    </>}
-   {step==='pin'&&<form onSubmit={e=>{e.preventDefault();void savePin();}} className="space-y-3">
-    <p className="text-sm">Agli baar isi 4 digit PIN se login. PIN hashed save hota hai; 5 galat par 15 minute lock.</p>
-    <label className="block text-sm">4-digit PIN<input className={input+' tracking-[0.6em] text-center text-xl'} inputMode="numeric" type="password" value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
-    <label className="block text-sm">Repeat PIN<input className={input+' tracking-[0.6em] text-center text-xl'} inputMode="numeric" type="password" value={pin2} disabled={busy} onChange={e=>setPin2(digits(e.target.value,4))} placeholder="----"/></label>
-    <button className={primary} style={primaryBg} disabled={busy||pin.length!==4||pin2.length!==4}>{busy?'Saving...':'Save PIN and open dashboard'}</button>
-   </form>}
-   {step==='unlock'&&<form onSubmit={pinUnlock} className="space-y-3">
-    <p className="text-sm">Namaste <b className="break-all">{accountEmail}</b>. PIN daal kar dashboard kholein.</p>
-    <label className="block text-sm">4-digit PIN<input className={input+' tracking-[0.6em] text-center text-xl'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
-    <button className={primary} style={primaryBg} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock'}</button>
-    <button type="button" className="text-xs text-[#33587A] underline w-full" disabled={busy} onClick={async()=>{clearPinEmail();await signOut(auth);setPin('');setStep('login');}}>Doosre account se sign in</button>
-   </form>}
-  </div>
+   {step==='pin'&&<>
+    <p className="text-sm">Set a 4-digit PIN for the next sign-in. The PIN is stored as a hash; 5 wrong tries lock sign-in for 15 minutes.</p>
+    <label className="block text-sm">4-digit PIN
+     <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
+    <label className="block text-sm">Repeat PIN
+     <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" value={pin2} disabled={busy} onChange={e=>setPin2(digits(e.target.value,4))} placeholder="----"/></label>
+    <button type="submit" className={primary} disabled={busy||pin.length!==4||pin2.length!==4}>{busy?'Saving...':'Save PIN and open dashboard'}</button>
+   </>}
+   {step==='unlock'&&<>
+    <p className="text-sm">Namaste <b className="break-all">{accountEmail}</b>. Enter your PIN to open the dashboard.</p>
+    <label className="block text-sm">4-digit PIN
+     <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
+    <button type="submit" className={primary} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock dashboard'}</button>
+    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinEmail();await signOut(auth);setPin('');setStep('login');}}>Use another account</button>
+   </>}
+  </form>
  </div>;
 }
