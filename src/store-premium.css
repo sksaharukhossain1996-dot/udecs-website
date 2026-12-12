@@ -100,3 +100,19 @@ html.premium-store body .pv-hero .pv-hero-dots{bottom:12px}
 /* arrows sat on top of the copy - give the text column room */
 html.premium-store body .pv-hero .pv-hero-inner{padding:0 24px 0 82px !important}
 html.premium-store body .pv-hero .pv-hero-arrow{background:rgba(255,255,255,.22) !important;backdrop-filter:blur(2px)}
+
+/* Boss 12 Dec 23:20: "Green to nahi bola" - hero stays navy family only, orange CTA */
+html.premium-store body .pv-hero .pv-hero-slide.tint-a{background:linear-gradient(118deg,#12233f 0%,#1a3157 62%,#22406e 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide.tint-b{background:linear-gradient(118deg,#1b3358 0%,#22406b 62%,#2a4d80 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide.tint-c{background:linear-gradient(118deg,#0f1e33 0%,#16294a 62%,#1d3760 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide:after{background:radial-gradient(circle,rgba(232,115,10,.16),transparent 70%) !important}
+html.premium-store body .pv-hero .pv-hero-art:before{background:
+  radial-gradient(120% 90% at 78% 18%,rgba(255,255,255,.16),transparent 62%),
+  radial-gradient(90% 80% at 92% 92%,rgba(232,115,10,.16),transparent 60%) !important}
+html.premium-store body .pv-hero .pv-hero-art{background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(0,0,0,.12)) !important}
+html.premium-store body .pv-hero .art-a,
+html.premium-store body .pv-hero .art-b,
+html.premium-store body .pv-hero .art-c{background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(0,0,0,.14)) !important}
+html.premium-store body .pv-hero .pv-hero-cta{background:#E8730A !important;color:#fff !important}
+html.premium-store body .pv-hero .pv-hero-cta:hover{background:#C55E06 !important}
+html.premium-store body .pv-hero .pv-hero-eyebrow{border-color:rgba(232,115,10,.55) !important;background:rgba(232,115,10,.14) !important}
