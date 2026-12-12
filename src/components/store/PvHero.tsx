@@ -3,7 +3,46 @@ import React, { useEffect, useRef, useState } from 'react';
 /* Premium preview only (?premium=1). Boss 12 Dec 23:00: the existing hero
    becomes a sliding banner - same place in the page, same job, no new sections.
    Copy stays inside what the shop already sells; no shipping or COD claim that
-   the policy pages do not confirm. */
+   the policy pages do not confirm. Every slide carries its own visual panel so
+   no half of the banner is ever empty. */
+
+const Art = ({ kind }: { kind: string }) => {
+  if (kind === 'b') {
+    return (
+      <svg viewBox="0 0 240 200" aria-hidden="true" className="pv-hero-svg">
+        <ellipse cx="120" cy="150" rx="78" ry="14" fill="rgba(0,0,0,.18)" />
+        <path d="M46 84h148l-14 62a10 10 0 0 1-10 8H70a10 10 0 0 1-10-8Z" fill="rgba(255,255,255,.9)" />
+        <path d="M46 84h148l-4 18H50Z" fill="rgba(255,255,255,.55)" />
+        <path d="M188 92h22a16 16 0 0 1 0 32h-14" fill="none" stroke="rgba(255,255,255,.9)" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="120" cy="66" r="7" fill="rgba(255,255,255,.75)" />
+        <path d="M112 74c0-6 3-9 8-9s8 3 8 9" fill="none" stroke="rgba(255,255,255,.6)" strokeWidth="4" />
+      </svg>
+    );
+  }
+  if (kind === 'c') {
+    return (
+      <svg viewBox="0 0 240 200" aria-hidden="true" className="pv-hero-svg">
+        <ellipse cx="120" cy="158" rx="76" ry="13" fill="rgba(0,0,0,.18)" />
+        <path d="M62 104h116v54H62Z" fill="rgba(255,255,255,.9)" />
+        <path d="M62 104h116v16H62Z" fill="rgba(255,255,255,.5)" />
+        <path d="M120 104V70m0 0 34 12-34 12" fill="none" stroke="rgba(255,255,255,.75)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M46 158h148" stroke="rgba(255,255,255,.5)" strokeWidth="6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 240 200" aria-hidden="true" className="pv-hero-svg">
+      <ellipse cx="120" cy="162" rx="80" ry="13" fill="rgba(0,0,0,.18)" />
+      <path d="M52 96h136v54H52Z" fill="rgba(255,255,255,.88)" />
+      <path d="M52 96h136v14H52Z" fill="rgba(255,255,255,.5)" />
+      <path d="M84 96V74h72v22" fill="none" stroke="rgba(255,255,255,.8)" strokeWidth="8" strokeLinecap="round" />
+      <path d="M120 46v34m0-34 20 8-20 8" fill="none" stroke="rgba(255,255,255,.65)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="76" cy="152" r="9" fill="rgba(255,255,255,.7)" />
+      <circle cx="164" cy="152" r="9" fill="rgba(255,255,255,.7)" />
+    </svg>
+  );
+};
+
 const SLIDES = [
   { eyebrow: 'THE UNICK COLLECTION', title: 'Home & kitchen, delivered across India.', body: '400+ products. GST bill with every order, COD available.', cta: 'Explore Catalog', href: '#products', tint: 'a' },
   { eyebrow: 'KITCHEN & DINING', title: 'Everyday cooking, made easier.', body: 'Cookware, tools and dining for the Indian kitchen.', cta: 'Shop kitchen', href: '#products?category=kitchen', tint: 'b' },
@@ -37,6 +76,9 @@ export const PvHero: React.FC = () => {
               <h1>{s.title}</h1>
               <p>{s.body}</p>
               <a className="pv-hero-cta" href={s.href}>{s.cta}</a>
+            </div>
+            <div className={`pv-hero-art art-${s.tint}`}>
+              <Art kind={s.tint} />
             </div>
           </div>
         ))}
