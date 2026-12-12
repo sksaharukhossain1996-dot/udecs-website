@@ -91,14 +91,14 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Boss 3:34 PM: preview jaisa Overview home - real data, sirf Management portal */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
         {kpiTiles.map(t=>(
-          <div key={t.label} className="bg-white p-4 rounded-lg border border-[#CBCFB9] shadow-xs">
+          <div key={t.label} className="bg-white p-3 sm:p-4 rounded-lg border border-[#CBCFB9] shadow-xs">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">{t.label}</span>
               <span className="p-1.5 rounded" style={{background:t.tone+'1a',color:t.tone}}><t.icon className="w-4 h-4"/></span>
             </div>
-            <div className="text-2xl font-black text-[#0F1913]">{t.value}</div>
+            <div className="text-xl sm:text-2xl font-black text-[#0F1913]">{t.value}</div>
             <div className="mt-1 text-[11px] text-[#565F52]">{t.note}</div>
           </div>
         ))}
