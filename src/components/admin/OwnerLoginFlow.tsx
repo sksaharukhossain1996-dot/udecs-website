@@ -17,6 +17,13 @@ const PIN_USER_KEY='udecs.admin.pinUser';
 const readPinUser=()=>{try{return String(localStorage.getItem(PIN_USER_KEY)||'').toLowerCase();}catch{return '';}};
 const markPinUser=(id:string)=>{try{if(id)localStorage.setItem(PIN_USER_KEY,String(id).toLowerCase());}catch{}};
 const clearPinUser=()=>{try{localStorage.removeItem(PIN_USER_KEY);}catch{}};
+// Session 7 din: password se sign in hone par session stamp. 7 din baad password
+// dobara maanga jayega (PIN har baar phir bhi lagta hai).
+const SESSION_KEY='udecs.admin.sessionAt';
+const SESSION_MS=7*24*60*60*1000;
+const readSessionAt=()=>{try{return Number(localStorage.getItem(SESSION_KEY)||0)||0;}catch{return 0;}};
+const markSession=()=>{try{localStorage.setItem(SESSION_KEY,String(Date.now()));}catch{}};
+const clearSession=()=>{try{localStorage.removeItem(SESSION_KEY);}catch{}};
 type Step='login'|'pin'|'unlock';
 // Owner account jiska app password vault me hai. Dono user IDs abhi isi account se
 // jude hain - password wahi jo abhi chalta hai. Alag Founder/HR accounts chahiye to
@@ -62,6 +69,8 @@ export function OwnerLoginFlow({user,onPass,onClose,initialStep,seed}:{user:{uid
  useEffect(()=>{
   if(!user){
    const saved=readPinUser();
+   const started=readSessionAt();
+   if(saved&&USER_IDS[saved]&&started&&Date.now()-started>SESSION_MS){clearPinUser();clearSession();setNote('7 din ka session poora ho gaya. User ID aur password se dobara sign in karein.');setStep('login');return;}
    if(saved&&USER_IDS[saved]){setUserId(saved);setStep('unlock');void checkLock(USER_IDS[saved].email);return;}
    setStep('login');return;
   }
@@ -88,6 +97,7 @@ export function OwnerLoginFlow({user,onPass,onClose,initialStep,seed}:{user:{uid
    setPw('');
    if(!r.user.emailVerified){await signOut(auth);throw Error('Owner email verification required.');}
    markPinUser(who.id);
+   markSession();
    await recordAttempt(target,'password',true);
   }catch(e:any){
    setPw('');
@@ -115,6 +125,7 @@ export function OwnerLoginFlow({user,onPass,onClose,initialStep,seed}:{user:{uid
    if(!d?.token)throw Error('PIN login did not return a session.');
    await signInWithCustomToken(auth,d.token);
    markPinUser(userId);
+   if(!readSessionAt())markSession();
    await recordAttempt(accountEmail,'pin',true);
    onPass();
   }catch(e:any){
