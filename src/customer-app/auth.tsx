@@ -2,7 +2,7 @@ import React,{useEffect,useState}from'react';
 import{ArrowLeft,Eye,EyeOff,KeyRound,Lock,Mail,ShieldCheck,Smartphone,MessageCircle,Check}from'lucide-react';
 import{signInWithCustomToken,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updatePassword}from'firebase/auth';
 import{customerAuth,customerSignIn}from'../customer-stage/customerIdentity';
-import{PhoneField,phoneValid,splitPhone}from'./PhoneField';
+import{PhoneField,phoneValid,splitPhone}from'./PhoneField';import{APP_LOGO}from'./logo';
 
 // One account for the app and the website: the same udecs-orders-api worker
 // issues the OTP codes, the password and the 4-digit PIN all live on the same
@@ -33,7 +33,7 @@ async function post(path:string,body:unknown,token?:string){
 const e164=(v:string)=>{const{cc,num}=splitPhone(v);return cc+num};
 
 // ---------- shared pieces ----------
-const Brand=()=><div className="auth-brand"><img src="/udecs-for-you-icon.png" alt="UDECS for You"/><span>UDECS <b>for You</b></span></div>;
+const Brand=()=><div className="auth-brand"><img src={APP_LOGO} alt="UDECS for You"/><span>UDECS <b>for You</b></span></div>;
 
 const CodeInput=({value,onChange}:{value:string;onChange:(v:string)=>void})=>
  <input className="auth-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} aria-label="6-digit code" placeholder="••••••" value={value} onChange={e=>onChange(digits(e.target.value).slice(0,6))}/>;

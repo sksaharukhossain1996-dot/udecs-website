@@ -70,7 +70,6 @@ const deliveryCharge = (pincode: string, items: { product: any; quantity: number
 const UPI_ID = 'unickdigitaleqr.payu@indus'; // Official PayU QR selected by owner, 11 Nov 2026.
 const UPI_PAYEE_NAME = 'UNICK DIGITAL';
 const PAYU_MERCHANT_QR_IMAGE = '/1-payu-official-merchant-qr.png';
-const UDECS_PAY_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('udecspay');
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -147,7 +146,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const whatsappLanguage='en' as const;const setWhatsappLanguage=()=>{};
   const [whatsappUpdates,setWhatsappUpdates]=useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const gatewayRef=useRef<HTMLDivElement>(null);const [payuError,setPayuError]=useState('');const [payuBusy,setPayuBusy]=useState(false);
+  const gatewayRef=useRef<HTMLDivElement>(null);const [payuError,setPayuError]=useState('');const [payuBusy,setPayuBusy]=useState(false);const [payLinkBusy,setPayLinkBusy]=useState(false);const [payLinkError,setPayLinkError]=useState('');const [payPaid,setPayPaid]=useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [checkoutStep, setCheckoutStep] = useState<'details' | 'upi_pay' | 'payu_pay' | 'udecspay_pay' | 'complete'>('details');
 
@@ -266,8 +265,10 @@ GSTIN: ${formData.gstin || 'not provided'}`;
     finally{requestBusy.current=false;setIsProcessing(false);}
   };
 
+  const requestPayLink=async()=>{if(!completedOrder||payLinkBusy)return;setPayLinkBusy(true);setPayLinkError('');try{const api=customerOrderClient();const r=await api.payLink(completedOrder.id);const url=String((r&&(r.payUrl||(r.order&&r.order.udecsPayUrl)))||'');if(!/^https:\/\//.test(url))throw Error('Payment link unavailable. Contact UDECS with this order ID.');setUdecsPayUrl(url);}catch(e){const m=e instanceof Error?e.message:'Payment link unavailable';setPayLinkError(/expired/i.test(m)?'This payment link expired. Tap Retry to get a fresh one.':m);}finally{setPayLinkBusy(false)}};
+  useEffect(()=>{if(checkoutStep!=='udecspay_pay'||!completedOrder||payPaid)return;let alive=true;let n=0;const tick=async()=>{try{const api=customerOrderClient();const r=await api.paymentStatus(completedOrder.id);const st=String((r&&(r.paymentStatus||(r.order&&r.order.paymentStatus)))||'').toLowerCase();if(alive&&st==='paid'){setPayPaid(true);setCompletedOrder(o=>o?({...o,paymentStatus:'paid'} as any):o);setCheckoutStep('complete');return}}catch{}if(alive&&++n<100)window.setTimeout(tick,6000)};const t=window.setTimeout(tick,6000);return()=>{alive=false;window.clearTimeout(t)}},[checkoutStep,completedOrder?.id,payPaid]);
   const openPayU=async()=>{if(!completedOrder||payuBusy)return;setPayuBusy(true);setPayuError('');try{const u=customerAuth.currentUser;if(!isVerifiedGoogleCustomer(u))throw Error('Sign in to the original Google account first');const r=await fetch('https://udecs-payu-api.sksaharukhossain1996.workers.dev/api/payu/customer/form',{method:'POST',headers:{Authorization:'Bearer '+await u!.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({orderId:completedOrder.id})});const d=await r.json();if(!r.ok)throw Error(d.error||'PayU unavailable');if(d.action!=='https://secure.payu.in/_payment'||d.fields.udf1!==completedOrder.id||d.fields.amount!==Number(completedOrder.totalAmount).toFixed(2))throw Error('Gateway total mismatch. Do not pay.');const f=document.createElement('form');f.method='post';f.action=d.action;for(const[k,v]of Object.entries(d.fields)){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=String(v);f.appendChild(i);}const b=document.createElement('button');b.type='submit';b.textContent='Continue to PayU - INR '+d.fields.amount;b.className='rounded border px-4 py-3';f.appendChild(b);gatewayRef.current?.replaceChildren(f);}catch(e){setPayuError(e instanceof Error?e.message:'Gateway unavailable');}finally{setPayuBusy(false);}};
-  if(checkoutStep==='udecspay_pay'&&completedOrder)return <div className="udecs-checkout fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section className="bg-white rounded p-6 max-w-lg space-y-4"><h3 className="text-xl font-bold">Pay with UDECS Pay</h3><p>{completedOrder.id}</p><p>Total INR {completedOrder.totalAmount}. Order saved, payment not confirmed.</p><p>You will finish this payment on our own UDECS Pay page (pay.udecs.store) by UPI, card or net banking. Review the exact total there before paying. Do not pay twice.</p>{udecsPayUrl?<a href={udecsPayUrl} className="block text-center rounded border px-4 py-3 font-semibold">Continue to UDECS Pay - INR {completedOrder.totalAmount}</a>:<p role="alert">Payment link unavailable. Contact UDECS with this order ID.</p>}<button className="rounded border px-4 py-3" onClick={onClose}>Close and view My Orders</button></section></div>;
+  if(checkoutStep==='udecspay_pay'&&completedOrder)return <div className="udecs-checkout fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section className="bg-white rounded p-6 max-w-lg space-y-4"><h3 className="text-xl font-bold">Pay with UDECS Pay</h3><p className="font-mono text-sm">{completedOrder.id}</p><p>Total INR {completedOrder.totalAmount}. Order saved, payment not confirmed.</p><p>You will finish this payment on our own UDECS Pay page (pay.udecs.store) by UPI, card or net banking. The page shows the same order number and total. Review it before paying, and do not pay twice.</p>{udecsPayUrl?<a href={udecsPayUrl} className="udecs-pay-cta block text-center rounded border px-4 py-3 font-semibold">Continue to UDECS Pay - INR {completedOrder.totalAmount}</a> :<div className="space-y-2"><p role="alert">{(payLinkError||'Payment link unavailable. Contact UDECS with this order ID.')}</p><button type="button" disabled={payLinkBusy} onClick={()=>void requestPayLink()} className="udecs-pay-cta w-full rounded border px-4 py-3 font-semibold">{payLinkBusy?'Creating payment link...':'Retry payment link'}</button></div>}{payLinkError&&udecsPayUrl&&<p role="alert">{payLinkError}</p>}<p className="text-xs">This screen checks your payment automatically every few seconds. Keep this order number: {completedOrder.id}</p><button className="rounded border px-4 py-3" onClick={onClose}>Close and view My Orders</button></section></div>;
   if(checkoutStep==='payu_pay'&&completedOrder)return <div className="udecs-checkout fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section className="bg-white rounded p-6 max-w-lg space-y-4"><h3 className="text-xl font-bold">PayU payment for saved order</h3><p>{completedOrder.id}</p><p>Total INR {completedOrder.totalAmount}. Order saved, payment not confirmed.</p><p>Review this exact total on PayU before paying. Do not pay twice. If charged but pending, contact UDECS with this order ID.</p><button disabled={payuBusy} onClick={()=>void openPayU()} className="rounded border px-4 py-3">{payuBusy?'Preparing saved payment...':'Prepare PayU payment'}</button><div ref={gatewayRef}/>{payuError&&<p role="alert">{payuError}</p>}<button className="rounded border px-4 py-3" onClick={onClose}>Close and view My Orders</button></section></div>;
   return (
     <div className="udecs-checkout fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F1913]/60 backdrop-blur-xs animate-fadeIn overflow-y-auto">
@@ -445,7 +446,7 @@ GSTIN: ${formData.gstin || 'not provided'}`;
                   </h4>
 
                   <div className="space-y-2">
-                    {UDECS_PAY_PREVIEW&&!gatewayVerification&&<label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='udecspay'} onChange={()=>setPaymentMethod('udecspay')}/><span><b>UDECS Pay</b> - UPI, cards and net banking on our own payment page (pay.udecs.store). A 3% shopping charge applies. Review final total before paying.</span></label>}
+                    {!gatewayVerification&&<label className="flex items-center gap-3 p-3 bg-white border rounded cursor-pointer"><input type="radio" name="payment" checked={paymentMethod==='udecspay'} onChange={()=>setPaymentMethod('udecspay')}/><span><b>UDECS Pay</b> - UPI, cards and net banking on our own payment page (pay.udecs.store). A 3% shopping charge applies. Review final total before paying.</span></label>}
                     <label className="flex items-center gap-3 p-3 bg-white border rounded"><input type="radio" name="payment" checked={gatewayVerification||paymentMethod==='payu'} onChange={()=>setPaymentMethod('payu')}/><span>PayU - UPI, cards and net banking. A 3% shopping charge applies. Review final total before paying.</span></label>
                     <label className={gatewayVerification?"hidden":"flex items-center gap-3 p-3 bg-white border border-[#CC9A2E] rounded cursor-pointer"}>
                       <input
@@ -654,7 +655,9 @@ Verification required
             <div className="text-center py-4 bg-[#E4E8D9] rounded-lg border border-[#CBCFB9] space-y-2">
               <CheckCircle className="w-12 h-12 text-[#3C6656] mx-auto mb-1" />
               <h4 className="text-xl font-black text-[#0F1913] font-heading">
-                {completedOrder.paymentMethod === 'upi'
+                {completedOrder.paymentStatus === 'paid' && completedOrder.paymentMethod === 'udecspay'
+                    ? 'Payment received - order confirmed'
+                    : completedOrder.paymentMethod === 'upi'
                     ? language === 'bn'
                       ? 'অর্ডার রিসিভ হয়েছে!'
                       : 'Order Received - Payment Verification Pending'
@@ -671,7 +674,9 @@ Verification required
               <div className="inline-flex items-center gap-2 bg-[#25D366]/15 border border-[#25D366]/40 text-[#128C7E] px-3 py-1 rounded-full text-[11px] font-bold">
                 <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
                 <span>
-                  {language === 'bn'
+                  {completedOrder.paymentStatus === 'paid' && completedOrder.paymentMethod === 'udecspay'
+                    ? 'Payment received. Receipt emailed to you; dispatch follows once packed.'
+                    : language === 'bn'
                     ? 'অর্ডার সেভ হয়েছে - WhatsApp এ কনফার্মেশন আসবে'
                     : 'Order saved. Payment pending; dispatch not confirmed.'}
                 </span>
