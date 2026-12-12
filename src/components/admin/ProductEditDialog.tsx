@@ -22,6 +22,10 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   wholesalePrice:String(product.wholesalePrice),
   hsn:product.hsn,
   gstRate:String(product.gstRate),
+  category:String((product as any).category||'kitchen'),
+  brand:String((product as any).brand||''),
+  barcode:String((product as any).barcode||''),
+  imageUrl:String((product as any).imageUrl||''),
  });
  const[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');
 
@@ -47,7 +51,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/owner/product-patch',{
     method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-    body:JSON.stringify({productId:product.id,name:input.name.trim(),description:input.description,price,wholesalePrice:wp,hsn:input.hsn.trim(),gstRate:gst}),
+    body:JSON.stringify({productId:product.id,name:input.name.trim(),description:input.description,price,wholesalePrice:wp,hsn:input.hsn.trim(),gstRate:gst,category:input.category,brand:input.brand.trim(),barcode:input.barcode.trim(),imageUrl:input.imageUrl.trim()}),
    });
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error((d&&d.error)||('Save failed ('+r.status+')'));
@@ -57,7 +61,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   }finally{setBusy(false);}
  }
 
- const field=(label:string,key:'name'|'description'|'price'|'wholesalePrice'|'hsn')=>(
+ const field=(label:string,key:'name'|'description'|'price'|'wholesalePrice'|'hsn'|'brand'|'barcode'|'imageUrl')=>(
   <label className="block" key={key}>
    {label}
    <input
@@ -83,6 +87,17 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    {field('Retail price (Rs, existing tax basis unchanged)','price')}
    {field('Wholesale price (Rs, existing tax basis unchanged)','wholesalePrice')}
    {field('HSN from invoice','hsn')}
+   <label className="block">Category
+    <select className="block border p-2 w-full" disabled={busy} value={input.category} onChange={e=>{setError('');setAttempted(false);setInput({...input,category:e.target.value});}}>
+     <option value="kitchen">Kitchen</option>
+     <option value="sports">Sports</option>
+     <option value="wholesale">Wholesale</option>
+     <option value="industrial">Industrial</option>
+    </select>
+   </label>
+   {field('Brand','brand')}
+   {field('Barcode / EAN','barcode')}
+   {field('Main image link','imageUrl')}
    <label className="block">GST rate from invoice
     <select
      className="block border p-2 w-full"
