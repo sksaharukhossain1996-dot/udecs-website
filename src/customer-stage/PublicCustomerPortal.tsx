@@ -14,6 +14,7 @@ import{BrandLogo}from'../components/common/BrandLogo';
 
 export function PublicCustomerPortal(){
   const[saved,setSaved]=useState(false);
+  const[mode,setMode]=useState<'retail'|'b2b'>('retail');
   const[reviewExisting,setReviewExisting]=useState(false);
   const[uid,setUid]=useState<string|null>(null);
   useEffect(()=>watchCustomerIdentity(u=>{setSaved(false);setReviewExisting(false);setUid(u?.uid||null)}),[]);
@@ -33,8 +34,9 @@ export function PublicCustomerPortal(){
         <h1 className="text-2xl font-bold mt-2">Customer sign in</h1>
         <p className="text-sm text-[#565F52] mt-1 mb-2">Sign in, save your delivery details and see your orders.</p><p className="portal-separation">Sign in with Google, mobile OTP, email link or your own password. Staff sign-in is separate.</p><TrustPanel compact/></div><div className="portal-content">
         <CustomerSecuritySetup/>
-        {saved&&uid?<CustomerDashboard uid={uid} onEdit={()=>{setReviewExisting(true);setSaved(false)}}>{ORDER_SERVICE_ORIGIN&&<MyOrders uid={uid} load={cursor=>customerOrderClient().mine(cursor)}/>}</CustomerDashboard>:<> <CustomerIntake enabled googleFirst reviewExisting={reviewExisting} onSaved={()=>{setReviewExisting(false);setSaved(true)}}/>{!uid&&<CustomerPinLogin/>}</>}
-        <B2bRegistration uid={uid}/>
+        {!saved&&<div className="portal-mode" role="tablist" aria-label="Account type"><button type="button" role="tab" aria-selected={mode==='retail'} className={mode==='retail'?'on':''} onClick={()=>setMode('retail')}>Retail customer</button><button type="button" role="tab" aria-selected={mode==='b2b'} className={mode==='b2b'?'on':''} onClick={()=>setMode('b2b')}>Business / B2B (GSTIN)</button><p className="portal-mode-note">{mode==='retail'?'For personal orders: name, phone, email and delivery address. No GSTIN needed.':'For wholesale buyers: GSTIN and PAN are checked, then UDECS reviews the details.'}</p></div>}
+        {saved&&uid?<CustomerDashboard uid={uid} onEdit={()=>{setReviewExisting(true);setSaved(false)}}>{ORDER_SERVICE_ORIGIN&&<MyOrders uid={uid} load={cursor=>customerOrderClient().mine(cursor)}/>}</CustomerDashboard>:<> <div hidden={mode!=='retail'}><CustomerIntake enabled googleFirst reviewExisting={reviewExisting} onSaved={()=>{setReviewExisting(false);setSaved(true)}}/>{!uid&&<CustomerPinLogin/>}</div></>}
+        <div hidden={mode!=='b2b'}><B2bRegistration uid={uid}/></div>
         {!saved&&ORDER_SERVICE_ORIGIN&&<MyOrders uid={uid} load={cursor=>customerOrderClient().mine(cursor)}/>}
       </div></main>
       <footer className="w-full max-w-xl mx-auto p-4 text-center">
