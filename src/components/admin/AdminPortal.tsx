@@ -52,6 +52,7 @@ import {AdminQuotation} from '../../quotation/AdminQuotation';
 import { AdminRfqInbox } from './AdminRfqInbox';
 import { AdminOrders } from './AdminOrders';
 import {AdminProductListings} from './AdminProductListings';
+import {OwnerLoginFlow} from './OwnerLoginFlow';
 import { StockUpdate } from '../../stock-stage/StockUpdate';
 import { AdminInventory } from './AdminInventory';
 import { AdminGstReports } from './AdminGstReports';
@@ -145,11 +146,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
 
   const [loginError, setLoginError] = useState('');
+  const [loginGateOk, setLoginGateOk] = useState(false);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const needsBrowser = requiresExternalGoogleBrowser(navigator.userAgent, location.protocol, location.hostname);
 
   if (!isOpen) return null;
 
+  useEffect(() => { setLoginGateOk(false); }, [currentUser?.email]);
   const handleGoogleSignIn = async () => {
     setIsGoogleSigningIn(true);
     setLoginError('');
@@ -163,6 +166,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   };
 
   if (!currentUser && (window as any).__UDECS_DESKTOP_ENTRY__) return <DesktopOwnerLogin onBack={onClose}/>;
+
+  // Boss 13:00: User ID + password, then a 6-digit email code, then an optional 4-digit PIN.
+  if (!currentUser || !loginGateOk) return <OwnerLoginFlow user={currentUser?{uid:currentUser.email,email:currentUser.email}:null} onPass={()=>setLoginGateOk(true)} onClose={onClose} onGoogle={handleGoogleSignIn} googleBusy={isGoogleSigningIn} googleError={loginError}/>;
 
   // If not logged in, render Login Portal
   if (!currentUser) {
