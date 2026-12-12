@@ -2523,17 +2523,15 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         const customerRef = db.collection("customers").doc(user.uid);
         try {
           if (path === "/api/customer/profile-save") {
-            const emailUser = user.emailVerified === true && !!user.email;
-            const phoneUser = !emailUser && !!user.phone;
-            if (!emailUser && !phoneUser) return reply(403, { error: "Sign in with your verified email or mobile OTP first." });
+            if (!user.emailVerified || !user.email) return reply(403, { error: "Sign in with your verified email first." });
             const name = need(body.name, 2, 120);
-            const phone = phoneUser ? String(user.phone) : need(body.phone, 7, 16);
+            const phone = need(body.phone, 7, 16);
             if (!/^\+?[0-9]{7,15}$/.test(phone)) return reply(400, { error: "Enter a valid phone number." });
             const gender = ["female", "male", "other", "prefer_not_to_say"].includes(body.gender) ? body.gender : null;
             if (!gender) return reply(400, { error: "Choose a gender option." });
             const address = need(body.address, 5, 500);
             const extra = body.extra && typeof body.extra === "object" ? body.extra : {};
-            const patch = { name, phone, email: emailUser ? String(user.email).toLowerCase() : "", gender, address, source: "mysa", phoneVerified: phoneUser, noticeVersion: "customer-profile-v2", updatedAt: nowIso };
+            const patch = { name, phone, email: String(user.email).toLowerCase(), gender, address, source: "mysa", phoneVerified: false, noticeVersion: "customer-profile-v2", updatedAt: nowIso };
             const langs = ["english", "hindi", "bengali", "marathi", "telugu", "tamil", "gujarati", "urdu", "kannada", "odia", "malayalam", "punjabi", "assamese"];
             if (langs.includes(extra.commLanguage)) patch.commLanguage = extra.commLanguage;
             if (["payu", "upi", "cod"].includes(extra.payPref)) patch.payPref = extra.payPref;
@@ -4191,6 +4189,27 @@ function mysaSearchReply(query, res, extra) {
   return lines.join("\n").slice(0, 1400);
 }
 
+function mysaPolicyAnswer(q) {
+  const has = (re) => re.test(q);
+  const wantsNumbers = has(/pending|kitna|kitne|collection|sale|sales|hisab|hisaab|report|total/);
+  if (has(/free shipping|shipping|shipping charge|kitne din|kab tak pahunch|kab tak aayega|delivery time|delivery charge|dispatch ke baad/)) {
+    return "Boss, shipping (udecs.store policy, 08-10-2026 se):\n- Online orders Rs 1,000+ par free shipping.\n- India-wide, dispatch ke baad 5-7 din, guaranteed date nahi.\n- COD eligible orders par (dispatch se pehle seller confirm karta hai), COD par flat Rs 95 delivery charge.\n- Har order par 3% shopping charge.";
+  }
+  if (has(/return|refund|wapas|exchange/)) {
+    return "Boss, return/refund:\n- Retail: unused product 7 din me return.\n- B2B wholesale: dispatch ke baad return nahi; dispatch se pehle cancel, refund 5-7 din.\n- Refund parcel hamare paas pahunchne ke 5-7 din baad process hota hai.";
+  }
+  if (has(/\bcod\b|cash on delivery|payment method|payu|\bupi\b|online payment|shopping charge/) && !wantsNumbers) {
+    return "Boss, payment: COD (eligible orders, dispatch se pehle confirm, flat Rs 95 delivery charge), PayU online (card/net banking) aur direct UPI QR.\nHar order par 3% shopping charge. Online orders Rs 1,000+ par free shipping. Price me GST included, har order ke saath GST invoice (GSTIN 19AODPH1519N1ZS).";
+  }
+  if (has(/invoice|tax bill|gst invoice|bill chahiye/)) {
+    return "Boss, har order ke saath GST invoice jata hai, price me GST included hai, GSTIN 19AODPH1519N1ZS.";
+  }
+  if (has(/support|contact|helpline|customer care|complaint|shikayat/)) {
+    return "Boss, customer support: WhatsApp +91 9845485437 aur udecs.store@gmail.com. Support hours kahin publish nahi hain, isliye main unka waqt nahi bataungi.";
+  }
+  return null;
+}
+
 function mysaAnswer(text, snap) {
   const q = String(text || "").toLowerCase();
   const sales = mysaSales(snap);
@@ -4200,6 +4219,10 @@ function mysaAnswer(text, snap) {
 
   if (/assalam|alaikum|salam|salaam|adaab|namaste|namaskar|good (morning|afternoon|evening)|^hi\b|^hii+\b|^hello\b|^hey\b/.test(q) && q.length <= 40) {
     return "Wa alaikum assalam, Boss. Bataiye kya dekhna hai - aaj ki sale, pending orders, stock, GST, ya poora report?";
+  }
+
+  if (/(customer|grahak|client|custmer).*(sms|message|msg|reply|jawab|whatsapp|likh)|(sms|message|msg).*(customer|grahak|client|custmer)/.test(q)) {
+    return "Boss, customer ke messages ka jawab customer flow deta hai (udecs-api ka sales chat). Mysa owner line par wo messages mujhe dikhte nahi, isliye main unka jawab nahi de sakti. Owner line par main aapke business numbers, orders, stock, GST aur policy ke sawal handle karti hoon.";
   }
 
   if (/(log ?in|login|sign ?in|open karo|kholo|khol do|kholna|portal|screenshot|browser|website par|call karo|phone karo|email bhejo|mail bhejo|whatsapp par bhejo)/.test(q)) {
@@ -4231,7 +4254,10 @@ function mysaAnswer(text, snap) {
     return msg + "\nDetail Stock Update tab me.";
   }
 
-  if (/pending|order|dispatch|ship|delivery|packed/.test(q)) {
+  const policy = mysaPolicyAnswer(q);
+  if (policy) return policy;
+
+  if (/pending|\borders?\b|dispatch|packed|delivery/.test(q)) {
     if (!pending) return "Boss, orders data abhi padh nahi payi (connection problem). Koi andaza number nahi dungi.";
     const oldest = pending.oldest ? String(pending.oldest).slice(0, 10) : "date unknown";
     return "Boss, open orders: " + pending.total + " (pending " + pending.pending + ", processing " + pending.processing + ", packed " + pending.packed + ").\nSabse purana: " + oldest + ".\nDispatch jo pending hai use pehle nikalo. Detail Orders tab me.";
@@ -4383,6 +4409,69 @@ async function mysaDedupe(env, question, answer, meta) {
   return answer;
 }
 
+function mysaProductIntent(text) {
+  const t = String(text || "");
+  if (/\bsku\b/i.test(t)) return true;
+  if (/(product|item|maal|saaman)/i.test(t) && /(order|karna|chahiye|details|price|rate|stock|bhej|batao|dikhao|link)/i.test(t)) return true;
+  if (/order karna hai|details bhejiye|details bhejo|price kya hai|rate kya hai|iska rate|iska price|iska link/i.test(t)) return true;
+  return false;
+}
+
+var MYSA_STOP = new Set(["mujhe", "yeh", "yah", "product", "item", "maal", "order", "karna", "karni", "hai", "hain", "ka", "ki", "ke", "ko", "se", "mein", "details", "bhejiye", "bhejo", "bhej", "dijiye", "price", "rate", "stock", "kya", "batao", "bata", "chahiye", "iska", "uska", "link", "dikhao", "please", "pls", "sku", "rupees", "aur", "par", "liye", "karo", "kar", "dena", "de", "do"]);
+function mysaProductTokens(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !MYSA_STOP.has(w));
+}
+
+function mysaProductReply(p) {
+  const money = (n) => "Rs " + Number(n || 0).toLocaleString("en-IN");
+  const lines = ["Boss, ye product mila:", String(p.name || "") + " (SKU " + String(p.sku || "") + ")"];
+  if (String(p.supplier || "") === "rajkot") {
+    lines.push("Wholesale price: " + money(p.wholesalePrice) + " per piece, minimum " + (Number(p.minWholesaleQty) || 100) + " pcs" + (p.gstExtra === true ? " (GST extra " + (Number(p.gstRate) || 0) + "%)" : " (GST included)") + ".");
+  } else {
+    lines.push("Price: " + money(p.price) + " (GST included).");
+  }
+  const stock = Number(p.stock || 0);
+  lines.push("Stock: " + (stock > 0 ? stock + " pcs" : "0 (abhi out of stock)"));
+  lines.push("Link: https://udecs.store/products/" + String(p.id || "") + "/");
+  return lines.join("\n");
+}
+
+async function mysaProductLookup(env, text) {
+  const raw = String(text || "");
+  const db = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+  const skuMatch = /sku[^a-z0-9]{0,3}([a-z0-9][a-z0-9_.-]{2,80})/i.exec(raw);
+  let found = null;
+  if (skuMatch) {
+    const tries = [skuMatch[1], skuMatch[1].toUpperCase(), skuMatch[1].toLowerCase()];
+    for (const t of tries) {
+      const rows = await db.findBySku(t);
+      if (rows.length) {
+        found = rows[0];
+        break;
+      }
+    }
+  }
+  if (!found) {
+    const tokens = mysaProductTokens(raw);
+    if (!tokens.length) return null;
+    const cards = await db.productsCardPage(PUBLIC_CARD_FIELDS, 1600);
+    let best = null, bestScore = 0;
+    for (const c of cards) {
+      if (c.hidden === true || c.gatewayVerification === true) continue;
+      const name = String(c.name || "").toLowerCase();
+      let score = 0;
+      for (const tok of tokens) if (name.includes(tok)) score++;
+      if (score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    if (!best || bestScore < Math.min(2, tokens.length)) return null;
+    found = best;
+  }
+  return mysaProductReply(found);
+}
+
 async function mysaRespond(env, text, meta) {
   const t = String(text || "").trim().slice(0, 1500);
   if (!t) return { reply: "Boss, text me likho - jaise \"aaj ki sale\".", state: "draft-conversation" };
@@ -4405,6 +4494,17 @@ async function mysaRespond(env, text, meta) {
     await mysaRemember(env, t, out, meta);
     return { reply: String(out).slice(0, 1400), state: "draft-conversation" };
   }
+  if (mysaProductIntent(t)) {
+    let productReply = null;
+    try {
+      productReply = await mysaProductLookup(env, t);
+    } catch {
+      productReply = null;
+    }
+    const out = productReply || "Boss, is naam ya SKU ka product catalog me nahi mila. Exact SKU ya poora naam bhejo, main price, stock aur link de dungi.";
+    await mysaRemember(env, t, out, meta);
+    return { reply: String(out).slice(0, 1400), state: "draft-conversation" };
+  }
   let snap;
   try {
     snap = await mysaSnapshot(env);
@@ -4419,7 +4519,7 @@ async function mysaRespond(env, text, meta) {
   }
   const aiRes = await mysaAiAnswer(env, t, snap);
   const aiAnswer = aiRes ? aiRes.text : null;
-  const finalText = aiAnswer || "Boss, iska pakka jawab mere paas nahi hai. Main ye kar sakti hoon: aaj/mahine ki sale, pending orders, kam stock, GST estimate, daily report, aur web search (\"google me udecs.store search karo\"). Koi bhi cheez poochho.";
+  const finalText = aiAnswer || "Boss, iska pakka jawab mere paas nahi hai - main check karke bataungi. Abhi main aaj/mahine ki sale, pending orders, kam stock, GST estimate, daily report, product price/stock/link aur web search (\"google me udecs.store search karo\") de sakti hoon.";
   await mysaRemember(env, t, finalText, meta);
   return { reply: String(finalText).slice(0, 1400), state: "draft-conversation", model: aiRes ? aiRes.model : "rule" };
 }
