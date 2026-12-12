@@ -29,9 +29,10 @@ type Step='login'|'pin'|'unlock';
 // jude hain - password wahi jo abhi chalta hai. Alag Founder/HR accounts chahiye to
 // unke passwords chahiye honge.
 const OWNER_ACCOUNT=ADMIN_EMAILS[1];
+// Boss 4:02 PM: Founder = ecommerceunickdigital, HR = sksaharukhossain1996.
 const USER_IDS:{[id:string]:{label:string;email:string}}={
- founder:{label:'Founder',email:OWNER_ACCOUNT},
- hr:{label:'HR',email:OWNER_ACCOUNT},
+ founder:{label:'Founder',email:ADMIN_EMAILS[1]},
+ hr:{label:'HR',email:ADMIN_EMAILS[0]},
 };
 const resolveUserId=(v:string)=>{const k=v.trim().toLowerCase();return USER_IDS[k]?{id:k,label:USER_IDS[k].label,email:USER_IDS[k].email}:null;};
 const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]';
