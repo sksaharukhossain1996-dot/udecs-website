@@ -22,13 +22,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-black text-[#0F1913] leading-[1.15] mb-5 tracking-tight font-heading">
-              {language === 'en' ? 'Premium home & kitchen,' : (siteContent?.heroHeadline || t('heroTitle1'))}
+              {language === 'en' ? 'Home & kitchen,' : (siteContent?.heroHeadline || t('heroTitle1'))}
               <br />
-              <span className="text-[#3C6656]">{language === 'en' ? 'straight from us.' : (siteContent?.heroHeadlineHighlight || t('heroTitle2'))}</span>
+              <span className="text-[#3C6656]">{language === 'en' ? 'delivered across India.' : (siteContent?.heroHeadlineHighlight || t('heroTitle2'))}</span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#565F52] max-w-2xl leading-relaxed mb-8">
-              {language === 'en' ? 'Small range, picked by hand. GST bill with every order, 7-day return, COD across India.' : (siteContent?.heroSubtext || t('heroDesc'))}
+              {language === 'en' ? '400+ products. GST bill with every order, COD available, 7-day return on unused items.' : (siteContent?.heroSubtext || t('heroDesc'))}
             </p>
 
             {/* CTAs */}

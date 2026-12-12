@@ -228,14 +228,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Persistent Website Text & Copy CMS State
   const [siteContent, setSiteContent] = useState<SiteContent>(() => {
-    const saved = localStorage.getItem('udecs_site_content');
+    const saved = localStorage.getItem('udecs_site_content_v2');
     return saved ? JSON.parse(saved) : DEFAULT_SITE_CONTENT;
   });
 
   const updateSiteContent = (updates: Partial<SiteContent>) => {
     setSiteContent((prev) => {
       const updated = { ...prev, ...updates };
-      localStorage.setItem('udecs_site_content', JSON.stringify(updated));
+      localStorage.setItem('udecs_site_content_v2', JSON.stringify(updated));
       saveSiteContentToFirestore(updated).catch((err) => console.warn('Firestore siteContent save error:', err));
       return updated;
     });

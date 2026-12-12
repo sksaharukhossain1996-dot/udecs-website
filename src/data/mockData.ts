@@ -2,10 +2,10 @@ import { CompanyInfo, Employee, Order, Product, TeamTask, AuditLog, Notification
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   announcement: 'Pan-India Express Logistics · 100% Tax Compliant B2B Sourcing · PayU Secured Checkout',
-  heroBadge: 'Direct Factory Distributor & Commercial Sourcing',
-  heroHeadline: 'Direct Factory Cookware, Pro Sports Gear &',
-  heroHeadlineHighlight: 'Wholesale B2B Supply',
-  heroSubheadline: 'Single-source procurement platform for household essentials, gym athletics, and merchant inventory pallets with 100% GST tax credit compliance.',
+  heroBadge: 'GST-registered · Home & kitchen essentials',
+  heroHeadline: 'Home & kitchen,',
+  heroHeadlineHighlight: 'delivered across India.',
+  heroSubheadline: '400+ products. GST bill with every order, COD available, 7-day return on unused items.',
   heroCtaButton: 'Explore Catalog',
   heroSecondaryButton: 'Wholesale Pallets',
   statProducts: '3,000+ Products',
