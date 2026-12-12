@@ -582,3 +582,7 @@ body:has(.premium-admin) footer{display:none !important}
 @media (max-width:900px){
   .premium-admin aside.udecs-workspace nav button{min-height:44px !important;margin-bottom:6px !important}
 }
+
+/* ---------- 15. module roots shrink instead of overflowing on phones ---------- */
+.premium-admin .admin-module{min-width:0 !important;max-width:100% !important}
+.premium-admin .admin-module > *{min-width:0 !important;max-width:100% !important}
