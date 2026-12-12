@@ -602,3 +602,29 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
   .customer-app .pdp{padding:22px 22px 34px}
   .customer-app .pdp-gallery:hover,.customer-app .pdp-card:hover{box-shadow:var(--v2-sh3)}
 }
+
+/* ---------- v2 BLOCK 3: payment status screens (PayU saved order / UPI) ---------- */
+.customer-app .udecs-checkout>section{
+  background:linear-gradient(180deg,#FFFFFF,#FAFCFF)!important;border:1px solid var(--v2-line)!important;
+  border-radius:22px!important;box-shadow:0 28px 64px -30px #0b23408c,inset 0 1px 0 #ffffff!important;
+  padding:22px!important;max-width:560px!important;color:var(--v2-ink)!important;
+}
+.customer-app .udecs-checkout h3{
+  font-family:'Archivo',sans-serif!important;font-weight:800!important;letter-spacing:-.022em!important;
+  color:var(--v2-navy)!important;font-size:20px!important;line-height:1.25!important;
+}
+.customer-app .udecs-checkout p{color:var(--v2-muted)!important;line-height:1.55!important;font-size:13.5px!important}
+.customer-app .udecs-checkout p[role="alert"]{
+  background:#FFF4F2!important;border:1px solid #e5484d33!important;border-left:4px solid #E5484D!important;
+  color:#8C1D18!important;border-radius:12px!important;padding:12px 14px!important;
+  font-weight:700!important;font-size:13px!important;
+}
+.customer-app .udecs-checkout button{
+  border-radius:14px!important;font-weight:800!important;padding:13px 18px!important;font-size:13.5px!important;
+  min-height:48px!important;border:1.5px solid var(--v2-line)!important;background:#fff!important;color:var(--v2-navy)!important;
+}
+.customer-app .udecs-checkout button:hover{border-color:#f1730f66!important;color:#c9540a!important}
+.customer-app .udecs-checkout button:first-of-type{
+  background:linear-gradient(135deg,var(--v2-orange2),var(--v2-orange))!important;color:#fff!important;
+  border-color:#ffffff3d!important;box-shadow:0 14px 26px -16px #f1730fcc,inset 0 1px 0 #ffffff59!important;
+}
