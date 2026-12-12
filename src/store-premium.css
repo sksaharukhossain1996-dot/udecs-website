@@ -315,3 +315,35 @@ html.premium-store body .visual-store footer .store-copyright :is(p,span){color:
   html.premium-store .visual-store>main>section:is(#categories,#products,#wholesale){padding-inline-end:calc(46px + env(safe-area-inset-right,0px))}
   html.premium-store .visual-store .store-filter-chips button{flex-shrink:0;white-space:nowrap}
 }
+
+/* Category views share the existing catalog controls. Product routes and the
+   in-store detail overlay use the same detail component, including the fixed buy bar. */
+html.premium-store #products .store-filter-chips button:hover{border-color:var(--store-navy) !important}
+html.premium-store #products input:focus-visible{outline:2px solid var(--store-navy);outline-offset:2px}
+html.premium-store #products .store-filter-chips button.text-white{box-shadow:inset 0 1px 0 #ffffff38,0 3px 8px #12233f14 !important}
+html.premium-store :is(.pdp,.pdp-shell,.product-route-initial){background:var(--store-paper);color:var(--store-ink)}
+html.premium-store :is(.pdp,.pdp-shell,.product-route-initial){font-family:Inter,-apple-system,'Segoe UI',sans-serif}
+html.premium-store :is(.pdp-title,.pdp-card h2,.product-route-initial h1){color:var(--store-ink)!important;font-family:Poppins,-apple-system,'Segoe UI',sans-serif}
+html.premium-store :is(.pdp-stage,.pdp-thumb,.pdp-card,.pdp-buy,.pdp-sticky,.pdp-back,.pdp-qty-ctl){background:#fff;border-color:var(--store-line)}
+html.premium-store :is(.pdp-stage,.pdp-card,.pdp-buy){box-shadow:var(--store-card-shadow)}
+html.premium-store .pdp-thumb-on{border-color:var(--store-navy);box-shadow:inset 0 0 0 1px var(--store-navy)}
+html.premium-store .pdp-shell-bar{background:linear-gradient(#fff,#f7f9fc);border-color:var(--store-line)}
+html.premium-store .pdp :is(.pdp-amt,.pdp-buy-price,.pdp-sticky-price span){color:var(--store-orange-text)}
+html.premium-store .pdp :is(.pdp-crumbs a,.pdp-brand-name){color:var(--store-navy)}
+html.premium-store .pdp :is(.pdp-wholesale,.pdp-taxline .pdp-gst){background:var(--store-soft);border-color:var(--store-line);color:var(--store-ink)}
+html.premium-store .pdp :is(.pdp-qty-ctl button,.pdp-add,.pdp-sticky-add){color:var(--store-ink)}
+html.premium-store .pdp :is(.pdp-add,.pdp-sticky-add){background:#fff;border:1px solid var(--store-navy)}
+html.premium-store .pdp :is(.pdp-buynow,.pdp-sticky-buy){background:var(--store-cta);color:var(--store-ink);box-shadow:var(--store-cta-shadow)}
+html.premium-store .pdp button:focus-visible{outline:2px solid var(--store-navy);outline-offset:2px}
+html.premium-store .pdp .pdp-sticky{padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
+@media(max-width:640px){
+  html.premium-store .visual-store #products .store-filter-chips{scrollbar-width:none}
+  html.premium-store .visual-store:has(.pdp-shell) .mysa-root :is(.launcher,.wa-support){visibility:hidden}
+}
+html.premium-store #products .store-more{background:#fff !important;color:var(--store-ink) !important;border-color:var(--store-navy) !important}
+html.premium-store #products .store-more:not(:disabled):hover{background:var(--store-soft) !important}
+@media(max-width:760px){
+  html.premium-store .pdp :is(.pdp-wrap,.pdp-grid,.pdp-thumbs){min-width:0}
+  html.premium-store .pdp .pdp-grid{grid-template-columns:minmax(0,1fr)}
+  html.premium-store .pdp .pdp-thumbs{width:100%;max-width:100%}
+}

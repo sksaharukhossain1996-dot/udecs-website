@@ -84,15 +84,7 @@ export const PvHero: React.FC = () => {
     return () => clearTimeout(t);
   }, [i, paused]);
   const go = (n: number) => setI((n + SLIDES.length) % SLIDES.length);
-  useEffect(() => {
-    const id = 'pv-hero-fonts';
-    if (document.getElementById(id)) return;
-    const l = document.createElement('link');
-    l.id = id;
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap';
-    document.head.appendChild(l);
-  }, []);
+
   return (
     <section
       className="pv-hero"

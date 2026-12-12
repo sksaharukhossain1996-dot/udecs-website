@@ -3,9 +3,15 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import './store-premium.css';
-// The retail home uses the new look by default; other surfaces stay unchanged.
-if (['/', '/index.html'].includes(location.pathname) && !new URLSearchParams(location.search).has('customer-portal')) {
+import { routeProductId } from './lib/productSeo.mjs';
+// Category views are part of the homepage; generated product URLs use the same entry.
+const retailHome = ['/', '/index.html'].includes(location.pathname) && !new URLSearchParams(location.search).has('customer-portal');
+if (retailHome || routeProductId(location.pathname)) {
   document.documentElement.classList.add('premium-store');
+  const fonts = document.createElement('link');
+  fonts.rel = 'stylesheet';
+  fonts.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap';
+  document.head.appendChild(fonts);
 }
 
 // Ek purane tab me agar deploy ke baad koi lazily-loaded file 404 ho jaye to page
