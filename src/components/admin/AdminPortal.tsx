@@ -13,6 +13,7 @@ const CLASSIC_MENU: { tab: AdminTab; label: string }[] = [
   { tab: 'inventory', label: 'Inventory' },
   { tab: 'gst', label: 'GST Reports' },
   { tab: 'expenses', label: 'Expenses' },
+  { tab: 'suppliers', label: 'Suppliers' },
   { tab: 'customers', label: 'Customers' },
   { tab: 'settings', label: 'Settings' },
 ];
@@ -29,7 +30,7 @@ const CLASSIC_MENUBAR: { tab: AdminTab; label: string }[] = [
 ];
 const CLASSIC_TAB_LABEL: Record<string, string> = {
   overview: 'Overview', orders: 'Orders', product_listing: 'Product Listing', inventory: 'Inventory',
-  gst: 'GST Reports', expenses: 'Expenses', customers: 'Customers', settings: 'Settings', website_control: 'Website Settings',
+  gst: 'GST Reports', expenses: 'Expenses', suppliers: 'Suppliers', customers: 'Customers', settings: 'Settings', website_control: 'Website Settings',
   whatsapp_automation: 'WhatsApp Hub', erp: 'ERP — Inventory & Finance', crm: 'CRM — Customers',
   hr: 'HR & Payroll', rfq: 'RFQ Inbox', b2b_quotation: 'B2B Quotation', stock_update: 'Stock Update',
   investors: 'Investors', service_leads: 'Service Leads', collaboration: 'Collaboration', gmail: 'Gmail',
@@ -58,6 +59,7 @@ import { StockUpdate } from '../../stock-stage/StockUpdate';
 import { AdminInventory } from './AdminInventory';
 import { AdminGstReports } from './AdminGstReports';
 import { AdminExpenses } from './AdminExpenses';
+import { AdminSuppliers } from './AdminSuppliers';
 import { AdminInvestors } from './AdminInvestors';
 import { AdminHR } from './AdminHR';
 import { AdminCollaboration } from './AdminCollaboration';
@@ -409,6 +411,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'inventory' && <AdminInventory />}
           {currentTab === 'gst' && <AdminGstReports />}
           {currentTab === 'expenses' && <AdminExpenses />}
+          {currentTab === 'suppliers' && <AdminSuppliers />}
           {currentTab === 'investors' && <AdminInvestors />}
           {currentTab === 'service_leads' && <ServiceLeads />}
           {currentTab==='erp' && <AdminERP/>}
