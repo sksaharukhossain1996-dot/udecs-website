@@ -5,6 +5,7 @@ import {collection,getDocsFromServer,query,orderBy,limit} from 'firebase/firesto
 import {onAuthStateChanged} from 'firebase/auth';
 import {ADMIN_EMAILS} from '../firebase/firestoreService';
 import {parseAddresses,legacyAddress} from './customerAddresses';
+import {readCartJson,readWishlistJson} from './customerShopping';
 
 // Read-only owner view of saved customer profiles plus their order history.
 // Nothing here writes: registration data stays owned by the customer account.
@@ -14,6 +15,17 @@ const day=(v:any)=>{const d=toDate(v);return d?d.toLocaleDateString('en-IN',{day
 const money=(n:any)=>{const v=Number(n||0);return '\u20b9'+v.toLocaleString('en-IN',{maximumFractionDigits:2});};
 const digits=(v:any)=>String(v||'').replace(/[^0-9]/g,'').slice(-10);
 const csvCell=(v:any)=>'"'+String(v??'').replace(/"/g,'""').replace(/[\r\n]+/g,' ')+'"';
+const extrasText=(r:any)=>{
+ const parts:string[]=[];
+ if(r?.dob)parts.push('DOB '+String(r.dob));
+ if(r?.altPhone)parts.push('Alt '+String(r.altPhone));
+ if(r?.landmark)parts.push('Landmark '+String(r.landmark));
+ if(r?.gstin)parts.push('GSTIN '+String(r.gstin));
+ if(r?.commLanguage)parts.push('Lang '+String(r.commLanguage));
+ if(r?.payPref)parts.push('Pay '+String(r.payPref));
+ if(r?.notify&&typeof r.notify==='object'){const on=['whatsapp','sms','email'].filter(k=>r.notify[k]);parts.push('Notify '+(on.length?on.join('/'):'none'));}
+ return parts.length?parts.join(' \u00b7 '):'-';
+};
 
 export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
  const [rows,setRows]=useState<any[]>([]);
@@ -79,12 +91,13 @@ export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
  },[rows,orders,byCustomer]);
 
  const exportCsv=()=>{
-  const head=['Name','Phone','Email','Gender','Addresses','Orders','Paid value','Last order','Last status','Source','Updated','Account id'];
+  const head=['Name','Phone','Email','Gender','Addresses','Orders','Paid value','Last order','Last status','Source','Updated','Account id','DOB','Alt phone','Landmark','GSTIN','Language','Pay preference','Cart','Wishlist'];
   const lines=[head.map(csvCell).join(',')];
   for(const r of view){
    const k=[String(r.id||''),digits(r.phone)];
    const st=k.map(x=>byCustomer.get(x)).find(Boolean);
-   lines.push([r.name,r.phone,r.email,r.gender==='prefer_not_to_say'?'Prefer not to say':r.gender,String(r.address||'').replace(/\n/g,' | '),st?.count||0,st?Number(st.spent||0):0,day(st?.last),st?.lastStatus||'',r.source,day(r.updatedAt),r.id].map(csvCell).join(','));
+   const cartList=readCartJson(r.cartJson),wishList=readWishlistJson(r.wishlistJson);
+   lines.push([r.name,r.phone,r.email,r.gender==='prefer_not_to_say'?'Prefer not to say':r.gender,String(r.address||'').replace(/\n/g,' | '),st?.count||0,st?Number(st.spent||0):0,day(st?.last),st?.lastStatus||'',r.source,day(r.updatedAt),r.id,r.dob||'',r.altPhone||'',r.landmark||'',r.gstin||'',r.commLanguage||'',r.payPref||'',cartList.map(i=>i.name+' x'+i.quantity).join(' | '),wishList.map(i=>i.name).join(' | ')].map(csvCell).join(','));
   }
   const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -110,7 +123,7 @@ export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
    {stats.noAddress>0?` · ${stats.noAddress} without address`:''}{stats.noPhone>0?` · ${stats.noPhone} without phone`:''}
   </p>}
   {!busy&&!error&&<p style={{fontSize:'0.85rem',color:'#475569'}}>
-   Registration form saves: name, phone, email, gender, addresses (Home / Office / Work). Not captured yet: date of birth, alternate phone, landmark, GST number, payment preference, communication language, cart and wishlist (these need a Firestore rules update before they can be stored).
+   Registration saves: name, phone, email, gender, addresses (Home / Office / Work), date of birth, alternate phone, landmark, GST number, communication language, payment preference and notification choices. Cart and wishlist come from the customer's own saved record.
   </p>}
   {error&&<p role="alert">{error}</p>}
   <div className="customer-cards">
@@ -129,6 +142,9 @@ export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
       <dt>Gender</dt><dd>{r.gender==='prefer_not_to_say'?'Prefer not to say':String(r.gender||'-')}</dd>
       <dt>Addresses</dt><dd>{addrs.length?addrs.map(a=>`${a.label}: ${a.street}, ${a.city}, ${a.state} - ${a.pincode}`).join(' | '):(legacy||'-')}</dd>
       <dt>Orders</dt><dd>{st?`${st.count} order${st.count===1?'':'s'} · ${money(st.spent)} paid${st.last?' · last '+day(st.last):''}${st.lastStatus?' ('+st.lastStatus+')':''}`:'No orders yet'}</dd>
+      <dt>Profile extras</dt><dd>{extrasText(r)}</dd>
+      <dt>Cart</dt><dd>{readCartJson(r.cartJson).length?readCartJson(r.cartJson).map(i=>i.name+' x'+i.quantity).join(', '):'Empty'}</dd>
+      <dt>Wishlist</dt><dd>{readWishlistJson(r.wishlistJson).length?readWishlistJson(r.wishlistJson).map(i=>i.name).join(', '):'Empty'}</dd>
       <dt>Source</dt><dd>{String(r.source||'-')}</dd>
       <dt>Updated</dt><dd>{day(r.updatedAt)||'-'}</dd>
       <dt>Account</dt><dd style={{fontSize:'0.75rem',wordBreak:'break-all'}}>{r.id}</dd>

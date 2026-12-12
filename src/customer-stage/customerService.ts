@@ -17,7 +17,17 @@ export async function saveCustomerContact(name:string,phone:string,gender:string
  }
  const ref=doc(db,'customers',user.uid);
  const doc0:Record<string,unknown>={...contact,...(EXTRA_LIVE&&extra?extraToDoc(validateExtra(extra)):{})};
- await setDoc(ref,{...doc0,updatedAt:serverTimestamp()});
+ // Keep the shopping data already saved on this record: a profile save must not wipe it.
+ const keep:Record<string,unknown>={};
+ try{
+  const current=await getDocFromServer(ref);
+  if(current.exists()){
+   const saved:any=current.data();
+   if(typeof saved?.cartJson==='string')keep.cartJson=saved.cartJson;
+   if(typeof saved?.wishlistJson==='string')keep.wishlistJson=saved.wishlistJson;
+  }
+ }catch{}
+ await setDoc(ref,{...doc0,...keep,updatedAt:serverTimestamp()});
  if(auth.currentUser?.uid!==user.uid)throw new Error('Account changed. Sign in again before continuing.');
  const saved=await getDocFromServer(ref);
  if(auth.currentUser?.uid!==user.uid)throw new Error('Account changed. Sign in again before continuing.');

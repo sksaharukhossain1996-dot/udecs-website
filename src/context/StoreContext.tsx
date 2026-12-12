@@ -1,3 +1,4 @@
+import {syncCustomerCart} from '../customer-stage/customerShopping';
 import { LANGUAGES, loadExtraLanguage } from '../i18n/languages';
 import {readBrowseSnapshot} from '../firebase/catalogBrowseFallback';
 import {readSearchIndex,readProductsByIds,readCatalogCount,type SearchEntry} from '../firebase/catalogIndex';
@@ -517,6 +518,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   useEffect(() => {
     localStorage.setItem('udecs_cart', JSON.stringify(cart));
+    // Mirror the cart onto the signed-in customer's record for the Management software.
+    const t = setTimeout(() => {
+      void syncCustomerCart(cart.map(i => ({ productId: i.product?.id || '', name: i.product?.name || '', quantity: Number(i.quantity) || 0, price: Number(i.product?.price) || 0 })));
+    }, 1500);
+    return () => clearTimeout(t);
   }, [cart]);
 
   useEffect(() => {

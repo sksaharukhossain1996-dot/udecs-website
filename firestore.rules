@@ -193,7 +193,8 @@ match /customers/{uid} {
   function customerListOwner(){return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email in ['sksaharukhossain1996@gmail.com','ecommerceunickdigital@gmail.com'];}
   function validContact() {
     let d=request.resource.data;
-    return d.keys().hasOnly(['name','phone','email','gender','address','source','phoneVerified','noticeVersion','updatedAt'])
+    let k=d.keys();
+    return k.hasOnly(['name','phone','email','gender','address','source','phoneVerified','noticeVersion','updatedAt','dob','altPhone','landmark','gstin','commLanguage','payPref','notify','cartJson','wishlistJson'])
       && d.name is string && d.name.size() >= 2 && d.name.size() <= 120
       && d.phone is string && d.phone.matches('^\\+?[0-9]{7,15}$')
       && d.email == request.auth.token.email
@@ -201,7 +202,16 @@ match /customers/{uid} {
       && d.address is string && d.address.size()>=5 && d.address.size()<=500
       && d.source == 'mysa' && d.phoneVerified == false
       && d.noticeVersion == 'customer-profile-v2'
-      && d.updatedAt == request.time;
+      && d.updatedAt == request.time
+      && (!k.hasAny(['dob']) || d.dob == '' || (d.dob is string && d.dob.size() == 10 && d.dob.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+      && (!k.hasAny(['altPhone']) || d.altPhone == '' || (d.altPhone is string && d.altPhone.size() <= 16 && d.altPhone.matches('^\\+?[0-9]{7,15}$')))
+      && (!k.hasAny(['landmark']) || (d.landmark is string && d.landmark.size() <= 120))
+      && (!k.hasAny(['gstin']) || d.gstin == '' || (d.gstin is string && d.gstin.size() == 15 && d.gstin.matches('^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$')))
+      && (!k.hasAny(['commLanguage']) || d.commLanguage in ['english','hindi','bengali','marathi','telugu','tamil','gujarati','urdu','kannada','odia','malayalam','punjabi','assamese'])
+      && (!k.hasAny(['payPref']) || d.payPref in ['payu','upi','cod'])
+      && (!k.hasAny(['notify']) || (d.notify is map && d.notify.keys().hasOnly(['whatsapp','sms','email']) && d.notify.whatsapp is bool && d.notify.sms is bool && d.notify.email is bool))
+      && (!k.hasAny(['cartJson']) || (d.cartJson is string && d.cartJson.size() <= 4000))
+      && (!k.hasAny(['wishlistJson']) || (d.wishlistJson is string && d.wishlistJson.size() <= 4000));
   }
   allow create, update: if request.auth != null && request.auth.uid == uid
     && request.auth.token.email_verified == true && validContact();
