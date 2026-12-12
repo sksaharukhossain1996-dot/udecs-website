@@ -4221,6 +4221,10 @@ function mysaAnswer(text, snap) {
     return "Wa alaikum assalam, Boss. Bataiye kya dekhna hai - aaj ki sale, pending orders, stock, GST, ya poora report?";
   }
 
+  if (/(customer|grahak|client|custmer).*(sms|message|msg|reply|jawab|whatsapp|likh)|(sms|message|msg).*(customer|grahak|client|custmer)/.test(q)) {
+    return "Boss, customer ke messages ka jawab customer flow deta hai (udecs-api ka sales chat). Mysa owner line par wo messages mujhe dikhte nahi, isliye main unka jawab nahi de sakti. Owner line par main aapke business numbers, orders, stock, GST aur policy ke sawal handle karti hoon.";
+  }
+
   if (/(log ?in|login|sign ?in|open karo|kholo|khol do|kholna|portal|screenshot|browser|website par|call karo|phone karo|email bhejo|mail bhejo|whatsapp par bhejo)/.test(q)) {
     return "Boss, ye kaam abhi nahi kar sakti - portal login, browser, screenshot, call ya email Phase 2 me aayega.\nAbhi main data se jawab deti hoon: sale, orders, stock, GST figure, daily report, web search.";
   }
@@ -4405,6 +4409,69 @@ async function mysaDedupe(env, question, answer, meta) {
   return answer;
 }
 
+function mysaProductIntent(text) {
+  const t = String(text || "");
+  if (/\bsku\b/i.test(t)) return true;
+  if (/(product|item|maal|saaman)/i.test(t) && /(order|karna|chahiye|details|price|rate|stock|bhej|batao|dikhao|link)/i.test(t)) return true;
+  if (/order karna hai|details bhejiye|details bhejo|price kya hai|rate kya hai|iska rate|iska price|iska link/i.test(t)) return true;
+  return false;
+}
+
+var MYSA_STOP = new Set(["mujhe", "yeh", "yah", "product", "item", "maal", "order", "karna", "karni", "hai", "hain", "ka", "ki", "ke", "ko", "se", "mein", "details", "bhejiye", "bhejo", "bhej", "dijiye", "price", "rate", "stock", "kya", "batao", "bata", "chahiye", "iska", "uska", "link", "dikhao", "please", "pls", "sku", "rupees", "aur", "par", "liye", "karo", "kar", "dena", "de", "do"]);
+function mysaProductTokens(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 4 && !MYSA_STOP.has(w));
+}
+
+function mysaProductReply(p) {
+  const money = (n) => "Rs " + Number(n || 0).toLocaleString("en-IN");
+  const lines = ["Boss, ye product mila:", String(p.name || "") + " (SKU " + String(p.sku || "") + ")"];
+  if (String(p.supplier || "") === "rajkot") {
+    lines.push("Wholesale price: " + money(p.wholesalePrice) + " per piece, minimum " + (Number(p.minWholesaleQty) || 100) + " pcs" + (p.gstExtra === true ? " (GST extra " + (Number(p.gstRate) || 0) + "%)" : " (GST included)") + ".");
+  } else {
+    lines.push("Price: " + money(p.price) + " (GST included).");
+  }
+  const stock = Number(p.stock || 0);
+  lines.push("Stock: " + (stock > 0 ? stock + " pcs" : "0 (abhi out of stock)"));
+  lines.push("Link: https://udecs.store/products/" + String(p.id || "") + "/");
+  return lines.join("\n");
+}
+
+async function mysaProductLookup(env, text) {
+  const raw = String(text || "");
+  const db = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+  const skuMatch = /sku[^a-z0-9]{0,3}([a-z0-9][a-z0-9_.-]{2,80})/i.exec(raw);
+  let found = null;
+  if (skuMatch) {
+    const tries = [skuMatch[1], skuMatch[1].toUpperCase(), skuMatch[1].toLowerCase()];
+    for (const t of tries) {
+      const rows = await db.findBySku(t);
+      if (rows.length) {
+        found = rows[0];
+        break;
+      }
+    }
+  }
+  if (!found) {
+    const tokens = mysaProductTokens(raw);
+    if (!tokens.length) return null;
+    const cards = await db.productsCardPage(PUBLIC_CARD_FIELDS, 1600);
+    let best = null, bestScore = 0;
+    for (const c of cards) {
+      if (c.hidden === true || c.gatewayVerification === true) continue;
+      const name = String(c.name || "").toLowerCase();
+      let score = 0;
+      for (const tok of tokens) if (name.includes(tok)) score++;
+      if (score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    if (!best || bestScore < Math.min(2, tokens.length)) return null;
+    found = best;
+  }
+  return mysaProductReply(found);
+}
+
 async function mysaRespond(env, text, meta) {
   const t = String(text || "").trim().slice(0, 1500);
   if (!t) return { reply: "Boss, text me likho - jaise \"aaj ki sale\".", state: "draft-conversation" };
@@ -4427,6 +4494,17 @@ async function mysaRespond(env, text, meta) {
     await mysaRemember(env, t, out, meta);
     return { reply: String(out).slice(0, 1400), state: "draft-conversation" };
   }
+  if (mysaProductIntent(t)) {
+    let productReply = null;
+    try {
+      productReply = await mysaProductLookup(env, t);
+    } catch {
+      productReply = null;
+    }
+    const out = productReply || "Boss, is naam ya SKU ka product catalog me nahi mila. Exact SKU ya poora naam bhejo, main price, stock aur link de dungi.";
+    await mysaRemember(env, t, out, meta);
+    return { reply: String(out).slice(0, 1400), state: "draft-conversation" };
+  }
   let snap;
   try {
     snap = await mysaSnapshot(env);
@@ -4441,7 +4519,7 @@ async function mysaRespond(env, text, meta) {
   }
   const aiRes = await mysaAiAnswer(env, t, snap);
   const aiAnswer = aiRes ? aiRes.text : null;
-  const finalText = aiAnswer || "Boss, iska pakka jawab mere paas nahi hai. Main ye kar sakti hoon: aaj/mahine ki sale, pending orders, kam stock, GST estimate, daily report, aur web search (\"google me udecs.store search karo\"). Koi bhi cheez poochho.";
+  const finalText = aiAnswer || "Boss, iska pakka jawab mere paas nahi hai - main check karke bataungi. Abhi main aaj/mahine ki sale, pending orders, kam stock, GST estimate, daily report, product price/stock/link aur web search (\"google me udecs.store search karo\") de sakti hoon.";
   await mysaRemember(env, t, finalText, meta);
   return { reply: String(finalText).slice(0, 1400), state: "draft-conversation", model: aiRes ? aiRes.model : "rule" };
 }
