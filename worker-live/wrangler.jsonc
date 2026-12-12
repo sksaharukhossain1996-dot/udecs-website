@@ -1,0 +1,26 @@
+{
+  "name": "udecs-orders-api",
+  "main": "mysa-orders.mjs",
+  "compatibility_date": "2026-10-02",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "account_id": "bfa14054934d0f067511f26979c971d4",
+  "workers_dev": true,
+  "keep_vars": true,
+  "durable_objects": {
+    "bindings": [
+      { "name": "RATE_LIMITER", "class_name": "CustomerRateLimit" },
+      { "name": "RATE_LIMITER_PUBLIC", "class_name": "PublicRateLimit" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["CustomerRateLimit"] },
+    { "tag": "v2", "new_sqlite_classes": ["PublicRateLimit"] }
+  ],
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  }
+}
