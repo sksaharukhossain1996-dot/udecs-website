@@ -2,10 +2,10 @@ import { CompanyInfo, Employee, Order, Product, TeamTask, AuditLog, Notification
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   announcement: 'Pan-India Express Logistics · 100% Tax Compliant B2B Sourcing · PayU Secured Checkout',
-  heroBadge: 'Direct Factory Distributor & Commercial Sourcing',
-  heroHeadline: 'Direct Factory Cookware, Pro Sports Gear &',
-  heroHeadlineHighlight: 'Wholesale B2B Supply',
-  heroSubheadline: 'Single-source procurement platform for household essentials, gym athletics, and merchant inventory pallets with 100% GST tax credit compliance.',
+  heroBadge: 'GST-registered · Home & kitchen essentials',
+  heroHeadline: 'Home & kitchen,',
+  heroHeadlineHighlight: 'delivered across India.',
+  heroSubheadline: '400+ products. GST bill with every order, COD available, 7-day return on unused items.',
   heroCtaButton: 'Explore Catalog',
   heroSecondaryButton: 'Wholesale Pallets',
   statProducts: '3,000+ Products',
@@ -13,10 +13,10 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   statClients: '500+ Wholesale Clients',
   statDistricts: 'Pan-India Logistics',
   categoryHeadline: 'Curated Category Collections',
-  categorySubheadline: 'Directly sourced from vetted manufacturers — designed for individual buyers and commercial wholesale retailers alike.',
-  wholesaleHeadline: 'Direct Manufacturer Pallets & Bulk Merchant Supply Chain',
-  wholesaleSubheadline: 'Stock your retail shop, regional distribution hub, or online store directly at bulk factory tiers. Complete with 100% compliant GST Tax Invoices and door-to-door surface freight.',
-  footerAbout: 'Authorized direct distributor and manufacturer partner for premium cookware, industrial kitchen appliances, sports fitness equipment, and wholesale container supplies.',
+  categorySubheadline: 'Handpicked for Indian homes — for individual buyers and shopkeepers alike.',
+  wholesaleHeadline: 'Wholesale Pallets & Bulk Merchant Supply Chain',
+  wholesaleSubheadline: 'Stock your retail shop, regional distribution hub, or online store at bulk wholesale rates. Complete with GST tax invoices and door-to-door surface freight.',
+  footerAbout: 'UDECS supplies premium cookware, industrial kitchen appliances, sports fitness equipment and wholesale container supplies for retail buyers and merchants.',
 };
 
 export const COMPANY_DETAILS: CompanyInfo = {
@@ -30,7 +30,7 @@ export const COMPANY_DETAILS: CompanyInfo = {
   state: 'West Bengal',
   stateCode: '19',
   address: 'Garpurusottampur, Pratappur, Bahirgram, Purba Medinipur, West Bengal 721152, India',
-  description: 'Authorized direct distributor and manufacturer partner for premium cookware, industrial kitchen appliances, sports fitness equipment, and wholesale container supplies.',
+  description: 'UDECS supplies premium cookware, industrial kitchen appliances, sports fitness equipment and wholesale container supplies for retail buyers and merchants.',
   socials: {
     facebook: 'https://www.facebook.com/people/Udecscom/61592413603341/',
     instagram: 'https://www.instagram.com/udecs.store',
@@ -643,7 +643,7 @@ export const TRANSLATIONS = {
     heroKicker: 'Direct Wholesaler & Retail Supplier of Kitchenware, Sports & Industrial Goods',
     heroTitle1: 'For Every Need of Your Home & Business,',
     heroTitle2: 'One Trusted Destination.',
-    heroDesc: 'From kitchen essentials to fitness equipment — buy retail or place bulk wholesale supply orders for your store. Certified quality, factory-direct wholesale pricing.',
+    heroDesc: 'From kitchen essentials to fitness equipment — buy retail or place bulk wholesale supply orders for your store. Quality-checked stock, wholesale pricing.',
     viewCollection: 'View Collection',
     orderWholesale: 'Wholesale B2B Order',
     quickTrack: 'Track Your Order',

@@ -2,7 +2,8 @@ import {syncCustomerCart} from '../customer-stage/customerShopping';
 import { LANGUAGES, loadExtraLanguage } from '../i18n/languages';
 import {readBrowseSnapshot} from '../firebase/catalogBrowseFallback';
 import {readSearchIndex,readProductsByIds,readCatalogCount,type SearchEntry} from '../firebase/catalogIndex';
-import { normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
+import { clampOrderQty, normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
+import {ORDER_WHATSAPP_DISPLAY} from '../lib/whatsappNumbers';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import {
@@ -227,14 +228,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Persistent Website Text & Copy CMS State
   const [siteContent, setSiteContent] = useState<SiteContent>(() => {
-    const saved = localStorage.getItem('udecs_site_content');
+    const saved = localStorage.getItem('udecs_site_content_v2');
     return saved ? JSON.parse(saved) : DEFAULT_SITE_CONTENT;
   });
 
   const updateSiteContent = (updates: Partial<SiteContent>) => {
     setSiteContent((prev) => {
       const updated = { ...prev, ...updates };
-      localStorage.setItem('udecs_site_content', JSON.stringify(updated));
+      localStorage.setItem('udecs_site_content_v2', JSON.stringify(updated));
       saveSiteContentToFirestore(updated).catch((err) => console.warn('Firestore siteContent save error:', err));
       return updated;
     });
@@ -313,7 +314,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const ids=[...new Set(cartRef.current.map(i=>i.product.id))];
       const fresh=new Map<string,Product>();
       for(let n=0;n<ids.length;n+=24)(await readProductsByIds(ids.slice(n,n+24))).forEach(p=>fresh.set(p.id,p));
-      setCart(old=>old.flatMap(item=>{if(!ids.includes(item.product.id))return [item];const p=fresh.get(item.product.id);return p&&wholesaleAvailability(p)?[{...item,product:p,quantity:normalizeWholesaleQty(p,item.quantity)}]:[]}));
+      setCart(old=>old.flatMap(item=>{if(!ids.includes(item.product.id))return [item];const p=fresh.get(item.product.id);return p&&wholesaleAvailability(p)?[{...item,product:p,quantity:clampOrderQty(p,item.quantity)}]:[]}));
       setCartValidation('ready');return true;
     }catch{setCartValidation('error');return false;}})();
     cartRefresh.current=pending;void pending.finally(()=>{cartRefresh.current=null});return pending;
@@ -804,7 +805,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       channel: 'sms',
       recipient: newOrder.customerPhone,
       subject: 'Order SMS confirmation',
-      message: `UNICK DIGITAL: Order #${newOrder.id} confirmed! Amount: ₹${newOrder.totalAmount}. Track live at udecs.store/track. Support: +91 9845485437`,
+      message: `UNICK DIGITAL: Order #${newOrder.id} confirmed! Amount: ₹${newOrder.totalAmount}. Track live at udecs.store/track. Support: ${ORDER_WHATSAPP_DISPLAY}`,
       status: 'sent',
       timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
     };

@@ -1,6 +1,6 @@
 /* UDECS PWA service worker - network-first pages, cache-first static assets.
    Version bump forces old caches out on next deploy. */
-const CACHE = 'udecs-order-cutover-v2';
+const CACHE = 'udecs-order-cutover-v3-login';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
@@ -22,7 +22,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (/\/(assets|icons)\//.test(url.pathname)) {
+  // App code (assets) is network-first so a new deploy is never held back by a
+  // stale bundle; icons stay cache-first because they are not versioned.
+  if (/\/assets\//.test(url.pathname)) {
+    event.respondWith(
+      fetch(new Request(request, {cache: 'no-store'}))
+        .then((resp) => {
+          if (resp.ok) {
+            const clone = resp.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || Response.error()))
+    );
+    return;
+  }
+
+  if (/\/icons\//.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

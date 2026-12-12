@@ -1,5 +1,5 @@
 import React,{useState}from'react';import{ImportPanel}from'./ImportPanel';import{specs}from'./model';
-const targets:Record<string,string[]>={erp:['products','expenses','bank','employees','attendance','salary'],crm:['customers','orders','investors','rfq'],orders:['orders'],product_listing:['products'],inventory:['products'],stock_update:['stock'],gst:['gst'],investors:['investors'],rfq:['rfq'],b2b_quotation:['quotation'],hr:['attendance','salary'],collaboration:['tasks'],notifications:['history'],audit:['history'],customers:['customers']};
+const targets:Record<string,string[]>={erp:['products','expenses','bank','employees','attendance','salary'],crm:['customers','orders','investors','rfq'],orders:['orders'],product_listing:['products'],inventory:['products'],stock_update:['stock'],gst:['gst'],investors:['investors'],rfq:['rfq'],b2b_quotation:['quotation'],hr:['attendance','salary'],collaboration:['tasks'],notifications:['history'],audit:['history'],customers:['customers'],expenses:['expenses'],accounts:['bank'],suppliers:['suppliers']};
 // Import lives in a collapsed strip so the list itself always renders first.
 // Nothing is read from the server until the strip is opened.
 export function ListImport({tab}:{tab:string}){

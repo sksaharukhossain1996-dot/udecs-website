@@ -1,4 +1,5 @@
 import { requiresExternalGoogleBrowser } from './googleSignInEnvironment';
+import { ORDER_SERVICE_ORIGIN } from '../customer-stage/orderRuntime';
 import {prepareIndexMutation} from '../../public/catalog-index-core.mjs';
 import { validateFulfilment } from '../lib/orderEmailSafety';
 import {
@@ -14,6 +15,25 @@ import {
   onSnapshot,
 } from 'firebase/firestore';
 import { db, auth, googleProvider } from './config';
+
+// Boss 6:22 PM item 1: settings / company / audit log writes owner-only worker se.
+async function ownerWrite(path: string, body: any): Promise<any> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error('Could not save - your session may have expired. Reload and sign in again.');
+  let res: Response;
+  try {
+    res = await fetch(ORDER_SERVICE_ORIGIN + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Could not reach the server. Check your internet and try again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(String((data && (data as any).error) || ('Save failed (' + res.status + ')')));
+  return data;
+}
 import { signInWithPopup, signOut, GoogleAuthProvider, User } from 'firebase/auth';
 import { handleFirestoreError, OperationType } from './errors';
 import { subscribeToProductsDelta } from './productSync';
@@ -269,15 +289,7 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContent | nul
 }
 
 export async function saveSiteContentToFirestore(content: SiteContent): Promise<void> {
-  const path = 'siteContent/main';
-  try {
-    await setDoc(doc(db, 'siteContent', 'main'), {
-      ...content,
-      updatedAt: new Date().toISOString(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
+  await ownerWrite('/api/owner/site-content-save', { data: content });
 }
 
 // -------------------------------------------------------------
@@ -297,15 +309,7 @@ export async function fetchCompanyFromFirestore(): Promise<CompanyInfo | null> {
 }
 
 export async function saveCompanyToFirestore(info: CompanyInfo): Promise<void> {
-  const path = 'company/info';
-  try {
-    await setDoc(doc(db, 'company', 'info'), {
-      ...info,
-      updatedAt: new Date().toISOString(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
+  await ownerWrite('/api/owner/company-save', { data: info });
 }
 
 // -------------------------------------------------------------
@@ -337,9 +341,9 @@ export async function submitInquiryToFirestore(inquiry: Omit<B2BInquiry, 'id' | 
 // Audit Logs Service
 // -------------------------------------------------------------
 export async function saveAuditLogInFirestore(log: AuditLog): Promise<void> {
-  const path = `auditLogs/${log.id}`;
-  try {
-    await setDoc(doc(db, 'auditLogs', log.id), {
+  await ownerWrite('/api/owner/audit-log-save', {
+    id: log.id,
+    data: {
       timestamp: log.timestamp,
       user: log.user,
       role: log.role,
@@ -347,8 +351,6 @@ export async function saveAuditLogInFirestore(log: AuditLog): Promise<void> {
       module: log.module || 'SYSTEM',
       details: log.details,
       ip: log.ip || '127.0.0.1',
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+    },
+  });
 }

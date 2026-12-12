@@ -22,13 +22,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-black text-[#0F1913] leading-[1.15] mb-5 tracking-tight font-heading">
-              {language === 'en' ? 'Premium home & kitchen,' : (siteContent?.heroHeadline || t('heroTitle1'))}
+              {language === 'en' ? 'Home & kitchen,' : (siteContent?.heroHeadline || t('heroTitle1'))}
               <br />
-              <span className="text-[#3C6656]">{language === 'en' ? 'straight from us.' : (siteContent?.heroHeadlineHighlight || t('heroTitle2'))}</span>
+              <span className="text-[#3C6656]">{language === 'en' ? 'delivered across India.' : (siteContent?.heroHeadlineHighlight || t('heroTitle2'))}</span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#565F52] max-w-2xl leading-relaxed mb-8">
-              {language === 'en' ? 'Small range, picked by hand. GST bill with every order, 7-day return, COD across India.' : (siteContent?.heroSubtext || t('heroDesc'))}
+              {language === 'en' ? '400+ products. GST bill with every order, COD available, 7-day return on unused items.' : (siteContent?.heroSubtext || t('heroDesc'))}
             </p>
 
             {/* CTAs */}
@@ -67,7 +67,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </div>
 
             <div className="udecs-app-dl" role="region" aria-label="Download the UDECS for You app">
-              <img src="/6-udecs-app-logo.jpg" alt="" width="56" height="56" className="udecs-app-dl-icon" />
+              <img src="/udecs-app-icon-2026.jpg" alt="" width="56" height="56" className="udecs-app-dl-icon" onError={(e)=>{const el=e.currentTarget;if(el.dataset.fallback!=="1"){el.dataset.fallback="1";el.src="/UDECS_Logo_Premium_Transparent.png";}}} />
               <div className="udecs-app-dl-text">
                 <strong>Get the UDECS for You app</strong>
                 <span>Shop faster, track orders and keep your saved details on your phone.</span>
@@ -80,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
 
 
           </div>
-          <div className="glossy-brand-feature"><a href="/customer-app.html" aria-label="Open the UDECS for You shopping app" title="Open UDECS for You app" style={{display:'block'}}><img src="/6-udecs-app-logo.jpg" alt="UDECS for You app icon" width="320" height="320" /></a></div>
+          <div className="glossy-brand-feature"><a href="/customer-app.html" aria-label="Open the UDECS for You shopping app" title="Open UDECS for You app" style={{display:'block'}}><img src="/udecs-app-icon-2026.jpg" alt="UDECS for You app icon" width="320" height="320" onError={(e)=>{const el=e.currentTarget;if(el.dataset.fallback!=="1"){el.dataset.fallback="1";el.src="/UDECS_Logo_Premium_Transparent.png";}}} /></a></div>
         </div>
         <div className="sky-trust" role="list">
           <div role="listitem"><b>GST bill</b><span>with every order</span></div>

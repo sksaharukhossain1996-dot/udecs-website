@@ -13,6 +13,11 @@ import {
   CreditCard,
   ArrowUpRight,
   ShieldCheck,
+  Clock,
+  Printer,
+  PackagePlus,
+  Activity,
+  Zap,
 } from 'lucide-react';
 
 interface AdminOverviewProps {
@@ -28,6 +33,38 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const totalSales=summary.recordedValue,totalGstCollected=summary.paidValue,pendingOrders=summary.pending;
   const lowStockProducts=products.filter(p=>Number.isFinite(p.stock)&&p.stock<=p.minStockAlert);
   const totalInventoryValue=products.filter(p=>Number.isFinite(p.price)&&Number.isFinite(p.stock)&&p.stock>=0).reduce((n,p)=>n+p.price*p.stock,0);
+
+  // Boss 3:34 PM: Overview = preview jaisa home, real data ke saath.
+  const istDay=(iso:string)=>{const d=new Date(iso);if(isNaN(d.getTime()))return '';try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}catch{return '';}};
+  const dayKeys=Array.from({length:7},(_,i)=>istDay(new Date(Date.now()-(6-i)*86400000).toISOString()));
+  const todayKey=dayKeys[6], yKey=dayKeys[5];
+  const liveOrders=orders.filter(o=>o.orderStatus!=='cancelled');
+  const todayOrders=liveOrders.filter(o=>istDay(o.createdAt)===todayKey);
+  const yOrders=liveOrders.filter(o=>istDay(o.createdAt)===yKey);
+  const sumOf=(list:typeof orders)=>list.reduce((n,o)=>n+(Number(o.totalAmount)||0),0);
+  const revenueToday=sumOf(todayOrders), revenueY=sumOf(yOrders), gstToday=todayOrders.reduce((n,o)=>n+(Number(o.totalGst)||0),0);
+  const pendingFulfilment=orders.filter(o=>['pending','processing','packed'].includes(o.orderStatus)).length;
+  const lowStockSorted=[...lowStockProducts].sort((a,b)=>a.stock-b.stock);
+  // Boss 3:50 PM: out of stock aur low stock alag-alag numbers.
+  const outOfStockList=products.filter(p=>Number.isFinite(Number(p.stock))&&Number(p.stock)<=0);
+  const lowOnlyList=products.filter(p=>{const st=Number(p.stock),al=Number(p.minStockAlert);return Number.isFinite(st)&&st>0&&al>0&&st<=al;}).sort((a,b)=>Number(a.stock)-Number(b.stock));
+  const recentOrders=[...orders].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,8);
+  const week=dayKeys.map((k,i)=>{const list=liveOrders.filter(o=>istDay(o.createdAt)===k);return {key:k,label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(k+'T12:00:00+05:30').getDay()],count:list.length,value:sumOf(list),isToday:i===6};});
+  const maxWeek=Math.max(1,...week.map(w=>w.value));
+  const payLabel=(m:string)=>({udecspay:'UDECS Pay',payu:'PayU',cod:'COD',upi:'UPI',card:'Card',netbanking:'Bank'}[m]||String(m||'—').toUpperCase());
+  const statusLabel=(st:string)=>({pending:'AWAITING',processing:'PROCESSING',packed:'PACKED',shipped:'SHIPPED',delivered:'DELIVERED',cancelled:'CANCELLED'}[st]||String(st||'—').toUpperCase());
+  const deltaPct=(now:number,prev:number)=>prev>0?Math.round(((now-prev)/prev)*100):(now>0?100:0);
+  const ordersDelta=deltaPct(todayOrders.length,yOrders.length), revenueDelta=deltaPct(revenueToday,revenueY);
+  const istTime=(iso:string)=>{const d=new Date(iso);if(isNaN(d.getTime()))return '—';try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}catch{return '—';}};
+  const latestActivity=[...recordedAuditLogs].sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||''))).slice(0,6);
+  const kpiTiles=[
+    {label:'Orders today',value:String(todayOrders.length),note:`${ordersDelta>=0?'+':''}${ordersDelta}% vs yesterday (${yOrders.length})`,icon:ShoppingBag,tone:'#3C6656'},
+    {label:'Revenue today (incl. GST)',value:formatPrice(revenueToday),note:`GST ${formatPrice(gstToday)} · ${revenueDelta>=0?'+':''}${revenueDelta}% vs yesterday`,icon:TrendingUp,tone:'#A87C1F'},
+    {label:'Pending fulfilment',value:String(pendingFulfilment),note:'pending + processing + packed',icon:Boxes,tone:'#1E4E7E'},
+    {label:'Low stock',value:String(lowOnlyList.length),note:'alert level set and stock below it',icon:AlertTriangle,tone:'#B3261E'},
+    {label:'Out of stock',value:String(outOfStockList.length),note:'stock 0 - restock karna hai',icon:Boxes,tone:'#6B7280'},
+  ];
+
 
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
@@ -53,6 +90,127 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
         </div>
       </div>
 
+      {/* Boss 3:34 PM: preview jaisa Overview home - real data, sirf Management portal */}
+      <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
+        {kpiTiles.map(t=>(
+          <div key={t.label} className="bg-white p-3 sm:p-4 rounded-lg border border-[#CBCFB9] shadow-xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">{t.label}</span>
+              <span className="p-1.5 rounded" style={{background:t.tone+'1a',color:t.tone}}><t.icon className="w-4 h-4"/></span>
+            </div>
+            <div className="text-xl sm:text-2xl font-black text-[#0F1913]">{t.value}</div>
+            <div className="mt-1 text-[11px] text-[#565F52]">{t.note}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div className="xl:col-span-2 bg-white rounded-lg border border-[#CBCFB9] shadow-xs overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
+            <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Recent orders</h3>
+            <button onClick={()=>onNavigate('orders')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Open Orders →</button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[11px] table-fixed">
+              <colgroup><col style={{width:'86px'}}/><col/><col style={{width:'38px'}}/><col style={{width:'74px'}}/><col style={{width:'74px'}}/><col style={{width:'88px'}}/></colgroup>
+              <thead className="bg-[#F1F0E8] text-[#565F52]">
+                <tr>
+                  <th className="text-left px-3 py-2 font-bold">Order ID</th>
+                  <th className="text-left px-3 py-2 font-bold">Customer</th>
+                  <th className="text-center px-3 py-2 font-bold">Items</th>
+                  <th className="text-right px-3 py-2 font-bold">Amount</th>
+                  <th className="text-center px-3 py-2 font-bold">Payment</th>
+                  <th className="text-center px-3 py-2 font-bold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentOrders.length===0&&<tr><td colSpan={6} className="px-3 py-6 text-center text-[#565F52]">Abhi koi order record nahi hai.</td></tr>}
+                {recentOrders.map(o=>(
+                  <tr key={o.id} className="border-t border-[#CBCFB9]/60">
+                    <td className="px-2 py-2 font-mono text-[10px] text-[#0F1913] truncate">{o.invoiceNumber||o.id.slice(-8)}</td>
+                    <td className="px-2 py-2 text-[#0F1913] truncate">{o.customerName||'—'}</td>
+                    <td className="px-1 py-2 text-center text-[#565F52]">{o.items?.length||0}</td>
+                    <td className="px-2 py-2 text-right font-bold text-[#0F1913] truncate">{formatPrice(Number(o.totalAmount)||0)}</td>
+                    <td className="px-1 py-2 text-center"><span className="inline-block px-1.5 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold whitespace-nowrap">{payLabel(o.paymentMethod)}</span></td>
+                    <td className="px-1 py-2 text-center"><span className={`inline-block px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
+            <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Stock alerts</h3>
+            <button onClick={()=>onNavigate('inventory')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Inventory →</button>
+          </div>
+          <div className="p-3 space-y-2">
+            {lowStockSorted.length===0&&<p className="text-xs text-[#565F52] px-1 py-3">Koi item alert level par nahi hai.</p>}
+            {lowStockSorted.slice(0,5).map(p=>(
+              <div key={p.id} className="flex items-center justify-between gap-2 p-2 rounded bg-[#FBFAF5] border border-[#CBCFB9]/70">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-[#0F1913] truncate">{p.name}</p>
+                  <p className="text-[10px] text-[#565F52] font-mono truncate">{p.sku}</p>
+                </div>
+                <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${p.stock<=0?'bg-red-100 text-red-800':'bg-amber-100 text-amber-900'}`}>{p.stock<=0?'OUT OF STOCK':`${p.stock} LEFT`}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div className="xl:col-span-2 bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
+            <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">This week</h3>
+            <span className="text-[11px] text-[#565F52]">order value, day-wise (India time)</span>
+          </div>
+          <div className="p-4 flex items-end justify-between gap-2 h-44">
+            {week.map(w=>(
+              <div key={w.key} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+                <span className="text-[10px] font-bold text-[#0F1913]">{w.count}</span>
+                <div className="w-full rounded-t" style={{height:`${Math.max(4,Math.round((w.value/maxWeek)*100))}%`,background:w.isToday?'#3C6656':'#A9CBE8'}} title={`${w.label}: ${formatPrice(w.value)}`}/>
+                <span className={`text-[10px] font-semibold ${w.isToday?'text-[#0F1913]':'text-[#565F52]'}`}>{w.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
+          <div className="px-4 py-3 border-b border-[#CBCFB9]"><h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Quick actions</h3></div>
+          <div className="p-3 space-y-2">
+            <button onClick={()=>onNavigate('orders')} className="w-full flex items-center gap-2 px-3 py-2.5 rounded border border-[#CBCFB9] bg-[#FBFAF5] hover:bg-[#E4E8D9] text-left text-xs font-bold text-[#0F1913]"><Zap className="w-4 h-4 text-[#A87C1F]"/>Save order &amp; continue to UDECS Pay</button>
+            <button onClick={()=>onNavigate('gst')} className="w-full flex items-center gap-2 px-3 py-2.5 rounded border border-[#CBCFB9] bg-[#FBFAF5] hover:bg-[#E4E8D9] text-left text-xs font-bold text-[#0F1913]"><Printer className="w-4 h-4 text-[#3C6656]"/>Print GST invoice</button>
+            <button onClick={()=>onNavigate('inventory')} className="w-full flex items-center gap-2 px-3 py-2.5 rounded border border-[#CBCFB9] bg-[#FBFAF5] hover:bg-[#E4E8D9] text-left text-xs font-bold text-[#0F1913]"><PackagePlus className="w-4 h-4 text-[#B3261E]"/>Restock low item</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
+          <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Latest activity</h3>
+          <button onClick={()=>onNavigate('audit')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Full audit trail →</button>
+        </div>
+        <div className="divide-y divide-[#CBCFB9]/60">
+          {latestActivity.length===0&&<p className="px-4 py-5 text-xs text-[#565F52]">Is browser me abhi koi activity record nahi hui.</p>}
+          {latestActivity.map(log=>(
+            <div key={log.id} className="px-4 py-2.5 flex items-start gap-3 text-xs">
+              <span className="font-mono text-[10px] text-[#565F52] shrink-0 pt-0.5">{istTime(log.timestamp)}</span>
+              <Activity className="w-3.5 h-3.5 text-[#3C6656] shrink-0 mt-0.5"/>
+              <div className="min-w-0">
+                <p className="font-bold text-[#0F1913] truncate">{log.action}</p>
+                <p className="text-[10px] text-[#565F52] truncate">{log.module||log.details||'—'} · {log.userName||log.user||'user not recorded'}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="text-[11px] text-[#565F52] flex items-center gap-1"><Clock className="w-3 h-3"/>Recorded orders only (cancelled excluded). Not bank settlement, profit or GST liability.</p>
+
+      <details className="rounded border bg-amber-50/60 p-3">
+        <summary className="cursor-pointer text-xs font-bold text-[#0F1913]">Detailed month report (bookkeeping view)</summary>
+        <div className="pt-3 space-y-6">
       <div className="rounded border bg-amber-50 p-4 text-sm space-y-2"><label>Order creation month (India time): <input type="month" className="border rounded p-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><p>Loaded-view bookkeeping only. Not a full-period report, bank settlement, profit or final tax liability. Demo/test and cancelled orders excluded from the amounts below. Paid status is recorded in the order, not proof of bank credit. Refunds are not netted.</p>{summary.invalid>0&&<p role="alert">{summary.invalid} loaded records have invalid dates or amounts and are excluded.</p>}</div>
       {/* KPI Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -277,6 +435,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+        </div>
+      </details>
     </div>
   );
 };

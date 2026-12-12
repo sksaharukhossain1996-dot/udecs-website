@@ -1,0 +1,38 @@
+{
+  "name": "UDECS for You",
+  "short_name": "UDECS",
+  "description": "Shop kitchen, home, sports and wholesale from UDECS STORE.",
+  "start_url": "/customer-app.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B2340",
+  "theme_color": "#0B2340",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/app/udecs-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/udecs-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/udecs-app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/app/udecs-app-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

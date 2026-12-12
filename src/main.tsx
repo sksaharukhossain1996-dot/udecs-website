@@ -3,18 +3,104 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+// Ek purane tab me agar deploy ke baad koi lazily-loaded file 404 ho jaye to page
+// khaali ho jata tha. Aise case me (aur kisi bhi crash par) ek baar khud reload.
+const RELOAD_FLAG = 'udecs.recoverAt';
+function recoverOnce(reason: string) {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_FLAG) || 0);
+    if (Date.now() - last < 60000) return false;
+    sessionStorage.setItem(RELOAD_FLAG, String(Date.now()));
+  } catch {
+    return false;
+  }
+  const box = document.getElementById('udecs-crash-note');
+  if (box) box.textContent = 'Page refresh ho raha hai... (' + reason + ')';
+  window.setTimeout(() => window.location.reload(), 600);
+  return true;
+}
+
+function showCrashNote() {
+  if (document.getElementById('udecs-crash-note')) return;
+  const d = document.createElement('div');
+  d.id = 'udecs-crash-note';
+  d.style.cssText =
+    'position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;color:#17385b;background:#f7f9fc;z-index:9999;padding:24px;text-align:center';
+  d.textContent = 'This page could not load. Check your internet and tap Reload.';
+  const b = document.createElement('button');
+  b.textContent = 'Reload';
+  b.style.cssText = 'padding:10px 22px;border-radius:8px;border:0;background:#17385b;color:#fff;font:700 14px system-ui,sans-serif';
+  b.onclick = () => window.location.reload();
+  d.appendChild(b);
+  document.body.appendChild(d);
+}
+
+class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    // Purana bundle + naya deploy = chunk 404. Ek reload se theek ho jata hai.
+    if (!recoverOnce('component crash')) showCrashNote();
+    if (import.meta.env.DEV) console.error('UDECS crash:', error);
+  }
+  render() {
+    if (this.state.failed) {
+      return (
+        <div style={{ padding: 32, fontFamily: 'system-ui,sans-serif', color: '#17385b' }}>
+          <h1 style={{ fontSize: 20, fontWeight: 800 }}>This page did not load</h1>
+          <p style={{ fontSize: 14, marginTop: 8 }}>Tap Reload to try again. Your data is safe.</p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{ marginTop: 16, padding: '10px 22px', borderRadius: 8, border: 0, background: '#17385b', color: '#fff', fontWeight: 700 }}
+          >
+            Reload
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+window.addEventListener('error', (event) => {
+  const msg = String((event as ErrorEvent).message || '');
+  if (/dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk/i.test(msg)) recoverOnce('naya code aaya');
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  const msg = String((event as PromiseRejectionEvent).reason?.message || (event as PromiseRejectionEvent).reason || '');
+  if (/dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk/i.test(msg)) recoverOnce('naya code aaya');
+});
+
 const rootElement = document.getElementById('root');
 if (rootElement) {
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-      <App />
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </React.StrictMode>
   );
 }
 
 // PWA: register the offline-shell service worker in production builds only
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  // A page that is already open keeps running the old bundle. When a new worker
+  // takes over, reload once so the new deploy (and the new login) shows up.
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'})
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {});
   });
 }

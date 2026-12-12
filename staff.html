@@ -13,5 +13,39 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+    /* Deploy ke waqt naya HTML purane JS ko maang sakta hai - us beech page khaali
+       na dikhe: 6 second baad khud reload, do koshishon tak, phir Retry button. */
+    (function () {
+      var tries = 0;
+      function note(msg, retry) {
+        var d = document.getElementById('udecs-boot-note');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'udecs-boot-note';
+          d.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;color:#17385b;background:#f7f9fc;z-index:9999;padding:24px;text-align:center';
+          document.body.appendChild(d);
+        }
+        d.textContent = msg;
+        if (retry) {
+          var b = document.createElement('button');
+          b.textContent = 'Reload';
+          b.style.cssText = 'padding:10px 22px;border-radius:8px;border:0;background:#17385b;color:#fff;font:700 14px system-ui,sans-serif';
+          b.onclick = function () { location.reload(); };
+          d.appendChild(b);
+        }
+      }
+      function check() {
+        var root = document.getElementById('root');
+        if (root && root.childElementCount > 0) { var n = document.getElementById('udecs-boot-note'); if (n) n.remove(); return; }
+        tries++;
+        if (tries <= 2) { note('UDECS update ho raha hai, page khud reload ho raha hai...', false); setTimeout(function () { location.reload(); }, 1200); }
+        else { note('Page load nahi hua. Internet check karke Reload dabayein.', true); }
+      }
+      setTimeout(check, 6000);
+      var watch = setInterval(check, 5000);
+      setTimeout(function () { clearInterval(watch); }, 90000);
+    })();
+  </script>
   </body>
 </html>

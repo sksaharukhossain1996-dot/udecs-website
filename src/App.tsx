@@ -21,7 +21,11 @@ import { CartDrawer } from './components/store/CartDrawer';
 import { CheckoutModal } from './components/store/CheckoutModal';
 import { OrderTrackingModal } from './components/store/OrderTrackingModal';
 import { SearchModal } from './components/store/SearchModal';
-import { AdminPortal } from './components/admin/AdminPortal';
+// Boss 5:56 PM (speed): admin/ERP code ko storefront bundle se alag rakha - customer
+// sirf store load karta hai, management code sirf tab aata hai jab admin khulta hai.
+const AdminPortal = React.lazy(() =>
+  import('./components/admin/AdminPortal').then((m) => ({ default: m.AdminPortal })),
+);
 import { WhatsAppAIChat } from './components/common/WhatsAppAIChat';
 import { LiveVoiceModal } from './components/common/LiveVoiceModal';
 import { Product, Order } from './types';
@@ -176,11 +180,19 @@ const StoreContent: React.FC = () => {
         onSelectProduct={(product) => setSelectedProductModal(product)}
       />
 
-      {/* Full Admin & ERP Suite (RBAC, Inventory, GST reports, Attendance, Salary slip generator) */}
-      <AdminPortal
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-      />
+      {/* Full Admin & ERP Suite - alag chunk me load hota hai */}
+      <React.Suspense
+        fallback={
+          <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f7f9fc', color: '#17385b', font: '600 14px system-ui,sans-serif', zIndex: 60 }}>
+            Loading management...
+          </div>
+        }
+      >
+        <AdminPortal
+          isOpen={isAdminOpen}
+          onClose={() => setIsAdminOpen(false)}
+        />
+      </React.Suspense>
 
       {/* WhatsApp AI Customer Support Widget with Voice Switcher */}
       {!productRouteId && <WhatsAppAIChat onOpenVoice={() => setIsVoiceOpen(true)} />}
