@@ -26,7 +26,7 @@ const lockText=(until:number)=>'Bahut zyada galat koshish. '+Math.max(1,Math.cei
 export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleError,initialStep,seed}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle:()=>void;googleBusy:boolean;googleError:string;initialStep?:Step;seed?:{email?:string;password?:string;code?:string;pin?:string}}){
  const[step,setStep]=useState<Step>(initialStep||'login');
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
- const[email,setEmail]=useState(seed?.email||ADMIN_EMAILS[0]||''),[pw,setPw]=useState(seed?.password||'');
+ const[email,setEmail]=useState(seed?.email||ADMIN_EMAILS[1]||ADMIN_EMAILS[0]||''),[pw,setPw]=useState(seed?.password||'');
  const[pin,setPin]=useState(seed?.pin||''),[pin2,setPin2]=useState(seed?.pin||'');
  const[lockedUntil,setLockedUntil]=useState(0);
  const accountEmail=(user?.email||email||'').toLowerCase();
