@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Classic Elite Ultra — "Blue Window" skin for the UDECS management portal.
+   Boss picked Variant A on 12 Dec. Presentation only: this file changes no
+   behaviour, data, permission or API. It is scoped to .premium-admin, which is
+   the full-screen admin portal, so the storefront, staff and customer views are
+   untouched.
+   ========================================================================== */
+
+.premium-admin{
+  --ce-ink:#12304C;
+  --ce-muted:#41586F;
+  --ce-line:#A9B8C9;
+  --ce-soft:#DCE4EE;
+  --ce-panel:#FFFFFF;
+  --ce-shell:#EDF1F7;
+  --ce-navy:#173E68;
+  --ce-gold:#C8952F;
+  background:radial-gradient(120% 90% at 50% -10%,#3C7EC0 0%,#2A5F97 45%,#173E68 100%) !important;
+}
+
+/* ---------- the window ---------- */
+.premium-admin .classic-win{
+  display:flex;flex-direction:column;flex:1;min-width:0;margin:12px;
+  border:1px solid #0B2A4A;border-radius:6px;overflow:hidden;background:var(--ce-shell);
+  box-shadow:0 26px 60px -22px #05131fcc,0 1px 0 #ffffff59 inset;
+}
+.premium-admin .classic-shell{display:flex;flex:1;min-height:0;min-width:0}
+
+/* ---------- title bar ---------- */
+.premium-admin .classic-titlebar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  height:34px;padding:0 8px 0 10px;flex:none;
+  background:linear-gradient(180deg,#2C5F96,#173E68);color:#fff;border-bottom:2px solid var(--ce-gold);
+}
+.premium-admin .classic-titlebar .ct{
+  display:flex;align-items:center;gap:9px;min-width:0;
+  font-family:'Archivo',system-ui,sans-serif;font-weight:800;font-size:12.5px;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.premium-admin .classic-titlebar .ct img{width:17px;height:17px;border-radius:3px;background:#fff;padding:1px;flex:none}
+.premium-admin .classic-titlebar .cb{display:flex;gap:4px;flex:none}
+.premium-admin .classic-titlebar .cb button{
+  width:24px;height:20px;display:grid;place-items:center;border-radius:2px;cursor:pointer;
+  background:linear-gradient(180deg,#4A7EB4,#2A5A8C);border:1px solid #0E2C4B;color:#fff;font-size:10px;line-height:1;
+}
+.premium-admin .classic-titlebar .cb button:hover{background:linear-gradient(180deg,#5C90C6,#34689C)}
+
+/* ---------- menu bar ---------- */
+.premium-admin .classic-menubar{
+  display:flex;align-items:center;gap:2px;height:28px;padding:0 8px;flex:none;overflow-x:auto;
+  background:#E4EAF2;border-bottom:1px solid #B9C6D6;color:#1E3A5A;
+  scrollbar-width:none;
+}
+.premium-admin .classic-menubar::-webkit-scrollbar{display:none}
+.premium-admin .classic-menubar button{
+  font-family:inherit;font-size:12px;font-weight:600;color:#1E3A5A;background:none;border:0;
+  padding:3px 9px;border-radius:2px;cursor:pointer;white-space:nowrap;
+}
+.premium-admin .classic-menubar button:hover{background:#2F6BA8;color:#fff}
+.premium-admin .classic-menubar button.on{background:linear-gradient(180deg,#2F6BA8,#1B4A7C);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
+.premium-admin .classic-menubar .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding-left:12px;white-space:nowrap}
+
+/* ---------- status bar ---------- */
+.premium-admin .classic-statusbar{
+  display:flex;align-items:center;gap:16px;height:24px;padding:0 11px;flex:none;
+  background:#DCE4EE;border-top:1px solid #B9C6D6;color:#41586F;font-size:10.5px;white-space:nowrap;overflow:hidden;
+}
+.premium-admin .classic-statusbar .cs-r{margin-left:auto;display:flex;gap:14px}
+
+/* ---------- top bar + content ---------- */
+.premium-admin .admin-topbar{
+  background:linear-gradient(180deg,#F7FAFD,#E9EFF7) !important;
+  border-bottom:1px solid #B9C6D6 !important;
+  box-shadow:inset 0 1px 0 #ffffff !important;
+}
+.premium-admin .admin-content{
+  background:var(--ce-shell) !important;
+  padding:14px 16px 20px;
+}
+
+/* ---------- classic tables ---------- */
+.premium-admin .admin-content table{border-collapse:collapse}
+.premium-admin .admin-content thead th{
+  background:#F1F5FA;color:#5A7089;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  font-weight:800;border-bottom:1px solid #C6D1DE;
+}
+.premium-admin .admin-content tbody td{border-top:1px solid #E2E9F1}
+.premium-admin .admin-content tbody tr:hover{background:#F7FAFD}
+
+/* ---------- classic form controls ---------- */
+.premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
+.premium-admin .admin-content select,
+.premium-admin .admin-content textarea{
+  border:1px solid var(--ce-line) !important;
+  border-radius:3px !important;
+  background:#fff !important;
+  box-shadow:inset 1px 1px 0 #0b23400f;
+}
+.premium-admin .admin-content input:focus,
+.premium-admin .admin-content select:focus,
+.premium-admin .admin-content textarea:focus{
+  outline:none;border-color:#2F6BA8 !important;box-shadow:0 0 0 2px #2f6ba833;
+}
+.premium-admin .admin-content h1,
+.premium-admin .admin-content h2,
+.premium-admin .admin-content h3{
+  font-family:'Archivo',system-ui,sans-serif;letter-spacing:-.01em;color:var(--ce-ink);
+}
+
+/* ---------- palette remap: the portal's old cream/olive utility colours ----------
+   The admin components carry literal Tailwind colours. Remapping the same few
+   literals here re-skins every tab at once, without editing component files. */
+.premium-admin [class*="text-[#0F1913]"]{color:#12304C !important}
+.premium-admin [class*="text-[#565F52]"]{color:#41586F !important}
+.premium-admin [class*="text-[#A87C1F]"]{color:#8A6A12 !important}
+.premium-admin [class*="text-[#182620]"]{color:#173E68 !important}
+.premium-admin [class*="text-[#3C6656]"]{color:#2F6BA8 !important}
+.premium-admin [class*="text-[#8C9385]"]{color:#6B7C90 !important}
+.premium-admin [class*="text-[#CC9A2E]"]{color:#B07E1C !important}
+
+.premium-admin [class*="bg-[#FBFAF5]"]{background-color:#FFFFFF !important}
+.premium-admin [class*="bg-[#F4F6EE]"]{background-color:#EDF1F7 !important}
+.premium-admin [class*="bg-[#EEF0E7]"]{background-color:#EDF1F7 !important}
+.premium-admin [class*="bg-[#E4E8D9]"]{background-color:#DCE4EE !important}
+.premium-admin [class*="bg-[#182620]"]{background-color:#173E68 !important}
+.premium-admin [class*="bg-[#3C6656]"]{background-color:#2F6BA8 !important}
+.premium-admin [class*="bg-[#CBCFB9]"]{background-color:#DCE4EE !important}
+
+.premium-admin [class*="border-[#CBCFB9]"]{border-color:#A9B8C9 !important}
+.premium-admin [class*="border-[#B9BFAE]"]{border-color:#B9C6D6 !important}
+.premium-admin [class*="border-[#182620]"]{border-color:#173E68 !important}
+.premium-admin [class*="border-[#0F1913]"]{border-color:#12304C !important}
+
+.premium-admin [class*="hover:bg-[#E4E8D9]"]:hover{background-color:#D2DEEB !important}
+.premium-admin [class*="hover:bg-[#d8dcce]"]:hover{background-color:#D2DEEB !important}
+
+/* ---------- small screens: the window fills the screen ---------- */
+@media (max-width: 900px){
+  .premium-admin .classic-win{margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+  .premium-admin .admin-content{padding:10px 10px 16px}
+  .premium-admin .classic-menubar .cm-right{display:none}
+}
+
+@media print{
+  .premium-admin .classic-titlebar,
+  .premium-admin .classic-menubar,
+  .premium-admin .classic-statusbar{display:none !important}
+  .premium-admin .classic-win{margin:0;border:0;box-shadow:none}
+  .premium-admin{background:#fff !important}
+}

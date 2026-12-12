@@ -2,6 +2,27 @@ import {PageExport,PAGE_EXPORT_TABS} from '../../lib/PageExport';
 import {ServiceLeads} from '../../service-leads/ServiceLeads';
 import {ListImport} from '../../import-stage/ListImport';
 import "../../import-stage/import.css";
+import "./classic-elite.css";
+
+/* Classic Elite Ultra (Boss picked Variant A on 12 Dec): menu bar shortcuts and
+   the title-bar label. These only open tabs that already exist and are visible. */
+const CLASSIC_MENU: { tab: AdminTab; label: string }[] = [
+  { tab: 'overview', label: 'Overview' },
+  { tab: 'orders', label: 'Orders' },
+  { tab: 'product_listing', label: 'Product Listing' },
+  { tab: 'inventory', label: 'Inventory' },
+  { tab: 'gst', label: 'GST Reports' },
+  { tab: 'customers', label: 'Customers' },
+  { tab: 'settings', label: 'Settings' },
+];
+const CLASSIC_TAB_LABEL: Record<string, string> = {
+  overview: 'Overview', orders: 'Orders', product_listing: 'Product Listing', inventory: 'Inventory',
+  gst: 'GST Reports', customers: 'Customers', settings: 'Settings', website_control: 'Website Settings',
+  whatsapp_automation: 'WhatsApp Hub', erp: 'ERP — Inventory & Finance', crm: 'CRM — Customers',
+  hr: 'HR & Payroll', rfq: 'RFQ Inbox', b2b_quotation: 'B2B Quotation', stock_update: 'Stock Update',
+  investors: 'Investors', service_leads: 'Service Leads', collaboration: 'Collaboration', gmail: 'Gmail',
+  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub',
+};
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
 import {DesktopOwnerLogin} from './DesktopOwnerLogin';
@@ -197,7 +218,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
   // Logged-in full ERP View
   return (
-    <ManagementBackContext.Provider value={registerBack}><div className="premium-admin fixed inset-0 z-50 bg-[#F4F6EE] flex overflow-hidden animate-fadeIn">
+    <ManagementBackContext.Provider value={registerBack}><div className="premium-admin fixed inset-0 z-50 flex overflow-hidden animate-fadeIn">
+      <div className="classic-win">
+      {/* Classic Elite Ultra title bar */}
+      <div className="classic-titlebar">
+        <div className="ct"><img src="/app-logo.png" alt="" />UDECS Management — {CLASSIC_TAB_LABEL[currentTab] || 'Dashboard'}</div>
+        <div className="cb">
+          <button type="button" title="Return to storefront" aria-label="Return to storefront" onClick={() => { if (allowLeave()) onClose(); }}>▭</button>
+          <button type="button" title="Close this view" aria-label="Close this view" onClick={closeView}>✕</button>
+        </div>
+      </div>
+      {/* Classic menu bar: every item opens a tab that already exists */}
+      <div className="classic-menubar" role="menubar" aria-label="Management menu">
+        {CLASSIC_MENU.filter(item => !isManagementTabHidden(item.tab)).map(item => (
+          <button key={item.tab} type="button" role="menuitem" className={currentTab === item.tab ? 'on' : ''} onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
+        ))}
+        <span className="cm-right">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}</span>
+      </div>
+      <div className="classic-shell">
       {/* Sidebar */}
       <AdminSidebar
         currentTab={currentTab}
@@ -312,6 +350,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'audit' && <AdminAudit />}
           {currentTab === 'settings' && <AdminSettings />}
         </div></main>
+      </div>
+      </div>
+      {/* Classic status bar */}
+      <div className="classic-statusbar">
+        <span>Ready</span>
+        <span>{products.length} products loaded</span>
+        <span>{CLASSIC_TAB_LABEL[currentTab] || 'Management'}</span>
+        <span className="cs-r"><span>UDECS ERP</span><span>{new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} IST</span></span>
+      </div>
       </div>
     </div></ManagementBackContext.Provider>
   );
