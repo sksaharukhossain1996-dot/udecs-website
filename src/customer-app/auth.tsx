@@ -119,7 +119,7 @@ function SignUp({onBack,onCode}:{onBack:()=>void;onCode:()=>void}){
   if(!mailOk(email))return setErr('Enter your Gmail address for the code.');
   setBusy(true);
   try{
-   if(channel==='gmail')await post('/api/auth/em-otp/start',{email:email.trim()});
+   if(channel==='gmail')await post('/api/auth/em-otp/start',{email:email.trim(),phone:e164(phone),name:name.trim()});
    else await post('/api/auth/wa-otp/start',{phone:e164(phone)});
    try{sessionStorage.setItem('udecs_signup',JSON.stringify({name:name.trim(),phone:e164(phone),email:email.trim(),channel}))}catch{}
    onCode();
@@ -168,7 +168,7 @@ function CodeStep({onBack,onVerified}:{onBack:()=>void;onVerified:(next:'passwor
   setErr('');setBusy(true);
   try{
    if(info?.channel==='whatsapp')await post('/api/auth/wa-otp/start',{phone:info.phone});
-   else await post('/api/auth/em-otp/start',{email:info?.email});
+   else await post('/api/auth/em-otp/start',{email:info?.email,phone:info?.phone,name:info?.name});
    setResendAt(Date.now()+OTP_RESEND_MS);setWait(60);setCode('');
   }catch(e:any){setErr(e?.message||'The code could not be sent again.')}finally{setBusy(false)}
  };

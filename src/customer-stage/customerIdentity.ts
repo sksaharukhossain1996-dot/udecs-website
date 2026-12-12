@@ -16,7 +16,13 @@ export async function customerSignIn(){
 }
 export async function customerSignOut(){await signOut(customerAuth);}
 
-export const watchCustomerIdentity=(callback:Parameters<typeof onAuthStateChanged>[1])=>onAuthStateChanged(customerAuth,async(u)=>{if(u){try{await u.reload();if(u.emailVerified)await u.getIdToken(true);}catch{}}(callback as (u:import('firebase/auth').User|null)=>void)(customerAuth.currentUser);});
+// Tells the order service a new account exists so the WhatsApp and email welcome go
+// out once. Safe on every sign-in: the server ignores accounts older than a day and
+// never sends the same welcome twice.
+async function claimWelcome(user:import('firebase/auth').User){
+ try{const token=await user.getIdToken();await fetch(ORDER_ORIGIN+'/api/auth/welcome/claim',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}'});}catch{}
+}
+export const watchCustomerIdentity=(callback:Parameters<typeof onAuthStateChanged>[1])=>onAuthStateChanged(customerAuth,async(u)=>{if(u){try{await u.reload();if(u.emailVerified)await u.getIdToken(true);}catch{}void claimWelcome(u);}(callback as (u:import('firebase/auth').User|null)=>void)(customerAuth.currentUser);});
 
 export const isCustomerEmailLink=()=>isSignInWithEmailLink(customerAuth,window.location.href);
 export async function sendCustomerEmailLink(email:string){
@@ -103,10 +109,13 @@ export async function customerRefreshUser(){
 
 // Email OTP sign-in: the order service emails a 6-digit code from otp@udecs.store
 // and returns a Firebase custom token after it verifies. Free, capped per day.
-export async function customerEmailOtpStart(email:string){
+export async function customerEmailOtpStart(email:string,phone?:string,name?:string){
  const value=email.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value))throw Error('Enter your email address.');
- const r=await fetch(ORDER_ORIGIN+'/api/auth/em-otp/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:value})});
+ const extra:Record<string,string>={};
+ if(phone&&/^\+[1-9][0-9]{6,14}$/.test(phone.trim()))extra.phone=phone.trim();
+ if(name&&name.trim())extra.name=name.trim().slice(0,60);
+ const r=await fetch(ORDER_ORIGIN+'/api/auth/em-otp/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:value,...extra})});
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw Error(typeof d?.error==='string'?d.error:'The code could not be emailed. Try the WhatsApp code instead.');
 }
