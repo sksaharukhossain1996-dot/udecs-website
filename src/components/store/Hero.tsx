@@ -67,7 +67,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </div>
 
             <div className="udecs-app-dl" role="region" aria-label="Download the UDECS for You app">
-              <img src="/6-udecs-app-logo.jpg" alt="" width="56" height="56" className="udecs-app-dl-icon" />
+              <img src="/udecs-app-icon-2026.jpg" alt="" width="56" height="56" className="udecs-app-dl-icon" onError={(e)=>{const el=e.currentTarget;if(el.dataset.fallback!=="1"){el.dataset.fallback="1";el.src="/UDECS_Logo_Premium_Transparent.png";}}} />
               <div className="udecs-app-dl-text">
                 <strong>Get the UDECS for You app</strong>
                 <span>Shop faster, track orders and keep your saved details on your phone.</span>
@@ -80,7 +80,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
 
 
           </div>
-          <div className="glossy-brand-feature"><a href="/customer-app.html" aria-label="Open the UDECS for You shopping app" title="Open UDECS for You app" style={{display:'block'}}><img src="/6-udecs-app-logo.jpg" alt="UDECS for You app icon" width="320" height="320" /></a></div>
+          <div className="glossy-brand-feature"><a href="/customer-app.html" aria-label="Open the UDECS for You shopping app" title="Open UDECS for You app" style={{display:'block'}}><img src="/udecs-app-icon-2026.jpg" alt="UDECS for You app icon" width="320" height="320" onError={(e)=>{const el=e.currentTarget;if(el.dataset.fallback!=="1"){el.dataset.fallback="1";el.src="/UDECS_Logo_Premium_Transparent.png";}}} /></a></div>
         </div>
         <div className="sky-trust" role="list">
           <div role="listitem"><b>GST bill</b><span>with every order</span></div>
