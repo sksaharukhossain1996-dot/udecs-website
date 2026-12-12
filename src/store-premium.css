@@ -116,3 +116,13 @@ html.premium-store body .pv-hero .art-c{background:linear-gradient(150deg,rgba(2
 html.premium-store body .pv-hero .pv-hero-cta{background:#E8730A !important;color:#fff !important}
 html.premium-store body .pv-hero .pv-hero-cta:hover{background:#C55E06 !important}
 html.premium-store body .pv-hero .pv-hero-eyebrow{border-color:rgba(232,115,10,.55) !important;background:rgba(232,115,10,.14) !important}
+
+/* Boss 12 Dec 23:22: old hero copy + 3D cart image go, the app-download banner
+   and the 4-card trust strip stay exactly where they were. */
+html.premium-store body .pv-old-hero{display:block !important;padding:16px 0 0 !important;border-bottom:0 !important;background:none !important}
+html.premium-store body .pv-old-hero > div{max-width:1240px !important;margin:0 auto !important;padding:0 16px !important}
+html.premium-store body .pv-old-hero .glossy-hero-layout{grid-template-columns:1fr !important;gap:0 !important}
+html.premium-store body .pv-old-hero .glossy-hero-layout > div.max-w-3xl > *{display:none !important}
+html.premium-store body .pv-old-hero .glossy-hero-layout > div.max-w-3xl > .udecs-app-dl{display:flex !important}
+html.premium-store body .pv-old-hero .glossy-brand-feature{display:none !important}
+html.premium-store body .pv-old-hero .sky-trust{margin:14px 0 0 !important}
