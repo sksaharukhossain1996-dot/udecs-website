@@ -9,6 +9,12 @@ import {ORDER_SERVICE_ORIGIN}from'../../customer-stage/orderRuntime';
 // ones the customer app already uses, so nothing new is stored and no rules change.
 const OTP_KEY='udecs.admin.otpAt';
 const SKIP_KEY='udecs.admin.pinSkipped';
+// Boss 13:00: agli baar seedha 4-digit PIN se unlock. Device par sirf owner email
+// yaad rehti hai (koi secret nahi); PIN server par hash hota hai.
+const PIN_EMAIL_KEY='udecs.admin.pinEmail';
+const readPinEmail=()=>{try{return String(localStorage.getItem(PIN_EMAIL_KEY)||'').toLowerCase();}catch{return '';}};
+const markPinEmail=(e:string)=>{try{if(e)localStorage.setItem(PIN_EMAIL_KEY,String(e).toLowerCase());}catch{}};
+const clearPinEmail=()=>{try{localStorage.removeItem(PIN_EMAIL_KEY);}catch{}};
 const OTP_WINDOW_MS=12*60*60*1000;
 type Step='login'|'otp'|'pin'|'unlock';
 const readOtp=(uid:string)=>{try{const v=JSON.parse(sessionStorage.getItem(OTP_KEY)||'null');return !!v&&v.uid===uid&&Date.now()-Number(v.at)<OTP_WINDOW_MS;}catch{return false;}};
@@ -39,16 +45,23 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
   finally{setBusy(false);}
  },[call]);
  useEffect(()=>{
-  if(!user){setStep('login');return;}
+  if(!user){
+   const saved=readPinEmail();
+   if(saved){setEmail(saved);setStep('unlock');return;}
+   setStep('login');return;
+  }
   const uid=user.uid;
-  if(readOtp(uid)){(async()=>{try{const token=await auth.currentUser?.getIdToken();const d=await call('/api/auth/pin/status',{},token);if(d?.hasPin){onPass();return;}}catch{}setStep('pin');})();return;}
-  setStep('unlock');
+  markPinEmail(user.email||email);
   (async()=>{
+   let hasPin=false;
    try{
     const token=await auth.currentUser?.getIdToken();
     const d=await call('/api/auth/pin/status',{},token);
-    if(!d?.hasPin)setStep('otp');
-   }catch{setStep('otp');}
+    hasPin=!!d?.hasPin;
+   }catch{}
+   // PIN ho to har gate-open par PIN hi (12h OTP bypass hata diya).
+   if(hasPin){setStep('unlock');return;}
+   setStep(readOtp(uid)?'pin':'otp');
   })();
  },[user?.uid]);
  async function passwordLogin(e:React.FormEvent){
@@ -67,6 +80,7 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
   try{
    await call('/api/auth/em-otp/verify',{email:accountEmail,code:code.trim()});
    if(user)markOtp(user.uid);
+   markPinEmail(accountEmail);
    setCode('');
    try{const token=await auth.currentUser?.getIdToken();const d=await call('/api/auth/pin/status',{},token);if(d?.hasPin){onPass();return;}}catch{}
    setStep('pin');
@@ -79,7 +93,7 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
   if(pin.length!==4)return setErr('4 digit PIN daalein.');
   if(pin!==pin2)return setErr('Dono PIN same nahi hain.');
   setBusy(true);
-  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);setPin('');setPin2('');onPass();}
+  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinEmail(accountEmail);setPin('');setPin2('');onPass();}
   catch(e:any){setErr(e?.message||'PIN save nahi hua.');}
   finally{setBusy(false);}
  }
@@ -90,8 +104,15 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
    if(!d?.token)throw Error('PIN login did not return a session.');
    await signInWithCustomToken(auth,d.token);
    if(auth.currentUser)markOtp(auth.currentUser.uid);
+   markPinEmail(accountEmail);
    onPass();
-  }catch(e:any){setPin('');setErr(e?.message||'PIN did not match.');}
+  }catch(e:any){
+   setPin('');
+   const m=String(e?.message||'PIN did not match.');
+   setErr(m);
+   // PIN off ho gaya (5 galat) ya set hi nahi hai: poora login + OTP dobara.
+   if(/No PIN is set|switched off/i.test(m)){clearPinEmail();setStep('login');}
+  }
   finally{setBusy(false);}
  }
  const digits=(v:string,n:number)=>v.replace(/\D/g,'').slice(0,n);
@@ -137,7 +158,7 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
     <label className="block text-sm">4-digit PIN<input className={input+' tracking-[0.6em] text-center text-xl'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <button className={primary} style={primaryBg} disabled={busy||pin.length!==4}>{busy?'Checking...':'Unlock'}</button>
     <button type="button" className={ghost} disabled={busy} onClick={()=>void sendCode(accountEmail)}>Email code bhejo (PIN bhool gaye)</button>
-    <button type="button" className="text-xs text-[#33587A] underline w-full" disabled={busy} onClick={async()=>{await signOut(auth);setStep('login');}}>Doosre account se sign in</button>
+    <button type="button" className="text-xs text-[#33587A] underline w-full" disabled={busy} onClick={async()=>{clearPinEmail();await signOut(auth);setStep('login');}}>Doosre account se sign in</button>
    </form>}
   </div>
  </div>;
