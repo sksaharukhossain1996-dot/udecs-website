@@ -23,7 +23,7 @@ export function AdminProductListings(){
  const {firebaseUser,company}=useStore();
  const [form,setForm]=useState<ListingInput>(empty),[items,setItems]=useState<Product[]>([]),[loaded,setLoaded]=useState(false),[message,setMessage]=useState('Loading live products...'),[busy,setBusy]=useState(false),[review,setReview]=useState<Product|null>(null),[remove,setRemove]=useState<Product|null>(null),[edit,setEdit]=useState<Product|null>(null),[originals,setOriginals]=useState<string[]>([]);
  const [mode,setMode]=useState<Mode>('list');
- const [query,setQuery]=useState(''),[category,setCategory]=useState('all'),[statusFilter,setStatusFilter]=useState('all'),[stockFilter,setStockFilter]=useState('all'),[sortBy,setSortBy]=useState('name'),[pageSize,setPageSize]=useState(25),[page,setPage]=useState(1);
+ const [query,setQuery]=useState(''),[category,setCategory]=useState('all'),[statusFilter,setStatusFilter]=useState('all'),[supplier,setSupplier]=useState('own'),[stockFilter,setStockFilter]=useState('all'),[sortBy,setSortBy]=useState('name'),[pageSize,setPageSize]=useState(25),[page,setPage]=useState(1);
  const [importRows,setImportRows]=useState<ImportRow[]|null>(null),[importNote,setImportNote]=useState(''),[importProgress,setImportProgress]=useState(''),[importResult,setImportResult]=useState<{created:number;failed:number;rows:{line:number;sku:string;ok:boolean;error?:string}[]}|null>(null);
  const attempt=useRef('OWNER_'+crypto.randomUUID().replaceAll('-',''));const locked=useRef(false);const reviewedOwner=useRef('');
  useLocalBack(!!review||!!remove,'Back to product listing',()=>{if(busy)return;if(remove){setRemove(null);return}setReview(null)});
@@ -37,16 +37,19 @@ export function AdminProductListings(){
  async function toggleStatus(p:Product){const next=listingState(p)==='draft'?'active':'draft';if(busy)return;setBusy(true);try{await setOwnerListingStatus(p,next);setMessage(next==='draft'?'Draft saved - hidden from udecs.store: '+p.name:'Active saved - live on udecs.store: '+p.name);}catch(err:any){setMessage('Status not changed: '+(err?.message||err));}finally{setBusy(false);}}
  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();const rows=items.filter(p=>{
    if(category!=='all'&&p.category!==category)return false;
+   if(supplier==='own'&&p.supplier==='rajkot')return false;
+   if(supplier==='rajkot'&&p.supplier!=='rajkot')return false;
    const state=listingState(p);if(statusFilter!=='all'&&state!==statusFilter)return false;
    if(stockFilter==='out'&&!(p.stock<=0))return false;
    if(stockFilter==='low'&&!(p.stock>0&&p.stock<=(p.minStockAlert||5)))return false;
    if(stockFilter==='in'&&!(p.stock>(p.minStockAlert||5)))return false;
    if(!q)return true;return (p.name+' '+p.sku+' '+(p.hsn||'')).toLowerCase().includes(q);});
-  return [...rows].sort((a,b)=>{switch(sortBy){case 'price-asc':return a.price-b.price;case 'price-desc':return b.price-a.price;case 'stock-asc':return a.stock-b.stock;case 'stock-desc':return b.stock-a.stock;case 'updated':return String((b as any).updatedAt||'').localeCompare(String((a as any).updatedAt||''));default:return a.name.localeCompare(b.name);}});},[items,query,category,statusFilter,stockFilter,sortBy]);
+  return [...rows].sort((a,b)=>{switch(sortBy){case 'price-asc':return a.price-b.price;case 'price-desc':return b.price-a.price;case 'stock-asc':return a.stock-b.stock;case 'stock-desc':return b.stock-a.stock;case 'updated':return String((b as any).updatedAt||'').localeCompare(String((a as any).updatedAt||''));default:return a.name.localeCompare(b.name);}});},[items,query,category,statusFilter,stockFilter,sortBy,supplier]);
  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
  const current=Math.min(page,pageCount);
  const pageRows=filtered.slice((current-1)*pageSize,current*pageSize);
  const counts={all:items.length,active:items.filter(p=>listingState(p)==='active').length,draft:items.filter(p=>listingState(p)==='draft').length,archived:items.filter(p=>listingState(p)==='archived').length};
+ const supplierCounts={own:items.filter(p=>p.supplier!=='rajkot').length,rajkot:items.filter(p=>p.supplier==='rajkot').length};
  const disabled=busy||!owner||!loaded;
  async function importFile(e:React.ChangeEvent<HTMLInputElement>){const file=e.target.files?.[0];e.target.value='';if(!file)return;setImportResult(null);setImportProgress('');try{const text=await file.text();const parsed=readImportCsv(text,items.map(p=>p.sku||''));setImportRows(parsed.rows);setImportNote(`File padha: ${parsed.valid} row valid, ${parsed.invalid} row me error.`);}catch(err:any){setImportRows(null);setImportNote(err?.message||String(err));}}
  async function runImport(){if(!importRows||busy)return;const ready=importRows.filter(r=>r.product);if(!ready.length)return;if(!confirm(`${ready.length} naye products Firestore me likhe jayenge. Existing SKUs overwrite nahi honge. Aage badhein?`))return;setBusy(true);setImportProgress(`0 / ${ready.length}`);try{const result=await importOwnerListings(importRows,(done,total)=>setImportProgress(`${done} / ${total}`));setImportResult({created:result.created,failed:result.failed,rows:result.outcomes});setImportRows(null);setMessage(`Import complete: ${result.created} created, ${result.failed} failed.`);}catch(err:any){setMessage('Import not confirmed: '+(err?.message||err));}finally{setBusy(false);setImportProgress('');}}
@@ -59,8 +62,8 @@ export function AdminProductListings(){
    {([['list','Product list'],['add','Add product'],['import','CSV import/export']] as const).map(([k,label])=><button key={k} onClick={()=>setMode(k)} className={(mode===k?'bg-[#183758] text-white':'bg-white border')+' px-4 py-2 rounded-lg font-semibold'}>{label}</button>)}
   </div>
 
-  {mode==='list'&&<ProductListPanel rows={pageRows} total={filtered.length} counts={counts} filters={{query,category,status:statusFilter,stock:stockFilter,sortBy,pageSize}}
-   onChange={patch=>{if(patch.query!==undefined)setQuery(patch.query);if(patch.category!==undefined)setCategory(patch.category);if(patch.status!==undefined)setStatusFilter(patch.status);if(patch.stock!==undefined)setStockFilter(patch.stock);if(patch.sortBy!==undefined)setSortBy(patch.sortBy);if(patch.pageSize!==undefined)setPageSize(patch.pageSize);setPage(1);}}
+  {mode==='list'&&<ProductListPanel rows={pageRows} total={filtered.length} counts={counts} supplierCounts={supplierCounts} filters={{query,category,status:statusFilter,stock:stockFilter,supplier,sortBy,pageSize}}
+   onChange={patch=>{if(patch.query!==undefined)setQuery(patch.query);if(patch.category!==undefined)setCategory(patch.category);if(patch.status!==undefined)setStatusFilter(patch.status);if(patch.stock!==undefined)setStockFilter(patch.stock);if(patch.supplier!==undefined)setSupplier(patch.supplier);if(patch.sortBy!==undefined)setSortBy(patch.sortBy);if(patch.pageSize!==undefined)setPageSize(patch.pageSize);setPage(1);}}
    page={current} pageCount={pageCount} start={pageRows.length?(current-1)*pageSize+1:0} end={(current-1)*pageSize+pageRows.length} onPage={setPage}
    onEdit={p=>setEdit(p)} onToggle={p=>void toggleStatus(p)} onDelete={p=>setRemove(p)} disabled={disabled} loaded={loaded}
    onCsv={()=>downloadCsv('UDECS-products-'+new Date().toISOString().slice(0,10)+'.csv',toCsv(filtered))}

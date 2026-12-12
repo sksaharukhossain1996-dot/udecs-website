@@ -19,13 +19,13 @@ const items:Product[]=[
  p({name:'Heavy Duty Tool Kit 40 pcs',sku:'IND-TKT-40',price:1299,stock:12,category:'industrial',originalPrice:1599,listingStatus:'active'}),
  p({name:'Old Stock - Plastic Hanger Set',sku:'KIT-HNG-OLD',price:99,stock:5,category:'kitchen',hidden:true,listingStatus:'active'})];
 const counts={all:items.length,active:items.filter(x=>!x.hidden&&x.listingStatus!=='draft').length,draft:items.filter(x=>x.listingStatus==='draft'&&!x.hidden).length,archived:items.filter(x=>x.hidden).length};
-const filters={query:'',category:'all',status:'all',stock:'all',sortBy:'name',pageSize:25};
+const filters={query:'',category:'all',status:'all',stock:'all',supplier:'own',sortBy:'name',pageSize:25};
 const noop=()=>{};
 const editProduct=items[1];
 const editForm=editInputFor(editProduct);
 export function render(){
- const list=renderToStaticMarkup(<ProductListPanel rows={items} total={items.length} counts={counts} filters={filters} onChange={noop} page={1} pageCount={1} start={1} end={items.length} onPage={noop} onEdit={noop} onToggle={noop} onDelete={noop} disabled={false} loaded onCsv={noop} onPdf={noop} onXlsx={noop}/>);
- const draftOnly=renderToStaticMarkup(<ProductListPanel rows={items.filter(x=>x.listingStatus==='draft'&&!x.hidden)} total={counts.draft} counts={counts} filters={{...filters,status:'draft',query:'',sortBy:'stock-asc'}} onChange={noop} page={1} pageCount={1} start={1} end={counts.draft} onPage={noop} onEdit={noop} onToggle={noop} onDelete={noop} disabled={false} loaded onCsv={noop} onPdf={noop} onXlsx={noop}/>);
+ const list=renderToStaticMarkup(<ProductListPanel rows={items} total={items.length} counts={counts} supplierCounts={{own:items.length,rajkot:920}} filters={filters} onChange={noop} page={1} pageCount={1} start={1} end={items.length} onPage={noop} onEdit={noop} onToggle={noop} onDelete={noop} disabled={false} loaded onCsv={noop} onPdf={noop} onXlsx={noop}/>);
+ const draftOnly=renderToStaticMarkup(<ProductListPanel rows={items.filter(x=>x.listingStatus==='draft'&&!x.hidden)} total={counts.draft} counts={counts} supplierCounts={{own:items.length,rajkot:920}} filters={{...filters,status:'draft',query:'',sortBy:'stock-asc'}} onChange={noop} page={1} pageCount={1} start={1} end={counts.draft} onPage={noop} onEdit={noop} onToggle={noop} onDelete={noop} disabled={false} loaded onCsv={noop} onPdf={noop} onXlsx={noop}/>);
  const edit=renderToStaticMarkup(<ProductEditForm product={editProduct} form={{...editForm,photos:[photo('FRONT','#183758'),photo('BACK','#2f6f4f'),photo('SIDE','#8a5a1f')]}} set={noop} photos={[photo('FRONT','#183758'),photo('BACK','#2f6f4f'),photo('SIDE','#8a5a1f')]} onAddPhotos={noop} onMove={noop} onRemove={noop} busy={false} attempted={false} error='' photoNote='' dirty inline/>);
  const importPreview=`
  <div class="bg-white rounded-xl border p-4 sm:p-5 space-y-4">
