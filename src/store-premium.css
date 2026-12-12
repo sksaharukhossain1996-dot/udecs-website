@@ -350,7 +350,8 @@ html.premium-store #products .store-more:not(:disabled):hover{background:var(--s
 
 /* Product tiles: one theme border on every tile - grid, search, cart - with the
    same box so widths and heights do not move. */
-html.premium-store .visual-store #products .grid>div.group{border-color:#d7e1ee !important;border-radius:14px}
+html.premium-store body .visual-store #products .grid>div[class*="cursor-pointer"][class*="group"]{border:1px solid #d7e1ee !important;border-radius:14px}
+html.premium-store body .visual-store #products .grid>div[class*="cursor-pointer"][class*="group"]:hover{border-color:#f08b30 !important;box-shadow:0 10px 24px -12px #12233f40}
 html.premium-store .visual-store #products .grid>div.group:hover{border-color:var(--store-orange) !important}
 html.premium-store .visual-store #products .grid>div.group>div>.aspect-square{border:1px solid #E3E7ED}
 html.premium-store .store-cart .store-cart-item{border:1px solid #d7e1ee;border-radius:14px}
