@@ -39,10 +39,12 @@
         var root = document.getElementById('root');
         if (root && root.childElementCount > 0) { var n = document.getElementById('udecs-boot-note'); if (n) n.remove(); return; }
         tries++;
-        if (tries <= 2) { note('UDECS update ho raha hai, page khud reload ho raha hai...', false); setTimeout(function () { location.reload(); }, 1200); setTimeout(check, 9000); }
+        if (tries <= 2) { note('UDECS update ho raha hai, page khud reload ho raha hai...', false); setTimeout(function () { location.reload(); }, 1200); }
         else { note('Page load nahi hua. Internet check karke Reload dabayein.', true); }
       }
       setTimeout(check, 6000);
+      var watch = setInterval(check, 5000);
+      setTimeout(function () { clearInterval(watch); }, 90000);
     })();
   </script>
   </body>
