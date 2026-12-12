@@ -183,19 +183,23 @@ const StoreContent: React.FC = () => {
         onSelectProduct={(product) => setSelectedProductModal(product)}
       />
 
-      {/* Full Admin & ERP Suite - alag chunk me load hota hai */}
-      <React.Suspense
-        fallback={
-          <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f7f9fc', color: '#17385b', font: '600 14px system-ui,sans-serif', zIndex: 60 }}>
-            Loading management...
-          </div>
-        }
-      >
-        <AdminPortal
-          isOpen={isAdminOpen}
-          onClose={() => setIsAdminOpen(false)}
-        />
-      </React.Suspense>
+      {/* Full Admin & ERP Suite - alag chunk me load hota hai, aur sirf admin khulne par.
+          Pehle yeh hamesha mount hota tha, to har customer ko page load par full-screen
+          "Loading management..." overlay dikhta tha. */}
+      {isAdminOpen && (
+        <React.Suspense
+          fallback={
+            <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f7f9fc', color: '#17385b', font: '600 14px system-ui,sans-serif', zIndex: 60 }}>
+              Loading management...
+            </div>
+          }
+        >
+          <AdminPortal
+            isOpen
+            onClose={() => setIsAdminOpen(false)}
+          />
+        </React.Suspense>
+      )}
 
       {/* WhatsApp AI Customer Support Widget with Voice Switcher */}
       {!productRouteId && <WhatsAppAIChat onOpenVoice={() => setIsVoiceOpen(true)} />}

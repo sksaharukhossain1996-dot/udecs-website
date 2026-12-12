@@ -42,3 +42,6 @@ html body .udecs-customer-portal.ivory-customer .portal-intro .utrust-tick{backg
 html.premium-store .visual-store>main>section.store-b2b-hero{background:var(--brand-gloss)!important;color:#fff!important}
 html.premium-store .visual-store>main>section.store-b2b-hero :is(h1,p,a){color:#fff!important}
 html.premium-store .visual-store>main>section.store-b2b-hero a[class*="bg-"]{background:var(--brand-cta)!important;color:var(--brand-ink)!important}
+/* B2B hero keeps its own breathing room; the storefront section rules strip padding. */
+html.premium-store .visual-store>main>section.store-b2b-hero{padding:24px 18px 28px!important}
+@media(min-width:640px){html.premium-store .visual-store>main>section.store-b2b-hero{padding:48px 40px 52px!important}}
