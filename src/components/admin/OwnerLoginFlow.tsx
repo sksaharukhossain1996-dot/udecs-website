@@ -7,9 +7,8 @@ import {ORDER_SERVICE_ORIGIN}from'../../customer-stage/orderRuntime';
 // Boss 5:00 PM (final): User ID (email) + password -> agar PIN set nahi hai to
 // "SET YOUR PIN" (do baar 4 digit) -> Save -> dashboard. Uske baad har login:
 // password ke baad PIN screen. PIN bhool jayein to saaf dikhne wala
-// "PIN bhool gaye? Reset karein" button (server se PIN clear + sign out),
-// phir password se login -> naya PIN. Koi OTP/email code nahi.
-// Boss 4:57 PM: User ID me poora email bhi chalta hai (chhote "founder"/"hr" bhi).
+// "Forgot PIN? Reset it" button (server se PIN clear + sign out).
+// Boss 5:01 PM: poora interface English - koi Hinglish text nahi.
 const PIN_USER_KEY='udecs.admin.pinUser';
 const readPinUser=()=>{try{return String(localStorage.getItem(PIN_USER_KEY)||'').toLowerCase();}catch{return '';}};
 const markPinUser=(id:string)=>{try{if(id)localStorage.setItem(PIN_USER_KEY,String(id).toLowerCase());}catch{}};
@@ -43,7 +42,7 @@ const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-
 const input='biz-input mt-1';
 const primary='biz-btn w-full';
 const ghost='w-full text-xs underline text-[#17385b] bg-transparent';
-const lockText=(until:number)=>'Bahut zyada galat koshish. '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute baad try karein.';
+const lockText=(until:number)=>'Too many wrong attempts. Try again in '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute(s).';
 export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle?:()=>void;googleBusy?:boolean;googleError?:string}){
  const[step,setStep]=useState<Step>('login');
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
@@ -84,7 +83,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   if(!user){setStep('login');return;}
   const started=readSessionAt();
   if(started&&Date.now()-started>SESSION_MS){
-   void (async()=>{clearPinUser();clearSession();setPw('');setPin('');setNote('7 din ka session poora ho gaya. User ID aur password se dobara sign in karein.');try{await signOut(auth);}catch{}})();
+   void (async()=>{clearPinUser();clearSession();setPw('');setPin('');setNote('Your 7-day session has ended. Sign in again with your email and password.');try{await signOut(auth);}catch{}})();
    return;
   }
   markPinUser(resolveUser(userId)?.id||userId);
@@ -97,7 +96,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   e.preventDefault();setErr('');setNote('');setBusy(true);
   const who=resolveUser(userId);
   try{
-   if(!who)throw Error('User ID ya email galat hai. ecommerceunickdigital@gmail.com (Founder) ya sksaharukhossain1996@gmail.com (HR) daalein.');
+   if(!who)throw Error('Enter your email: ecommerceunickdigital@gmail.com (Founder) or sksaharukhossain1996@gmail.com (HR). Short "founder" and "hr" also work.');
    const target=who.email;
    if(await checkLock(target)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
    const r=await signInWithEmailAndPassword(auth,target,pw);
@@ -110,7 +109,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    setStep(has?'unlock':'pin');
   }catch(e:any){
    setPw('');
-   const msg=e?.code==='auth/invalid-credential'?'User ID ya password galat hai.':(e?.message||'Sign-in failed.');
+   const msg=e?.code==='auth/invalid-credential'?'User ID or password is incorrect.':(e?.message||'Sign-in failed.');
    setErr(msg);
    if(who&&(e?.code==='auth/invalid-credential'||e?.code==='auth/wrong-password'||e?.code==='auth/user-not-found'))await recordAttempt(who.email,'password',false);
   }
@@ -118,11 +117,11 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  }
  async function savePin(){
   setErr('');setNote('');
-  if(pin.length!==4)return setErr('4 digit PIN daalein.');
-  if(pin!==pin2)return setErr('Dono PIN same nahi hain.');
+  if(pin.length!==4)return setErr('Enter your 4-digit PIN.');
+  if(pin!==pin2)return setErr('Both PINs do not match.');
   setBusy(true);
   try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinUser(resolveUser(userId)?.id||userId);setPin('');setPin2('');onPass();}
-  catch(e:any){setErr(e?.message||'PIN save nahi hua.');}
+  catch(e:any){setErr(e?.message||'PIN could not be saved.');}
   finally{setBusy(false);}
  }
  async function pinUnlock(e:React.FormEvent){
@@ -130,7 +129,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   try{
    if(await checkLock(accountEmail)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
    const d=await call('/api/auth/pin/login',{email:accountEmail,pin});
-   if(!d?.token)throw Error('PIN login did not return a session.');
+   if(!d?.token)throw Error('PIN sign-in did not return a session.');
    await signInWithCustomToken(auth,d.token);
    markPinUser(resolveUser(userId)?.id||userId);
    if(!readSessionAt())markSession();
@@ -138,20 +137,20 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    onPass();
   }catch(e:any){
    setPin('');
-   const m=String(e?.message||'PIN match nahi hua.');
+   const m=String(e?.message||'PIN did not match. Try again or reset your PIN.');
    setErr(m);
    if(/did not match|wrong|Try again/i.test(m))await recordAttempt(accountEmail,'pin',false);
-   if(/No PIN is set|switched off|PIN set nahi/i.test(m))setStep('pin');
+   if(/No PIN is set|switched off|not set/i.test(m))setStep('pin');
   }
   finally{setBusy(false);}
  }
- // "PIN bhool gaye? Reset karein": server se PIN clear + sign out -> password -> naya PIN.
+ // "Forgot PIN? Reset it": server se PIN clear + sign out -> password -> naya PIN.
  async function forgotPin(){
   setErr('');setNote('');setBusy(true);
   try{
    const token=await auth.currentUser?.getIdToken();
    if(token){try{await call('/api/auth/admin/pin-reset',{},token);}catch{}}
-   setNote('PIN reset ho gaya. Ab email aur password se sign in karein, phir naya 4-digit PIN set karein.');
+   setNote('PIN reset. Sign in again with your email and password, then set a new 4-digit PIN.');
   }finally{
    clearPinUser();setPin('');setPin2('');
    try{await signOut(auth);}catch{}
@@ -161,7 +160,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  }
  const digits=(v:string,n:number)=>v.replace(/\D/g,'').slice(0,n);
  const submitPin=(e:React.FormEvent)=>{e.preventDefault();void savePin();};
- const stepLine=step==='login'?'Sign in':step==='pin'?'Step 2 of 2 · set your PIN':'Step 2 of 2 · PIN';
+ const stepLine=step==='login'?'Sign in':step==='pin'?'Step 2 of 2 · Set your PIN':'Step 2 of 2 · PIN';
  return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
   <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
    <div className="flex items-center justify-between gap-3">
@@ -171,9 +170,9 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    <div className="text-center select-none">
     <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
     <h1 className="text-2xl font-bold">UDECS Management</h1>
-    <p className="text-sm mt-2">Laptop Management · owner sign-in</p>
+    <p className="text-sm mt-2">Laptop Management · Owner sign-in</p>
    </div>
-   {step==='login'&&<p className="text-sm">Aapka password Gmail se alag hai. Cloud records Firebase me rehte hain. Internet zaroori hai.</p>}
+   {step==='login'&&<p className="text-sm">Your password is separate from Gmail. Records are stored in the cloud. Internet required.</p>}
    {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm break-words">{err}</p>}
    {note&&!err&&<p role="status" className="p-3 rounded bg-emerald-50 text-emerald-800 text-sm break-words">{note}</p>}
    {step==='login'&&<>
@@ -186,11 +185,11 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
      <input className={input} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value.replace(/\s+/g,''));setErr('');}} placeholder="ecommerceunickdigital@gmail.com"/></label>
     <label className="block text-sm">Password
      <input className={input} type={showPw?'text':'password'} autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
-    <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Password dikhao</label>
+    <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Show password</label>
     <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
    </>}
    {step==='pin'&&<>
-    <p className="text-sm">Agli baar ke liye apna 4-digit PIN set karein. PIN hash hokar save hota hai; 5 galat par 15 minute lock.</p>
+    <p className="text-sm">Set your 4-digit PIN for next time. Your PIN is stored hashed. 5 wrong attempts lock it for 15 minutes.</p>
     <label className="block text-sm">4-digit PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <label className="block text-sm">Confirm PIN
@@ -198,12 +197,12 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
     <button type="submit" className={primary} disabled={busy||pin.length!==4||pin2.length!==4}>{busy?'Saving...':'Save PIN and open dashboard'}</button>
    </>}
    {step==='unlock'&&<>
-    <p className="text-sm">Namaste <b className="break-all">{resolveUser(userId)?.label||userId}</b>. PIN daal kar dashboard kholein.</p>
+    <p className="text-sm">Hello <b className="break-all">{resolveUser(userId)?.label||userId}</b>. Enter your PIN to open the dashboard.</p>
     <label className="block text-sm">4-digit PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <button type="submit" className={primary} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock dashboard'}</button>
-    <button type="button" onClick={()=>void forgotPin()} disabled={busy} className="w-full text-sm font-semibold underline text-[#17385b] bg-transparent py-1">PIN bhool gaye? Reset karein</button>
-    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();setPin('');setPw('');setStep('login');try{await signOut(auth);}catch{}}}>Doosre User ID se sign in</button>
+    <button type="button" onClick={()=>void forgotPin()} disabled={busy} className="w-full text-sm font-semibold underline text-[#17385b] bg-transparent py-1">Forgot PIN? Reset it</button>
+    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();setPin('');setPw('');setStep('login');try{await signOut(auth);}catch{}}}>Sign in with a different User ID</button>
    </>}
   </form>
  </div>;
