@@ -510,6 +510,13 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
   border-radius:14px!important;font-weight:800!important;
 }
 .customer-app .z-50 [class*="bg-[#CC9A2E]"]{background:linear-gradient(135deg,#F7DCA0,#E4AC44)!important;color:#3A2400!important}
+/* on the orange CTA/panel, the old light-grey and gold text loses contrast - force readable ink */
+.customer-app .z-50 [class*="bg-[#182620]"] [class*="text-[#B9BFAE]"],
+.customer-app .z-50 [class*="bg-[#0F1913]"] [class*="text-[#B9BFAE]"]{color:#FFF3E4!important}
+.customer-app .z-50 [class*="bg-[#182620]"] [class*="text-[#CC9A2E]"],
+.customer-app .z-50 [class*="bg-[#0F1913]"] [class*="text-[#CC9A2E]"]{color:#FFFFFF!important;text-shadow:0 1px 0 #b8500a59}
+.customer-app .z-50 [class*="bg-[#182620]"] .font-mono,
+.customer-app .z-50 [class*="bg-[#0F1913]"] .font-mono{color:#FFF9F2!important}
 .customer-app .z-50 [class*="text-[#0F1913]"],.customer-app .z-50 [class*="text-[#182620]"]{color:var(--v2-ink)!important}
 .customer-app .z-50 [class*="border-[#CBCFB9]"]{border-color:var(--v2-line)!important}
 .customer-app .z-50 input,.customer-app .z-50 select,.customer-app .z-50 textarea{
