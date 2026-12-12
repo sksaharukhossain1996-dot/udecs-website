@@ -65,3 +65,8 @@
 .premium-store .pv-hero .pv-hero-slide p{color:#e9f1fb !important;-webkit-text-fill-color:#e9f1fb !important}
 .premium-store .pv-hero .pv-hero-cta{color:#fff !important;-webkit-text-fill-color:#fff !important}
 .premium-store .pv-hero-slide{padding:40px 20px 58px}
+
+/* beat the legacy .visual-store hero rule (2 classes, 3 elements, !important) */
+html.premium-store body .pv-hero .pv-hero-slide :is(h1,h1 span,p,b,strong,span){color:#fff !important;-webkit-text-fill-color:#fff !important}
+html.premium-store body .pv-hero .pv-hero-slide p{color:#e9f1fb !important;-webkit-text-fill-color:#e9f1fb !important}
+html.premium-store body .pv-hero .pv-hero-slide .pv-hero-cta{color:#fff !important;-webkit-text-fill-color:#fff !important}
