@@ -672,3 +672,12 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .customer-app .z-50 .animate-scaleIn>div[class*="bg-[#E4E8D9]"] .font-mono{white-space:nowrap}
 .customer-app .z-50 #printable-area>div:first-child>div:last-child{flex:0 0 auto}
 .customer-app .z-50 #printable-area>div:first-child>div:last-child .font-mono{white-space:nowrap}
+/* UDECS Pay screen: the payment link behaves as the primary action */
+.customer-app .udecs-checkout .udecs-pay-cta{
+  display:block!important;text-align:center!important;border-radius:14px!important;
+  background:linear-gradient(135deg,var(--v2-orange2),var(--v2-orange))!important;color:#fff!important;
+  border:1.5px solid #ffffff3d!important;box-shadow:0 14px 26px -16px #f1730fcc,inset 0 1px 0 #ffffff59!important;
+  font-weight:800!important;font-size:14px!important;padding:14px 18px!important;text-decoration:none!important;
+}
+.customer-app .udecs-checkout a[href*="pay.udecs.store"]:hover{filter:brightness(1.03)}
+.customer-app .udecs-checkout>section button:last-of-type{background:#fff!important;color:var(--v2-navy)!important;border:1.5px solid var(--v2-line)!important;box-shadow:none!important}
