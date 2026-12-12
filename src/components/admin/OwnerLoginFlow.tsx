@@ -20,6 +20,13 @@ const SESSION_MS=7*24*60*60*1000;
 const readSessionAt=()=>{try{return Number(localStorage.getItem(SESSION_KEY)||0)||0;}catch{return 0;}};
 const markSession=()=>{try{localStorage.setItem(SESSION_KEY,String(Date.now()));}catch{}};
 const clearSession=()=>{try{localStorage.removeItem(SESSION_KEY);}catch{}};
+// Boss 6:11 PM: device-bound PIN. Ek device par ek baar password, uske baad sirf PIN.
+const DEVICE_KEY='udecs.admin.deviceId';
+const BOUND_KEY='udecs.admin.deviceBound';
+const deviceId=()=>{try{let v=localStorage.getItem(DEVICE_KEY);if(!v){v='dev-'+(crypto.randomUUID?crypto.randomUUID().replaceAll('-',''):String(Date.now()));localStorage.setItem(DEVICE_KEY,v);}return v;}catch{return 'dev-unknown';}};
+const isDeviceBound=()=>{try{return localStorage.getItem(BOUND_KEY)==='1';}catch{return false;}};
+const markDeviceBound=()=>{try{localStorage.setItem(BOUND_KEY,'1');}catch{}};
+const clearDeviceBound=()=>{try{localStorage.removeItem(BOUND_KEY);}catch{}};
 type Step='login'|'pin'|'unlock';
 // Boss 4:02 PM: Founder = ecommerceunickdigital, HR = sksaharukhossain1996.
 const USER_IDS:{[id:string]:{label:string;email:string}}={
@@ -97,7 +104,11 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   return null;
  },[call]);
  useEffect(()=>{
-  if(!user){setStep('login');return;}
+  if(!user){
+   // Is device par pehle password se login ho chuka hai: sirf PIN maango.
+   if(readPinUser()&&isDeviceBound()){setStep('unlock');return;}
+   setStep('login');return;
+  }
   const started=readSessionAt();
   if(started&&Date.now()-started>SESSION_MS){
    void (async()=>{clearPinUser();clearSession();setPw('');setPin('');setNote('Your 7-day session has ended. Sign in again with your email and password.');try{await signOut(auth);}catch{}})();
@@ -137,7 +148,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   if(pin.length!==4)return setErr('Enter your 4-digit PIN.');
   if(pin!==pin2)return setErr('Both PINs do not match.');
   setBusy(true);
-  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin},token);markPinUser(resolveUser(userId)?.id||userId);setPin('');setPin2('');onPass();}
+  try{const token=await auth.currentUser?.getIdToken();await call('/api/auth/pin/set',{pin,deviceId:deviceId()},token);markPinUser(resolveUser(userId)?.id||userId);markDeviceBound();setPin('');setPin2('');onPass();}
   catch(e:any){console.error('PIN save failed',e);setErr(friendly(e,'PIN could not be saved.'));}
   finally{setBusy(false);}
  }
@@ -145,10 +156,11 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   e.preventDefault();setErr('');setNote('');setBusy(true);
   try{
    if(await checkLock(accountEmail)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
-   const d=await call('/api/auth/pin/login',{email:accountEmail,pin});
+   const d=await call('/api/auth/pin/login',{email:accountEmail,pin,deviceId:deviceId()});
    if(!d?.token)throw Error('PIN sign-in did not return a session.');
    await signInWithCustomToken(auth,d.token);
    markPinUser(resolveUser(userId)?.id||userId);
+   markDeviceBound();
    if(!readSessionAt())markSession();
    await recordAttempt(accountEmail,'pin',true);
    onPass();
@@ -158,6 +170,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    setErr(m);
    if(/did not match|wrong|Try again/i.test(m))await recordAttempt(accountEmail,'pin',false);
    if(/No PIN is set|switched off|not set/i.test(m))setStep('pin');
+   if(/not set up for PIN sign-in/i.test(m)){clearDeviceBound();setStep('login');}
   }
   finally{setBusy(false);}
  }
@@ -235,7 +248,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <button type="submit" className={primary} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock dashboard'}</button>
     <button type="button" onClick={()=>void forgotPin()} disabled={busy} className="w-full text-sm font-semibold underline text-[#17385b] bg-transparent py-1">Forgot PIN? Reset it</button>
-    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();setPin('');setPw('');setStep('login');try{await signOut(auth);}catch{}}}>Sign in with a different User ID</button>
+    <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();clearDeviceBound();setPin('');setPw('');setStep('login');try{await signOut(auth);}catch{}}}>Sign in with a different User ID</button>
    </>}
   </form>
  </div>;
