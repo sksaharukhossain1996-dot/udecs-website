@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Service application | UDECS</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<style>
+  :root{--navy:#123354;--navy2:#1E4E7E;--ink:#0B2742;--line:#A9CBE8;--soft:#33587A}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);
+       background:linear-gradient(180deg,#EAF4FE 0%,#D9EAFA 100%);min-height:100vh;padding:18px}
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(11,39,66,.12);overflow:hidden}
+  .top{background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);color:#fff;padding:18px 20px;display:flex;gap:12px;align-items:center}
+  .top img{height:44px;width:auto;background:#fff;border-radius:10px;padding:4px}
+  .top h1{margin:0;font-size:18px;line-height:1.2}
+  .top p{margin:2px 0 0;font-size:12px;opacity:.85}
+  .body{padding:20px}
+  .lead{margin:0 0 14px;font-size:13.5px;color:var(--soft);line-height:1.5}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+  input,select,textarea{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+       border-radius:10px;color:var(--ink);background:#fff}
+  textarea{min-height:88px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(30,78,126,.15)}
+  .hint{font-size:11.5px;color:var(--soft);margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+  .consent{display:flex;gap:9px;align-items:flex-start;margin:16px 0 4px;font-size:12.5px;color:var(--soft);line-height:1.45}
+  .consent input{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
+  button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:11px;color:#fff;font-size:15px;font-weight:700;
+       background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);cursor:pointer}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .err{margin-top:12px;padding:11px 12px;border-radius:10px;background:#FDECEC;color:#8A1C1C;font-size:13px}
+  .ok{padding:8px 0 4px;text-align:center}
+  .ok h2{margin:6px 0 8px;font-size:19px}
+  .ok p{margin:0 0 8px;font-size:13.5px;color:var(--soft);line-height:1.5}
+  .wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:13px 18px;border-radius:11px;
+      background:#1FA855;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px}
+  .foot{margin:14px 0 0;text-align:center;font-size:11.5px;color:var(--soft)}
+  .foot a{color:var(--navy)}
+  .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top">
+      <img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS" />
+      <div>
+        <h1>Digital Solutions Service</h1>
+        <p>UDECS Commerce Solutions &middot; udecs.store</p>
+      </div>
+    </div>
+    <div class="body">
+      <div id="formPanel">
+        <p class="lead">Neeche details bharein. Team aapko is service ke liye contact karegi. Ye form koi payment, order ya account nahi banata.</p>
+        <form id="appForm" novalidate>
+          <div class="row">
+            <div>
+              <label for="name">Name *</label>
+              <input id="name" name="name" maxlength="120" autocomplete="name" required />
+            </div>
+            <div>
+              <label for="phone">Mobile number *</label>
+              <input id="phone" name="phone" type="tel" maxlength="20" placeholder="+91 98765 43210" autocomplete="tel" required />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" maxlength="120" autocomplete="email" required />
+            </div>
+            <div>
+              <label for="city">City</label>
+              <input id="city" name="city" maxlength="80" autocomplete="address-level2" />
+            </div>
+          </div>
+          <label for="requestedService">Which service do you need? *</label>
+          <select id="requestedService" name="requestedService" required>
+            <option value="">Choose a service</option>
+          </select>
+          <label for="message">Message</label>
+          <textarea id="message" name="message" maxlength="1000" placeholder="Apni zaroorat chhote me likhein (optional)"></textarea>
+          <div class="hp" aria-hidden="true">
+            <label for="companyWebsite">Company website</label>
+            <input id="companyWebsite" name="companyWebsite" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="consent">
+            <input id="consent" type="checkbox" required />
+            <label for="consent" style="margin:0;font-weight:400;font-size:12.5px">Main agree karta/karti hoon ki UDECS mujhe is service ke baare me call, email ya WhatsApp par contact kar sakta hai. Marketing permission nahi.</label>
+          </div>
+          <button id="submitBtn" type="submit">Send application</button>
+          <div id="error" class="err" role="alert" hidden></div>
+        </form>
+      </div>
+      <div id="donePanel" class="ok" hidden>
+        <div style="font-size:34px">&#10003;</div>
+        <h2>Application mil gayi</h2>
+        <p>Aapki details UDECS team ke paas pahunch gayi hain. Hum 1 working day me contact karenge.</p>
+        <p>Jaldi baat karni ho to WhatsApp par likhein.</p>
+        <a class="wa" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp par baat karein</a>
+      </div>
+      <p class="foot">UDECS Commerce Solutions &middot; GSTIN 19AODPH1519N1ZS &middot; <a href="/">udecs.store</a> &middot; Support +91 98454 85437</p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var API = 'https://udecs-orders-api.sksaharukhossain1996.workers.dev/api/public/service-leads';
+  var WA = 'https://wa.me/919845485437?text=' + encodeURIComponent('Namaste UDECS, maine website par service application bheji hai. Details ke liye baat karni hai.');
+  var SERVICES = ["GST registration","PAN","Export Import Code (IEC)","Company registration","UDYAM registration","Trademark","FSSAI (food license)","ISO certificate","Digital Signature (DSC)","Income Tax return","GST return filing"];
+  var sel = document.getElementById('requestedService');
+  SERVICES.forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+  document.getElementById('waLink').href = WA;
+  var form = document.getElementById('appForm'), btn = document.getElementById('submitBtn'), err = document.getElementById('error');
+  function show(msg){ err.textContent = msg; err.hidden = false; }
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    err.hidden = true;
+    var v = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      requestedService: sel.value,
+      message: document.getElementById('message').value.trim(),
+      companyWebsite: document.getElementById('companyWebsite').value.trim()
+    };
+    if(!v.name) return show('Apna naam likhein.');
+    if(v.phone.replace(/\D/g,'').length < 7) return show('Sahi mobile number likhein.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return show('Sahi email likhein.');
+    if(!v.requestedService) return show('Service chunein.');
+    if(!document.getElementById('consent').checked) return show('Contact permission ke liye checkbox tick karein.');
+    btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
+    try{
+      var r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(v)});
+      var d = await r.json().catch(function(){ return {}; });
+      if(!r.ok) throw new Error(d && d.error ? d.error : 'Application save nahi hui.');
+      document.getElementById('formPanel').hidden = true;
+      document.getElementById('donePanel').hidden = false;
+      window.scrollTo({top:0, behavior:'smooth'});
+    }catch(ex){
+      show((ex && ex.message) || 'Kuch galat ho gaya. Dobara koshish karein ya WhatsApp karein.');
+      btn.disabled = false; btn.textContent = 'Send application';
+    }
+  });
+})();
+</script>
+</body>
+</html>
