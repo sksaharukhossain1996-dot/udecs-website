@@ -26,6 +26,7 @@ import { AdminGstReports } from './AdminGstReports';
 import { AdminInvestors } from './AdminInvestors';
 import { AdminHR } from './AdminHR';
 import { AdminCollaboration } from './AdminCollaboration';
+import { isManagementTabHidden } from '../../admin/managementTabs';
 import { AdminNotifications } from './AdminNotifications';
 import { AdminAudit } from './AdminAudit';
 import { AdminSettings } from './AdminSettings';
@@ -62,6 +63,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   } = useStore();
   const [navigation, setNavigation] = useState({current: 'overview' as AdminTab, history: [] as AdminTab[]});
   const currentTab = navigation.current;
+  // A hidden tab (deep link, restored history) lands on the dashboard instead.
+  const showTab = (tab: AdminTab) => currentTab === tab && !isManagementTabHidden(tab);
+  useEffect(() => { if (isManagementTabHidden(currentTab)) setNavigation({ current: 'overview', history: [] }); }, [currentTab]);
   const [legacyOverviewOpen,setLegacyOverviewOpen]=useState(false);
   const [quotationSeed,setQuotationSeed]=useState<any>(null);
   const [localBack, setLocalBack] = useState<LocalBack[]>([]);
@@ -301,10 +305,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab==='erp' && <AdminERP/>}
             {currentTab === 'crm' && <AdminCRM />}
           {currentTab === 'hr' && <AdminHR />}
-          {currentTab === 'collaboration' && <AdminCollaboration />}
+          {showTab('collaboration') && <AdminCollaboration />}
           {currentTab === 'gmail' && <AdminGmailHub />}
           {currentTab === 'notifications' && <AdminNotifications />}
-          {currentTab === 'software_health' && <AdminSoftwareHealth />}
+          {showTab('software_health') && <AdminSoftwareHealth />}
           {currentTab === 'audit' && <AdminAudit />}
           {currentTab === 'settings' && <AdminSettings />}
         </div></main>
