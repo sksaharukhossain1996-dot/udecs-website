@@ -122,8 +122,8 @@ export function buildOrderPlacedMessage(order: Order, config: WhatsAppAutomation
   return renderWhatsAppTemplate(template, {
     customerName: order.customerName,
     orderId: order.id,
-    totalAmount: order.totalAmount.toLocaleString('en-IN'),
-    paymentMethod: order.paymentMethod.toUpperCase(),
+    totalAmount: Number(order.totalAmount || 0).toLocaleString('en-IN'),
+    paymentMethod: String(order.paymentMethod || '').toUpperCase(),
     deliveryAddress: `${order.shippingAddress || ''}, ${order.city || ''} - ${order.pincode || ''}`,
   });
 }
