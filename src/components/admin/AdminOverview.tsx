@@ -107,7 +107,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             <button onClick={()=>onNavigate('orders')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Open Orders →</button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-[11px] table-fixed">
+              <colgroup><col style={{width:'86px'}}/><col/><col style={{width:'38px'}}/><col style={{width:'74px'}}/><col style={{width:'74px'}}/><col style={{width:'88px'}}/></colgroup>
               <thead className="bg-[#F1F0E8] text-[#565F52]">
                 <tr>
                   <th className="text-left px-3 py-2 font-bold">Order ID</th>
@@ -122,12 +123,12 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
                 {recentOrders.length===0&&<tr><td colSpan={6} className="px-3 py-6 text-center text-[#565F52]">Abhi koi order record nahi hai.</td></tr>}
                 {recentOrders.map(o=>(
                   <tr key={o.id} className="border-t border-[#CBCFB9]/60">
-                    <td className="px-3 py-2 font-mono text-[11px] text-[#0F1913]">{o.invoiceNumber||o.id.slice(-8)}</td>
-                    <td className="px-3 py-2 text-[#0F1913] max-w-[150px] truncate">{o.customerName||'—'}</td>
-                    <td className="px-3 py-2 text-center text-[#565F52]">{o.items?.length||0}</td>
-                    <td className="px-3 py-2 text-right font-bold text-[#0F1913]">{formatPrice(Number(o.totalAmount)||0)}</td>
-                    <td className="px-3 py-2 text-center"><span className="inline-block px-2 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold whitespace-nowrap">{payLabel(o.paymentMethod)}</span></td>
-                    <td className="px-3 py-2 text-center"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></td>
+                    <td className="px-2 py-2 font-mono text-[10px] text-[#0F1913] truncate">{o.invoiceNumber||o.id.slice(-8)}</td>
+                    <td className="px-2 py-2 text-[#0F1913] truncate">{o.customerName||'—'}</td>
+                    <td className="px-1 py-2 text-center text-[#565F52]">{o.items?.length||0}</td>
+                    <td className="px-2 py-2 text-right font-bold text-[#0F1913] truncate">{formatPrice(Number(o.totalAmount)||0)}</td>
+                    <td className="px-1 py-2 text-center"><span className="inline-block px-1.5 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold whitespace-nowrap">{payLabel(o.paymentMethod)}</span></td>
+                    <td className="px-1 py-2 text-center"><span className={`inline-block px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></td>
                   </tr>
                 ))}
               </tbody>
