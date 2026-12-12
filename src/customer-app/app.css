@@ -816,3 +816,43 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 .premium-preview .customer-app .app-hero p{color:#172641 !important}
 .premium-preview .customer-app .app-hero span{color:#8a6a3a !important}
 .premium-preview .customer-app .app-hero p{color:#6b7b8f !important}
+
+/* premium pass 2: list, filters, section headers, tiles, empty states */
+.premium-preview .customer-app .app-section{margin:26px 0 12px;align-items:flex-end}
+.premium-preview .customer-app .app-section h2{font-size:19px;letter-spacing:-.02em}
+.premium-preview .customer-app .app-section>span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a97a6}
+.premium-preview .customer-app .app-filters{gap:8px;margin-bottom:10px}
+.premium-preview .customer-app .app-filters label{
+  display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:#8a97a6;background:#fff;border:1px solid #e7dfd1;border-radius:12px;padding:6px 10px;min-height:44px;
+}
+.premium-preview .customer-app .app-filters select{border:0;background:transparent;font-size:12px;font-weight:600;color:#172641;text-transform:none;letter-spacing:0}
+.premium-preview .customer-app .app-filters>button{
+  border-radius:12px;border:1px solid #e7dfd1;background:#fff;min-height:44px;padding:0 14px;
+  font-size:11.5px;font-weight:600;color:#41586f;transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.premium-preview .customer-app .app-filters>button.on{background:#172641;border-color:#172641;color:#fff}
+.premium-preview .customer-app .back-all{max-width:220px;margin:0 0 12px;min-height:44px;font-size:12px}
+.premium-preview .customer-app .app-more{
+  max-width:320px;margin:26px auto 8px;background:#fff;border-color:#e0d6c4;color:#172641;font-weight:700;
+  box-shadow:inset 0 1px 0 #fff,0 10px 24px -20px #17264188;
+}
+.premium-preview .customer-app .app-grid{gap:14px}
+.premium-preview .customer-app .app-labels{gap:5px}
+.premium-preview .customer-app .app-labels .lb{
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 7px;border-radius:7px;background:#f2ede3;color:#5c6a7a;border:1px solid #e6dccb;
+}
+.premium-preview .customer-app .app-labels .lb-warn{background:#fff3df;border-color:#f2dcb6;color:#8a5a12}
+.premium-preview .customer-app .app-labels .lb-off{background:#f5f0ea;color:#8d8578}
+.premium-preview .customer-app .app-labels .lb-gold{background:#fbf0d8;border-color:#ecd7a6;color:#7a5a17}
+.premium-preview .customer-app .recent{margin-top:18px}
+.premium-preview .customer-app .recent h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a97a6;margin:0 0 8px}
+.premium-preview .customer-app .recent-row{gap:8px}
+.premium-preview .customer-app .recent-row button{border-radius:12px;border-color:#ece5d8;background:#fff;box-shadow:inset 0 1px 0 #fff}
+.premium-preview .customer-app .smart{border-radius:20px;box-shadow:inset 0 1px 0 #fff,0 14px 30px -28px #17264188}
+.premium-preview .customer-app .smart-tiles button{border-radius:14px;transition:transform .12s ease,background .16s ease}
+.premium-preview .customer-app .smart-tiles button:active{transform:scale(.97);background:#f5efe4}
+.premium-preview .customer-app .app-state{border-radius:18px}
+.premium-preview .customer-app .app-state h2{font-family:'Archivo',system-ui,sans-serif;letter-spacing:-.02em}
+.premium-preview .customer-app .app-state .app-btn{max-width:280px}
