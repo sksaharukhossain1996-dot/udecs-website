@@ -25,21 +25,38 @@ const USER_IDS:{[id:string]:{label:string;email:string}}={
  founder:{label:'Founder',email:ADMIN_EMAILS[1]},
  hr:{label:'HR',email:ADMIN_EMAILS[0]},
 };
-const resolveUserId=(v:string)=>{const k=v.trim().toLowerCase();return USER_IDS[k]?{id:k,label:USER_IDS[k].label,email:USER_IDS[k].email}:null;};
+// Boss 4:57 PM: User ID me poora email bhi chalta hai (chhote "founder"/"hr" bhi).
+// Email hi asli pehchan hai, isliye role dropdown galat ho to bhi email se sahi account khulta hai.
+const cleanId=(v:string)=>String(v||'').trim().toLowerCase();
+const resolveUser=(v:string)=>{
+ const k=cleanId(v);
+ if(!k)return null;
+ if(USER_IDS[k])return{id:k,label:USER_IDS[k].label,email:USER_IDS[k].email};
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k)){
+  const hit=Object.values(USER_IDS).find(u=>u.email.toLowerCase()===k);
+  if(hit)return{id:hit.email,label:hit.label,email:hit.email};
+ }
+ return null;
+};
+const roleOf=(v:string)=>cleanId(v)===USER_IDS.hr.email.toLowerCase()||cleanId(v)==='hr'?'hr':'founder';
 const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]';
 const input='biz-input mt-1';
 const primary='biz-btn w-full';
 const lockText=(until:number)=>'Bahut zyada galat koshish. '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute baad try karein.';
 export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle?:()=>void;googleBusy?:boolean;googleError?:string}){
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
- const[userId,setUserId]=useState(readPinUser()||'founder'),[pw,setPw]=useState('');
+ const[userId,setUserId]=useState(()=>{const saved=readPinUser();return USER_IDS[saved]?USER_IDS[saved].email:(saved||USER_IDS.founder.email);}),[pw,setPw]=useState(''),[showPw,setShowPw]=useState(false);
  const[lockedUntil,setLockedUntil]=useState(0);
  const locked=lockedUntil>Date.now();
  const call=useCallback(async(path:string,body:unknown)=>{
-  const r=await fetch(ORDER_SERVICE_ORIGIN+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(d?.error||('Request failed ('+r.status+')'));
-  return d as any;
+  // 8 second timeout: slow worker kabhi bhi form ko "Signing in..." par atka hua nahi chhodta.
+  const ctl=new AbortController(),to=window.setTimeout(()=>ctl.abort(),8000);
+  try{
+   const r=await fetch(ORDER_SERVICE_ORIGIN+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw Error(d?.error||('Request failed ('+r.status+')'));
+   return d as any;
+  }finally{window.clearTimeout(to);}
  },[]);
  // Server-side attempt log + 15 minute lock (per account).
  const recordAttempt=useCallback(async(target:string,kind:'password',ok:boolean)=>{
@@ -66,9 +83,9 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  },[user?.uid]);
  async function passwordLogin(e:React.FormEvent){
   e.preventDefault();setErr('');setNote('');setBusy(true);
-  const who=resolveUserId(userId);
+  const who=resolveUser(userId);
   try{
-   if(!who)throw Error('User ID galat hai. "founder" ya "hr" daalein.');
+   if(!who)throw Error('User ID ya email galat hai. ecommerceunickdigital@gmail.com (Founder) ya sksaharukhossain1996@gmail.com (HR) daalein.');
    const target=who.email;
    if(await checkLock(target)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
    const r=await signInWithEmailAndPassword(auth,target,pw);
@@ -101,14 +118,15 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm break-words">{err}</p>}
    {note&&!err&&<p role="status" className="p-3 rounded bg-emerald-50 text-emerald-800 text-sm break-words">{note}</p>}
    <label className="block text-sm">Login role
-    <select className={input} value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value);setPw('');setErr('');}}>
+    <select className={input} value={roleOf(userId)} disabled={busy} onChange={e=>{setUserId(USER_IDS[e.target.value].email);setPw('');setErr('');}}>
      <option value="founder">Founder</option>
      <option value="hr">HR</option>
     </select></label>
    <label className="block text-sm">User ID
-    <input className={input} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value.toLowerCase().replace(/\s+/g,''));setErr('');}} placeholder="founder ya hr"/></label>
+    <input className={input} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={userId} disabled={busy} onChange={e=>{setUserId(e.target.value.replace(/\s+/g,''));setErr('');}} placeholder="ecommerceunickdigital@gmail.com"/></label>
    <label className="block text-sm">Password
-    <input className={input} type="password" autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
+    <input className={input} type={showPw?'text':'password'} autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
+   <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Password dikhao</label>
    <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
   </form>
  </div>;
