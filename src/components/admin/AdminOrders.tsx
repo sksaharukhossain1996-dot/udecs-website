@@ -303,9 +303,9 @@ export const AdminOrders: React.FC = () => {
                     </td>
 
                     <td className="p-3">
-                      <span className="font-semibold text-[#0F1913]">{order.items.length} SKUs</span>
+                      <span className="font-semibold text-[#0F1913]">{(order.items||[]).length} SKUs</span>
                       <div className="text-[10px] text-[#565F52] truncate max-w-[150px]">
-                        {order.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                        {(order.items||[]).map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                       </div>
                     </td>
 
