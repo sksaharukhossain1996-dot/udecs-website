@@ -133,6 +133,8 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    markPinUser(who.id);
    markSession();
    await recordAttempt(target,'password',true);
+   // Naya device: password se login hote hi ye device bind ho jata hai, aage sirf PIN.
+   try{const tk=await auth.currentUser?.getIdToken();await call('/api/auth/pin/bind',{deviceId:deviceId()},tk);markDeviceBound();}catch{}
    const has=await hasPinOnServer();
    setStep(has===false?'pin':'unlock');
   }catch(e:any){
