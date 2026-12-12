@@ -45,6 +45,9 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const revenueToday=sumOf(todayOrders), revenueY=sumOf(yOrders), gstToday=todayOrders.reduce((n,o)=>n+(Number(o.totalGst)||0),0);
   const pendingFulfilment=orders.filter(o=>['pending','processing','packed'].includes(o.orderStatus)).length;
   const lowStockSorted=[...lowStockProducts].sort((a,b)=>a.stock-b.stock);
+  // Boss 3:50 PM: out of stock aur low stock alag-alag numbers.
+  const outOfStockList=products.filter(p=>Number.isFinite(Number(p.stock))&&Number(p.stock)<=0);
+  const lowOnlyList=products.filter(p=>{const st=Number(p.stock),al=Number(p.minStockAlert);return Number.isFinite(st)&&st>0&&al>0&&st<=al;}).sort((a,b)=>Number(a.stock)-Number(b.stock));
   const recentOrders=[...orders].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,8);
   const week=dayKeys.map((k,i)=>{const list=liveOrders.filter(o=>istDay(o.createdAt)===k);return {key:k,label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(k+'T12:00:00+05:30').getDay()],count:list.length,value:sumOf(list),isToday:i===6};});
   const maxWeek=Math.max(1,...week.map(w=>w.value));
@@ -58,7 +61,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
     {label:'Orders today',value:String(todayOrders.length),note:`${ordersDelta>=0?'+':''}${ordersDelta}% vs yesterday (${yOrders.length})`,icon:ShoppingBag,tone:'#3C6656'},
     {label:'Revenue today (incl. GST)',value:formatPrice(revenueToday),note:`GST ${formatPrice(gstToday)} · ${revenueDelta>=0?'+':''}${revenueDelta}% vs yesterday`,icon:TrendingUp,tone:'#A87C1F'},
     {label:'Pending fulfilment',value:String(pendingFulfilment),note:'pending + processing + packed',icon:Boxes,tone:'#1E4E7E'},
-    {label:'Low stock items',value:String(lowStockProducts.length),note:`at or below alert level · ${products.filter(p=>Number(p.stock)<=0).length} out of stock`,icon:AlertTriangle,tone:'#B3261E'},
+    {label:'Low stock',value:String(lowOnlyList.length),note:'alert level set and stock below it',icon:AlertTriangle,tone:'#B3261E'},
+    {label:'Out of stock',value:String(outOfStockList.length),note:'stock 0 - restock karna hai',icon:Boxes,tone:'#6B7280'},
   ];
 
 
@@ -87,7 +91,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Boss 3:34 PM: preview jaisa Overview home - real data, sirf Management portal */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
         {kpiTiles.map(t=>(
           <div key={t.label} className="bg-white p-4 rounded-lg border border-[#CBCFB9] shadow-xs">
             <div className="flex items-center justify-between mb-2">
