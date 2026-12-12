@@ -26,7 +26,7 @@ function showCrashNote() {
   d.id = 'udecs-crash-note';
   d.style.cssText =
     'position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;color:#17385b;background:#f7f9fc;z-index:9999;padding:24px;text-align:center';
-  d.textContent = 'Page load nahi ho paya.';
+  d.textContent = 'This page could not load. Check your internet and tap Reload.';
   const b = document.createElement('button');
   b.textContent = 'Reload';
   b.style.cssText = 'padding:10px 22px;border-radius:8px;border:0;background:#17385b;color:#fff;font:700 14px system-ui,sans-serif';
@@ -52,8 +52,8 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { 
     if (this.state.failed) {
       return (
         <div style={{ padding: 32, fontFamily: 'system-ui,sans-serif', color: '#17385b' }}>
-          <h1 style={{ fontSize: 20, fontWeight: 800 }}>Kuch load nahi hua</h1>
-          <p style={{ fontSize: 14, marginTop: 8 }}>Reload karke dobara try karein. Aapka data safe hai.</p>
+          <h1 style={{ fontSize: 20, fontWeight: 800 }}>This page did not load</h1>
+          <p style={{ fontSize: 14, marginTop: 8 }}>Tap Reload to try again. Your data is safe.</p>
           <button
             onClick={() => window.location.reload()}
             style={{ marginTop: 16, padding: '10px 22px', borderRadius: 8, border: 0, background: '#17385b', color: '#fff', fontWeight: 700 }}

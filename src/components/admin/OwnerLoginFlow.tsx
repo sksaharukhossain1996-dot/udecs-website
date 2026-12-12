@@ -71,7 +71,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    console.error('UDECS management request failed',path,e);
    throw Error(friendly(e,'Could not reach the server. Check your internet and try again.'));
   }finally{window.clearTimeout(to);}
- },[call]);
+ },[]);
  // Server-side attempt log + 15 minute lock (per account).
  const recordAttempt=useCallback(async(target:string,kind:'password'|'pin',ok:boolean)=>{
   try{
