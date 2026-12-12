@@ -1,5 +1,4 @@
 import {PageExport,PAGE_EXPORT_TABS} from '../../lib/PageExport';
-import {ServiceLeads} from '../../service-leads/ServiceLeads';
 import {ListImport} from '../../import-stage/ListImport';
 import "../../import-stage/import.css";
 import "./classic-elite.css";
@@ -40,38 +39,41 @@ const CLASSIC_TAB_LABEL: Record<string, string> = {
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
 import {DesktopOwnerLogin} from './DesktopOwnerLogin';
-import {AdminSoftwareHealth} from './AdminSoftwareHealth';
 import { googleSignInHelp, requiresExternalGoogleBrowser, STAFF_SIGN_IN_URL } from '../../firebase/googleSignInEnvironment';
-import {AdminERP} from '../../business/AdminERP';
 import {CUSTOMER_SUPPORT_ENABLED} from '../../customer-stage/featureFlags';
-import {CustomerPortalTab} from '../../customer-stage/CustomerPortalTab';
-import {AdminCRM} from '../../business/AdminCRM';
 import '../../business/business.css';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
-import { AdminOverview } from './AdminOverview';
-import {AdminQuotation} from '../../quotation/AdminQuotation';
-import { AdminRfqInbox } from './AdminRfqInbox';
-import { AdminOrders } from './AdminOrders';
-import {AdminProductListings} from './AdminProductListings';
+// Boss 6:57 PM: har management tab apna chunk - pehla load halka, tab switch par sirf us tab ka code.
+const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ default: (m as any).AdminOverview }))),
+  AdminQuotation = React.lazy(() => import('../../quotation/AdminQuotation').then((m) => ({ default: (m as any).AdminQuotation }))),
+  AdminRfqInbox = React.lazy(() => import('./AdminRfqInbox').then((m) => ({ default: (m as any).AdminRfqInbox }))),
+  AdminOrders = React.lazy(() => import('./AdminOrders').then((m) => ({ default: (m as any).AdminOrders }))),
+  AdminProductListings = React.lazy(() => import('./AdminProductListings').then((m) => ({ default: (m as any).AdminProductListings }))),
+  StockUpdate = React.lazy(() => import('../../stock-stage/StockUpdate').then((m) => ({ default: (m as any).StockUpdate }))),
+  AdminInventory = React.lazy(() => import('./AdminInventory').then((m) => ({ default: (m as any).AdminInventory }))),
+  AdminGstReports = React.lazy(() => import('./AdminGstReports').then((m) => ({ default: (m as any).AdminGstReports }))),
+  AdminExpenses = React.lazy(() => import('./AdminExpenses').then((m) => ({ default: (m as any).AdminExpenses }))),
+  AdminSuppliers = React.lazy(() => import('./AdminSuppliers').then((m) => ({ default: (m as any).AdminSuppliers }))),
+  AdminAccounts = React.lazy(() => import('./AdminAccounts').then((m) => ({ default: (m as any).AdminAccounts }))),
+  AdminInvestors = React.lazy(() => import('./AdminInvestors').then((m) => ({ default: (m as any).AdminInvestors }))),
+  AdminHR = React.lazy(() => import('./AdminHR').then((m) => ({ default: (m as any).AdminHR }))),
+  AdminCollaboration = React.lazy(() => import('./AdminCollaboration').then((m) => ({ default: (m as any).AdminCollaboration }))),
+  AdminNotifications = React.lazy(() => import('./AdminNotifications').then((m) => ({ default: (m as any).AdminNotifications }))),
+  AdminAudit = React.lazy(() => import('./AdminAudit').then((m) => ({ default: (m as any).AdminAudit }))),
+  AdminSettings = React.lazy(() => import('./AdminSettings').then((m) => ({ default: (m as any).AdminSettings }))),
+  AdminWebsiteControl = React.lazy(() => import('./AdminWebsiteControl').then((m) => ({ default: (m as any).AdminWebsiteControl }))),
+  AdminWhatsAppAutomation = React.lazy(() => import('./AdminWhatsAppAutomation').then((m) => ({ default: (m as any).AdminWhatsAppAutomation }))),
+  AdminGmailHub = React.lazy(() => import('./AdminGmailHub').then((m) => ({ default: (m as any).AdminGmailHub }))),
+  AdminSoftwareHealth = React.lazy(() => import('./AdminSoftwareHealth').then((m) => ({ default: (m as any).AdminSoftwareHealth }))),
+  AdminERP = React.lazy(() => import('../../business/AdminERP').then((m) => ({ default: (m as any).AdminERP }))),
+  AdminCRM = React.lazy(() => import('../../business/AdminCRM').then((m) => ({ default: (m as any).AdminCRM }))),
+  CustomerPortalTab = React.lazy(() => import('../../customer-stage/CustomerPortalTab').then((m) => ({ default: (m as any).CustomerPortalTab }))),
+  ServiceLeads = React.lazy(() => import('../../service-leads/ServiceLeads').then((m) => ({ default: (m as any).ServiceLeads })));
+
 import {OwnerLoginFlow} from './OwnerLoginFlow';
-import { StockUpdate } from '../../stock-stage/StockUpdate';
-import { AdminInventory } from './AdminInventory';
-import { AdminGstReports } from './AdminGstReports';
-import { AdminExpenses } from './AdminExpenses';
-import { AdminSuppliers } from './AdminSuppliers';
-import { AdminAccounts } from './AdminAccounts';
-import { AdminInvestors } from './AdminInvestors';
-import { AdminHR } from './AdminHR';
-import { AdminCollaboration } from './AdminCollaboration';
 import { isManagementTabHidden } from '../../admin/managementTabs';
-import { AdminNotifications } from './AdminNotifications';
-import { AdminAudit } from './AdminAudit';
-import { AdminSettings } from './AdminSettings';
-import { AdminWebsiteControl } from './AdminWebsiteControl';
-import { AdminWhatsAppAutomation } from './AdminWhatsAppAutomation';
-import { AdminGmailHub } from './AdminGmailHub';
 import {
   Lock,
   Shield,
@@ -399,7 +401,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
         {/* Main Content Area */}
         <main className="admin-content flex-1 overflow-y-auto relative"><style>{`.portal-watermark{position:sticky;top:0;height:0;width:100%;z-index:20;pointer-events:none;user-select:none}.portal-watermark img{position:absolute;top:18vh;right:8%;width:min(54vw,520px);height:auto;opacity:.055;pointer-events:none}@media(max-width:640px){.portal-watermark img{top:24vh;right:5%;width:90%;opacity:.045}}@media print{.portal-watermark{display:none}}`}</style><div aria-hidden="true" className="portal-watermark"><img src="/UDECS_Logo_Premium_Transparent.png" alt="" draggable={false}/></div><div className="admin-module" data-tab={currentTab} onChangeCapture={e => { const target = e.target as HTMLElement; if(currentTab !== 'b2b_quotation' && target.closest('form')) dirty.current=true; }}>
-          {PAGE_EXPORT_TABS.includes(currentTab)&&<PageExport key={'x'+currentTab} tab={currentTab}/>}<ListImport key={currentTab} tab={currentTab}/>{currentTab === 'overview' && (
+          {PAGE_EXPORT_TABS.includes(currentTab)&&<PageExport key={'x'+currentTab} tab={currentTab}/>}<React.Suspense fallback={<div className="p-6 text-sm text-[#565F52]">Loading this tab...</div>}><ListImport key={currentTab} tab={currentTab}/>{currentTab === 'overview' && (
             <div className="hub"><AdminOverview onNavigate={(tab) => setCurrentTab(tab)} /></div>
           )}
           {currentTab === 'website_control' && <AdminWebsiteControl />}
@@ -426,6 +428,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {showTab('software_health') && <AdminSoftwareHealth />}
           {currentTab === 'audit' && <AdminAudit />}
           {currentTab === 'settings' && <AdminSettings />}
+          </React.Suspense>
         </div></main>
       </div>
       </div>
