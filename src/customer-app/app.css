@@ -998,3 +998,56 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
 
 /* hero eyebrow pill sits on navy now - white text */
 .premium-preview .customer-app .app-hero span{color:#fff !important}
+
+/* ---------- premium: colourful sliding-door hero ---------- */
+.customer-app .pv-hero{display:none}
+.premium-preview .customer-app .app-hero{display:none}
+.premium-preview .customer-app .pv-hero{
+  display:block;position:relative;overflow:hidden;border-radius:var(--pv-radius);
+  margin-top:16px;box-shadow:0 12px 30px -24px #122744;
+}
+.premium-preview .customer-app .pv-hero-track{display:flex;transition:transform .55s cubic-bezier(.22,.8,.28,1);will-change:transform}
+.premium-preview .customer-app .pv-hero-slide{
+  flex:0 0 100%;min-width:100%;padding:30px 22px 44px;color:#fff;position:relative;overflow:hidden;
+}
+.premium-preview .customer-app .pv-hero-slide:after{
+  content:"";position:absolute;right:-70px;bottom:-90px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);
+}
+.premium-preview .customer-app .pv-hero-slide.tint-a{background:linear-gradient(120deg,#1B3A63,#2C5085 62%,#3a67a3)}
+.premium-preview .customer-app .pv-hero-slide.tint-b{background:linear-gradient(120deg,#0E5A5A,#127C6E 60%,#2FA38A)}
+.premium-preview .customer-app .pv-hero-slide.tint-c{background:linear-gradient(120deg,#7A3E0C,#C55E06 58%,#E8730A)}
+.premium-preview .customer-app .pv-hero-eyebrow{
+  display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  padding:5px 12px;border-radius:20px;font-size:10.5px;letter-spacing:.16em;color:#fff;margin-bottom:12px;
+}
+.premium-preview .customer-app .pv-hero-slide h2{
+  color:#fff !important;font-size:29px;line-height:1.12;margin:0 0 10px;max-width:18ch;letter-spacing:-.02em;
+}
+.premium-preview .customer-app .pv-hero-slide p{color:#e6eefa !important;font-size:12.5px;line-height:1.55;margin:0 0 16px;max-width:32ch}
+.premium-preview .customer-app .pv-hero-cta{
+  display:inline-block;background:#fff;color:#122744;font-weight:700;font-size:12.5px;
+  padding:10px 18px;border-radius:7px;box-shadow:0 6px 16px -12px #000;
+}
+.premium-preview .customer-app .pv-hero-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-size:19px;line-height:1;
+  display:grid;place-items:center;backdrop-filter:blur(6px);
+}
+.premium-preview .customer-app .pv-hero-arrow.left{left:10px}
+.premium-preview .customer-app .pv-hero-arrow.right{right:10px}
+.premium-preview .customer-app .pv-hero-dots{
+  position:absolute;left:0;right:0;bottom:14px;display:flex;gap:7px;justify-content:center;
+}
+.premium-preview .customer-app .pv-hero-dots button{
+  width:7px;height:7px;border-radius:50%;border:0;background:rgba(255,255,255,.45);padding:0;transition:width .2s ease,background .2s ease;
+}
+.premium-preview .customer-app .pv-hero-dots button.on{width:20px;border-radius:4px;background:#fff}
+
+/* category tiles get their own soft tints */
+.premium-preview .customer-app .app-categories button:nth-child(2){background:#EEF4FF;border-color:#D7E3F6;color:#1B3A63}
+.premium-preview .customer-app .app-categories button:nth-child(3){background:#EAF7F2;border-color:#CDEBDD;color:#0E5A5A}
+.premium-preview .customer-app .app-categories button:nth-child(4){background:#FFF2E4;border-color:#F6DCC0;color:#8A4A0C}
+.premium-preview .customer-app .app-categories button:nth-child(5){background:#F3EEFB;border-color:#E0D6F2;color:#4A2E7A}
+.premium-preview .customer-app .app-categories button:nth-child(6){background:#FDF1F3;border-color:#F4D7DD;color:#8A2440}
+.premium-preview .customer-app .app-categories .active{background:#1B3A63 !important;border-color:#1B3A63 !important;color:#fff !important}
