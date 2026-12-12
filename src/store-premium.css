@@ -19,32 +19,10 @@
 .premium-store body,.premium-store #root{background:#F5F6F8}
 .premium-store h1,.premium-store h2,.premium-store h3{color:#122744;letter-spacing:-.015em}
 
-/* hero: navy gradient with warm glow, like the mockup */
-.premium-store section.relative.overflow-hidden{
-  background:linear-gradient(120deg,#1B3A63 0%,#2C5085 60%,#3a67a3 100%);
-  border-bottom:0;
-}
+/* hero: keep today's layout and readable type. The navy hero needs a real
+   component change (Hero.tsx), so the preview does not fake it with CSS. */
 .premium-store section.relative.overflow-hidden h1,
-.premium-store section.relative.overflow-hidden h2,
-.premium-store section.relative.overflow-hidden p,
-.premium-store section.relative.overflow-hidden span{color:#fff !important}
-.premium-store section.relative.overflow-hidden p{color:#d7e1ee !important}
-.premium-store section.relative.overflow-hidden [class*="bg-white"]{background-color:rgba(255,255,255,.12) !important}
-.premium-store section.relative.overflow-hidden [class*="bg-[#"]{background-color:rgba(255,255,255,.1) !important}
+.premium-store section.relative.overflow-hidden h2{color:#122744 !important}
+.premium-store section.relative.overflow-hidden p{color:#41586f !important}
 .premium-store section.relative.overflow-hidden button,
-.premium-store section.relative.overflow-hidden a[class*="bg-"]{background-color:#E8730A !important;color:#fff !important;border-color:#E8730A !important}
-
-/* cards + panels: white, thin line, small radius, quiet shadow */
-.premium-store [class*="bg-white"]{background-color:#fff !important;border-color:#E3E7ED !important}
-.premium-store [class*="rounded-2xl"],.premium-store [class*="rounded-3xl"],.premium-store [class*="rounded-xl"]{border-radius:10px !important}
-.premium-store [class*="shadow-"]{box-shadow:0 2px 8px rgba(27,58,99,.06) !important}
-
-/* buttons: mockup orange + navy */
-.premium-store [class*="bg-[#CC9A2E]"],.premium-store [class*="bg-[#A87C1F]"]{background-color:#E8730A !important;color:#fff !important}
-.premium-store [class*="bg-[#182620]"],.premium-store [class*="bg-[#0F1913]"]{background-color:#1B3A63 !important}
-.premium-store [class*="text-[#A87C1F]"]{color:#C55E06 !important}
-
-/* quiet greys for secondary text */
-.premium-store [class*="text-[#565F52]"],.premium-store [class*="text-[#3C6656]"]{color:#5B6472 !important}
-.premium-store [class*="border-[#CBCFB9]"]{border-color:#E3E7ED !important}
-.premium-store [class*="bg-[#FBFAF5]"],.premium-store [class*="bg-[#EEF0E7]"],.premium-store [class*="bg-[#E4E8D9]"]{background-color:#F5F6F8 !important}
+.premium-store section.relative.overflow-hidden a[class*="bg-"]{border-radius:7px}
