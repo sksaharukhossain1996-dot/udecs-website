@@ -96,3 +96,7 @@ html.premium-store body .pv-hero .pv-hero-dots{bottom:12px}
   html.premium-store body .pv-hero .pv-hero-slide h1{font-size:25px !important}
   html.premium-store body .pv-hero .pv-hero-art{display:none !important}
 }
+
+/* arrows sat on top of the copy - give the text column room */
+html.premium-store body .pv-hero .pv-hero-inner{padding:0 24px 0 82px !important}
+html.premium-store body .pv-hero .pv-hero-arrow{background:rgba(255,255,255,.22) !important;backdrop-filter:blur(2px)}
