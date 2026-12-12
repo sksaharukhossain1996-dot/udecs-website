@@ -4,7 +4,7 @@ import App from './App';
 import './index.css';
 import './store-premium.css';
 // Boss mockup preview (storefront): only with ?premium=1, live look unchanged.
-if(typeof location!=='undefined'&&location.search.indexOf('premium=1')>-1)document.documentElement.classList.add('premium-store');
+if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('premium')==='1')document.documentElement.classList.add('premium-store');
 
 // Ek purane tab me agar deploy ke baad koi lazily-loaded file 404 ho jaye to page
 // khaali ho jata tha. Aise case me (aur kisi bhi crash par) ek baar khud reload.

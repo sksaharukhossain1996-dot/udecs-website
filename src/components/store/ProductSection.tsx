@@ -110,7 +110,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         {/* Supplier-only B2B view, no catalog mutations */}
         <div className="mb-4"><button onClick={() => onSelectCategory('rajkot')} aria-pressed={selectedCategory === 'rajkot'} className={`px-4 py-3 rounded-lg text-sm font-bold border ${selectedCategory === 'rajkot' ? 'bg-[#0F1913] text-white' : 'bg-[#FBFAF5] text-[#182620] border-[#CBCFB9]'}`}>UDECS B2B Wholesale</button></div>
         {/* Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 no-scrollbar">
+        <div className="store-filter-chips flex items-center gap-2 overflow-x-auto pb-3 mb-8 no-scrollbar">
           <button
             onClick={() => onSelectCategory('all')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
@@ -261,7 +261,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                           {formatPrice(product.originalPrice)}
                         </span>
                       )}
-                      <span className="font-bold text-[15px] sm:text-[16px] text-[#0F1913] font-sans">
+                      <span className="store-price font-bold text-[15px] sm:text-[16px] text-[#0F1913] font-sans">
                         {product.supplier === 'rajkot' ? new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',minimumFractionDigits:2}).format(product.wholesalePrice) : formatPrice(product.price)}
                       </span>
                       {product.originalPrice && product.originalPrice > product.price && (

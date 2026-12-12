@@ -133,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
       {/* Top Announcement Bar */}
       {siteContent?.announcement && (
-        <div className="bg-[#182620] text-[#FBFAF5] text-[11px] sm:text-xs py-1.5 px-4 text-center border-b border-black/20 flex items-center justify-center gap-2 font-medium">
+        <div className="store-announcement bg-[#182620] text-[#FBFAF5] text-[11px] sm:text-xs py-1.5 px-4 text-center border-b border-black/20 flex items-center justify-center gap-2 font-medium">
           <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
           <span>GST-registered · Online payment options at checkout</span>
         </div>
@@ -150,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
       <header
-        className={`sticky top-0 z-40 bg-[#EEF0E7]/95 backdrop-blur-md border-b border-[#CBCFB9] transition-all duration-200 ${
+        className={`store-header sticky top-0 z-40 bg-[#EEF0E7]/95 backdrop-blur-md border-b border-[#CBCFB9] transition-all duration-200 ${
           isScrolled ? 'py-2 shadow-xs' : 'py-3'
         }`}
       >
@@ -163,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Desktop Nav */}
-          <nav className="hidden xl:flex items-center gap-1.5 text-[12px] font-medium text-[#565F52]">
+          <nav className="store-desktop-nav hidden xl:flex items-center gap-1.5 text-[12px] font-medium text-[#565F52]">
             <a
               href="#products?category=kitchen"
               className="hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Customer Login / Sign up (management access lives in the footer) */}
             <a
               href="/?customer-portal=1"
-              className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold bg-[#182620] hover:bg-[#0F1913] text-white px-3 py-1.5 rounded transition-all shadow-xs"
+              className="store-login hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold bg-[#182620] hover:bg-[#0F1913] text-white px-3 py-1.5 rounded transition-all shadow-xs"
             >
               <User className="w-3.5 h-3.5 text-[#CC9A2E]" />
               <span>{t('customerLogin')}</span>

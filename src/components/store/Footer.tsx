@@ -185,7 +185,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
           </div>
 
           {/* Contact Details */}
-          <div className="md:col-span-2 space-y-3">
+          <div className="store-footer-contact md:col-span-2 space-y-3">
             <h4 className="font-heading font-bold text-white text-sm uppercase tracking-wider">
               Official Contact
             </h4>
@@ -241,7 +241,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
         </nav>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/60">
+        <div className="store-copyright pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-white/60">
           <p>
             © {new Date().getFullYear()} {COMPANY_DETAILS.name}. All rights reserved. Registered under Indian GST Act.
           </p>
