@@ -12,6 +12,7 @@ import './elite-classic.css';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Navbar } from './components/store/Navbar';
 import { Hero } from './components/store/Hero';
+import { PvHero } from './components/store/PvHero';
 import { CategoryMosaic } from './components/store/CategoryMosaic';
 import { ProductSection } from './components/store/ProductSection';
 import { WholesaleSection } from './components/store/WholesaleSection';
@@ -107,6 +108,8 @@ const StoreContent: React.FC = () => {
       {/* Main Storefront Body */}
       <main className="flex-1">
         {productRouteId ? <ProductRoute id={productRouteId} onBuyNow={(product, qty) => handleQuickCheckout(product, qty, false)} /> : <>
+        {/* Premium preview (?premium=1): the hero slides instead of sitting still */}
+        {!isB2bPage && document.documentElement.classList.contains('premium-store') && <PvHero/>}
         {/* Architectural Hero */}
         {!isB2bPage && <Hero
           onOpenTracking={() => window.location.assign('/track.html')}

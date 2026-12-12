@@ -11,7 +11,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
   const { t, language, siteContent } = useStore();
 
   return (
-    <section className="relative overflow-hidden pt-8 sm:pt-14 pb-12 sm:pb-16 border-b border-[#CBCFB9]/70">
+    <section className="pv-old-hero relative overflow-hidden pt-8 sm:pt-14 pb-12 sm:pb-16 border-b border-[#CBCFB9]/70">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div className="glossy-hero-layout grid grid-cols-1 gap-10 items-center">
           {/* Text Content */}
