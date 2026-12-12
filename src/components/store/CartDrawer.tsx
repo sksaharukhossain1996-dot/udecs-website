@@ -1,4 +1,4 @@
-import { customerProductText, customerProductTitle } from '../../lib/wholesale';
+import { clampOrderQty, customerProductText, customerProductTitle, maxOrderQty } from '../../lib/wholesale';
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import { ProductIcon } from '../common/ProductIcon';
@@ -125,24 +125,30 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center border border-[#CBCFB9] rounded bg-[#EEF0E7]">
-                          <button
-                            onClick={() => updateCartQty(product.id, quantity - (product.quantityStep || 1))}
-                            className="p-1 hover:bg-[#E4E8D9] text-[#0F1913]"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="w-7 text-center text-xs font-bold text-[#0F1913]">
-                            {quantity}
-                          </span>
-                          <button
-                            onClick={() => updateCartQty(product.id, quantity + (product.quantityStep || 1))}
-                            className="p-1 hover:bg-[#E4E8D9] text-[#0F1913]"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center border border-[#CBCFB9] rounded bg-[#EEF0E7]">
+                            <button
+                              onClick={() => updateCartQty(product.id, quantity - (product.quantityStep || 1))}
+                              className="p-1 hover:bg-[#E4E8D9] text-[#0F1913]"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="w-7 text-center text-xs font-bold text-[#0F1913]">
+                              {quantity}
+                            </span>
+                            <button
+                              onClick={() => updateCartQty(product.id, Math.min(quantity + (product.quantityStep || 1), maxOrderQty(product)))}
+                              disabled={quantity >= maxOrderQty(product)}
+                              className="p-1 hover:bg-[#E4E8D9] text-[#0F1913] disabled:opacity-40 disabled:cursor-not-allowed"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                          {Number.isFinite(maxOrderQty(product)) && quantity >= maxOrderQty(product) && (
+                            <span className="text-[10px] text-[#A87C1F] font-bold">Only {maxOrderQty(product)} available</span>
+                          )}
                         </div>
 
                         <span className="font-bold text-sm text-[#0F1913]">

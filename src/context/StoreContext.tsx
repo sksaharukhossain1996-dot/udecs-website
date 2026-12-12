@@ -2,7 +2,7 @@ import {syncCustomerCart} from '../customer-stage/customerShopping';
 import { LANGUAGES, loadExtraLanguage } from '../i18n/languages';
 import {readBrowseSnapshot} from '../firebase/catalogBrowseFallback';
 import {readSearchIndex,readProductsByIds,readCatalogCount,type SearchEntry} from '../firebase/catalogIndex';
-import { normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
+import { clampOrderQty, normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
 import {ORDER_WHATSAPP_DISPLAY} from '../lib/whatsappNumbers';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
@@ -314,7 +314,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const ids=[...new Set(cartRef.current.map(i=>i.product.id))];
       const fresh=new Map<string,Product>();
       for(let n=0;n<ids.length;n+=24)(await readProductsByIds(ids.slice(n,n+24))).forEach(p=>fresh.set(p.id,p));
-      setCart(old=>old.flatMap(item=>{if(!ids.includes(item.product.id))return [item];const p=fresh.get(item.product.id);return p&&wholesaleAvailability(p)?[{...item,product:p,quantity:normalizeWholesaleQty(p,item.quantity)}]:[]}));
+      setCart(old=>old.flatMap(item=>{if(!ids.includes(item.product.id))return [item];const p=fresh.get(item.product.id);return p&&wholesaleAvailability(p)?[{...item,product:p,quantity:clampOrderQty(p,item.quantity)}]:[]}));
       setCartValidation('ready');return true;
     }catch{setCartValidation('error');return false;}})();
     cartRefresh.current=pending;void pending.finally(()=>{cartRefresh.current=null});return pending;

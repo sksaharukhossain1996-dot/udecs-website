@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
-import { customerProductTitle, wholesaleAvailability } from '../../lib/wholesale';
+import { clampOrderQty, customerProductTitle, maxOrderQty, wholesaleAvailability } from '../../lib/wholesale';
 import './product-page.css';
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -29,6 +29,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
   // Boss 13:18: a product with no stock must not be orderable. Supplier-managed
   // rows (stockManaged === false) keep their own availability rule.
   const inStock = (Number(product.stock) || 0) > 0 || (product as any).stockManaged === false;
+  const qtyCap = maxOrderQty(product);
+  const capped = Number.isFinite(qtyCap);
   const showActions = available && inStock && (!listingRoute || product.shippingMode !== 'quote');
   const minQty = Math.max(1, Number((product as any).minimumOrderQty) || 1);
   const step = Math.max(1, Number((product as any).quantityStep) || 1);
@@ -87,7 +89,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
 
   const add = (buyNow: boolean) => {
     if (!showActions) return;
-    addToCart(product, qty);
+    addToCart(product, clampOrderQty(product, qty));
     setAdded(true);
     if (buyNow) onBuyNow?.(product, qty);
     window.setTimeout(() => setAdded(false), 2200);
@@ -180,11 +182,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
                   <Minus aria-hidden="true" />
                 </button>
                 <span aria-live="polite">{qty}</span>
-                <button type="button" onClick={() => setQty((q) => q + step)} aria-label="Increase quantity">
+                <button type="button" disabled={capped && qty >= qtyCap} onClick={() => setQty((q) => (capped ? Math.min(qtyCap, q + step) : q + step))} aria-label="Increase quantity">
                   <Plus aria-hidden="true" />
                 </button>
               </div>
               {minQty > 1 && <span className="pdp-qty-min">Minimum {minQty}</span>}
+              {capped && qty >= qtyCap && <span className="pdp-qty-min">Only {qtyCap} available</span>}
             </div>
 
             <button type="button" className="pdp-add" disabled={!showActions} onClick={() => add(false)}>
