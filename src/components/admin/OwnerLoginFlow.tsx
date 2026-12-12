@@ -47,8 +47,8 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
    try{
     const token=await auth.currentUser?.getIdToken();
     const d=await call('/api/auth/pin/status',{},token);
-    if(!d?.hasPin){setStep('otp');void sendCode(accountEmail);}
-   }catch{setStep('otp');void sendCode(accountEmail);}
+    if(!d?.hasPin)setStep('otp');
+   }catch{setStep('otp');}
   })();
  },[user?.uid]);
  async function passwordLogin(e:React.FormEvent){
@@ -117,9 +117,9 @@ export function OwnerLoginFlow({user,onPass,onClose,onGoogle,googleBusy,googleEr
     {googleError&&<p className="text-xs text-red-700 break-words">{googleError}</p>}
    </>}
    {step==='otp'&&<form onSubmit={verifyCode} className="space-y-3">
-    <p className="text-sm">Code bheja gaya: <b className="break-all">{accountEmail}</b></p>
+    <p className="text-sm">{sentAt?<>Code bheja gaya: <b className="break-all">{accountEmail}</b></>:'Email par 6-digit code bhejein:'}</p>
     <label className="block text-sm">6-digit code<input className={input+' tracking-[0.5em] text-center text-lg'} inputMode="numeric" autoComplete="one-time-code" value={code} disabled={busy} onChange={e=>setCode(digits(e.target.value,6))} placeholder="------"/></label>
-    <button className={primary} style={primaryBg} disabled={busy||code.length!==6}>{busy?'Checking...':'Verify code'}</button>
+    {!sentAt?<button type="button" className={primary} style={primaryBg} disabled={busy} onClick={()=>void sendCode(accountEmail)}>{busy?'Bhej rahe hain...':'Send code to my email'}</button>:<button className={primary} style={primaryBg} disabled={busy||code.length!==6}>{busy?'Checking...':'Verify code'}</button>}
     <div className="flex gap-2">
      <button type="button" className={ghost} disabled={busy||!canResend} onClick={()=>void sendCode(accountEmail)}>{canResend?'Resend code':'Resend in '+Math.max(1,Math.ceil((60000-(Date.now()-sentAt))/1000))+'s'}</button>
      <button type="button" className={ghost} disabled={busy} onClick={async()=>{await signOut(auth);setStep('login');}}>Use password</button>
