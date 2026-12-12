@@ -206,7 +206,6 @@ export const AdminOrders: React.FC = () => {
 
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
-      <OperationsRegisters/><IThinkConnection/><UnifiedOrderRegister hiddenOwnStoreIds={archiveView?orders.filter(o=>!archiveIds.includes(o.id)).map(o=>o.id):archiveIds} visibilityReady={archiveReady} archiveView={archiveView}/>
       {evidenceOrder&&<div role="dialog" aria-modal="true" aria-label="Record fulfilment evidence" className="fixed inset-0 z-50 bg-black/40 overflow-y-auto p-4"><div className="max-w-xl mx-auto bg-white rounded-lg p-4"><button onClick={()=>setEvidenceOrder(null)} className="mb-3 border rounded px-3 py-2">Close</button><CourierDetails key={'courier-'+evidenceOrder.id} order={evidenceOrder} save={saveCourierDetails} reload={async()=>{const latest=await getServerOrder(evidenceOrder.id);if(!latest)throw Error('Order unavailable');setEvidenceOrder(latest)}}/><FulfilmentEvidence key={evidenceOrder.id} order={evidenceOrder} recordEvidence={recordWhatsAppEvidence}/></div></div>}
       <section aria-label="Order archive" className="rounded-xl border border-[#CBCFB9] bg-white p-4 space-y-3"><h2 className="text-xl font-bold">Order archive</h2><p className="text-sm">Only the eight reviewed old own-store orders can be archived. Original history, payments, tax and stock records stay unchanged. Imported references are separate.</p><p>Active: {archiveReady?orders.filter(o=>!archiveIds.includes(o.id)).length:'not verified'} · Archived: {archiveReady?archiveIds.length:'not verified'} · Total saved: {orders.length}</p><div className="flex flex-wrap gap-2"><button className="border rounded px-3 py-2" disabled={!archiveReady||archiveBusy} onClick={()=>setArchiveView(false)}>Active orders</button><button className="border rounded px-3 py-2" disabled={!archiveReady||archiveBusy} onClick={()=>setArchiveView(true)}>Archived orders</button><button className="border rounded px-3 py-2" disabled={!archiveReady||archiveBusy||archiveIds.length===8} onClick={()=>changeArchive(true)}>Archive reviewed old orders</button><button className="border rounded px-3 py-2" disabled={!archiveReady||archiveBusy||!archiveIds.length} onClick={()=>changeArchive(false)}>Restore archived orders</button></div><p role="status">{archiveBusy?'Saving visibility only...':archiveReady?(archiveView?'Showing archived history.':'Showing active orders.'):'Archive state not verified. Orders are not shown as active until checked.'}</p>{archiveError&&<p role="alert" className="text-red-700">{archiveError}</p>}</section>
       {/* Page Header */}
@@ -673,6 +672,8 @@ export const AdminOrders: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Reference registers and courier connection stay below the orders list on purpose: the list is the daily work. */}
+      <OperationsRegisters/><IThinkConnection/><UnifiedOrderRegister hiddenOwnStoreIds={archiveView?orders.filter(o=>!archiveIds.includes(o.id)).map(o=>o.id):archiveIds} visibilityReady={archiveReady} archiveView={archiveView}/>
     </div>
   );
 };
