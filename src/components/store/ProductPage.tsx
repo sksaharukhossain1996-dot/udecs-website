@@ -1,4 +1,4 @@
-import {ORDER_WHATSAPP_DISPLAY} from '../../lib/whatsappNumbers';
+import {ORDER_WHATSAPP_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
 import React, { useMemo, useState } from 'react';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
@@ -188,6 +188,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerifi
               {added ? (<><Check aria-hidden="true" /> Added to cart</>) : 'Add to Cart'}
             </button>
             <button type="button" className="pdp-buynow" disabled={!showActions} onClick={() => add(true)}>Buy Now</button>
+            <a className="pdp-wa-order" href={orderWaLink(`Namaste UDECS, mujhe ye product order karna hai: ${product.name} (SKU ${product.sku}) - Rs ${product.price}. Please details bhejiye.`)} target="_blank" rel="noopener noreferrer" aria-label="Order on WhatsApp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.3 3.1c.1.2 1.9 3 4.6 4.1 2.3.9 2.7.8 3.2.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.2-.2-.2-.5-.4z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.4 5L2 22l5.2-1.4C8.6 21.5 10.2 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C3.9 15 3.5 13.5 3.5 12 3.5 7.3 7.3 3.5 12 3.5S20.5 7.3 20.5 12 16.7 20.2 12 20.2z"/></svg>
+              Order on WhatsApp
+            </a>
 
             {listingRoute && product.shippingMode === 'quote' && <p>Contact store support for a delivery quote before buying.</p>}
             <div className="sky-payline"><a href="/payment-policy.html">Payment policy</a></div>
