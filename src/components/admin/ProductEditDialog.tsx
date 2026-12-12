@@ -26,6 +26,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   brand:String((product as any).brand||''),
   barcode:String((product as any).barcode||''),
   imageUrl:String((product as any).imageUrl||''),
+  sku:String(product.sku||''),
  });
  const[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');
 
@@ -44,6 +45,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   if(!Number.isInteger(price)||price<1){setError('Enter a selling price of at least 1 rupee.');return;}
   if(!Number.isInteger(wp)||wp<0){setError('Enter a whole wholesale price of 0 or more.');return;}
   if(!/^[0-9]{4,8}$/.test(input.hsn.trim())){setError('HSN must be 4 to 8 digits.');return;}
+  if(input.sku.trim().length<2){setError('Enter a SKU of at least 2 characters.');return;}
   setBusy(true);setAttempted(true);
   try{
    const token=await auth.currentUser?.getIdToken();
@@ -51,7 +53,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/owner/product-patch',{
     method:'POST',
     headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-    body:JSON.stringify({productId:product.id,name:input.name.trim(),description:input.description,price,wholesalePrice:wp,hsn:input.hsn.trim(),gstRate:gst,category:input.category,brand:input.brand.trim(),barcode:input.barcode.trim(),imageUrl:input.imageUrl.trim()}),
+    body:JSON.stringify({productId:product.id,name:input.name.trim(),description:input.description,price,wholesalePrice:wp,hsn:input.hsn.trim(),gstRate:gst,sku:input.sku.trim(),category:input.category,brand:input.brand.trim(),barcode:input.barcode.trim(),imageUrl:input.imageUrl.trim()}),
    });
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error((d&&d.error)||('Save failed ('+r.status+')'));
@@ -61,7 +63,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
   }finally{setBusy(false);}
  }
 
- const field=(label:string,key:'name'|'description'|'price'|'wholesalePrice'|'hsn'|'brand'|'barcode'|'imageUrl')=>(
+ const field=(label:string,key:'name'|'sku'|'description'|'price'|'wholesalePrice'|'hsn'|'brand'|'barcode'|'imageUrl')=>(
   <label className="block" key={key}>
    {label}
    <input
@@ -83,6 +85,8 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    <h3 className="text-xl font-bold">Edit product</h3>
    <p>SKU: {product.sku}. Available stock: {product.stock}. Stock, SKU, supplier, photos, order history and minimum order remain unchanged. Stock changes use Stock Update.</p>
    {field('Product name','name')}
+   {field('SKU','sku')}
+   <p className="text-xs text-[#475569]">Old orders keep their original SKU. The previous SKU stays saved on this product as an alias.</p>
    {field('Description','description')}
    {field('Retail price (Rs, existing tax basis unchanged)','price')}
    {field('Wholesale price (Rs, existing tax basis unchanged)','wholesalePrice')}
