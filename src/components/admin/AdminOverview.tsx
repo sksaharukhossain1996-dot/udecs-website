@@ -58,7 +58,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
     {label:'Orders today',value:String(todayOrders.length),note:`${ordersDelta>=0?'+':''}${ordersDelta}% vs yesterday (${yOrders.length})`,icon:ShoppingBag,tone:'#3C6656'},
     {label:'Revenue today (incl. GST)',value:formatPrice(revenueToday),note:`GST ${formatPrice(gstToday)} · ${revenueDelta>=0?'+':''}${revenueDelta}% vs yesterday`,icon:TrendingUp,tone:'#A87C1F'},
     {label:'Pending fulfilment',value:String(pendingFulfilment),note:'pending + processing + packed',icon:Boxes,tone:'#1E4E7E'},
-    {label:'Low stock items',value:String(lowStockProducts.length),note:'at or below alert level',icon:AlertTriangle,tone:'#B3261E'},
+    {label:'Low stock items',value:String(lowStockProducts.length),note:`at or below alert level · ${products.filter(p=>Number(p.stock)<=0).length} out of stock`,icon:AlertTriangle,tone:'#B3261E'},
   ];
 
 
@@ -126,8 +126,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
                     <td className="px-3 py-2 text-[#0F1913] max-w-[150px] truncate">{o.customerName||'—'}</td>
                     <td className="px-3 py-2 text-center text-[#565F52]">{o.items?.length||0}</td>
                     <td className="px-3 py-2 text-right font-bold text-[#0F1913]">{formatPrice(Number(o.totalAmount)||0)}</td>
-                    <td className="px-3 py-2 text-center"><span className="inline-block px-2 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold">{payLabel(o.paymentMethod)}</span></td>
-                    <td className="px-3 py-2 text-center"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></td>
+                    <td className="px-3 py-2 text-center"><span className="inline-block px-2 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold whitespace-nowrap">{payLabel(o.paymentMethod)}</span></td>
+                    <td className="px-3 py-2 text-center"><span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></td>
                   </tr>
                 ))}
               </tbody>
