@@ -4322,6 +4322,10 @@ async function mysaSendText(env, to, body) {
   return { ok: false, code: String(j?.error?.code || r.status) };
 }
 
+// Verified against the live udecs.store policy pages (effective 2026-10-08) by the Mysa agent.
+// Support hours are deliberately absent: they are not published anywhere.
+var MYSA_POLICY_FACTS = "Policy (verified from udecs.store policy pages, effective 08-10-2026): Payment - COD on eligible orders (seller confirms before dispatch; COD has a flat Rs 95 delivery charge), PayU online and direct UPI QR. Every order carries a 3% shopping charge; online orders of Rs 1,000 or more get free shipping. Shipping - India-wide, 5-7 days after dispatch, no guaranteed date. GST - GST is included in the price, every order gets a GST invoice, GSTIN 19AODPH1519N1ZS. Returns - retail: unused product returnable within 7 days; B2B wholesale: no return after dispatch (cancel before dispatch, refund in 5-7 days); refunds are processed 5-7 days after the parcel reaches us. Support - WhatsApp +91 9845485437, udecs.store@gmail.com.";
+
 function mysaFactsLine(snap) {
   const sales = mysaSales(snap);
   const pending = mysaPending(snap);
@@ -4343,7 +4347,7 @@ function mysaFactsLine(snap) {
 async function mysaAiAnswer(env, text, snap) {
   if (!env.AI || typeof env.AI.run !== "function") return null;
   const sys = "You are Mysa, a female business assistant for the owner of UDECS (Indian e-commerce store udecs.store). Address him as Boss and start every reply with \"Boss,\". Reply in Hinglish, maximum 4 short lines. Always use feminine Hindi verb forms: chahti hoon, jaanti hoon, sakti hoon, dungi - never chahta/jaanta. Use ONLY the facts given; never invent numbers, prices, statuses or dates. If the facts do not answer the question, say in one line that you do not have that data, then give one practical next step. Never promise to do work yourself (no \"main kar dungi\", \"turant karungi\") - you can only report figures and suggest. Never say you will pay, refund, change an order or message a customer - the owner does that. State facts first, in short sentences; do not start a sentence with \"Jaanti hoon\" or \"Chahti hoon\"; avoid repeating \"mujhe lagta hai\". No markdown, no bullet symbols.";
-  const facts = mysaFactsLine(snap);
+  const facts = mysaFactsLine(snap) + " " + MYSA_POLICY_FACTS;
   const models = ["@cf/openai/gpt-oss-20b", "@cf/openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"];
   for (const model of models) {
     try {
@@ -4458,7 +4462,7 @@ worker_default = {
           const model = url.searchParams.get("m") || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
           const q = url.searchParams.get("q") || "business kaise badhau";
           const snapT = await mysaSnapshot(env);
-          const facts = mysaFactsLine(snapT);
+          const facts = mysaFactsLine(snapT) + " " + MYSA_POLICY_FACTS;
           const t0 = Date.now();
           let out = null, err = null;
           try {
