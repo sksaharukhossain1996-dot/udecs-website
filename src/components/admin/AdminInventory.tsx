@@ -31,6 +31,10 @@ export const AdminInventory: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
+  // Owner asked for the ERP-style batch view: 24 rows per page so a 1,100+ product
+  // catalog does not render every row at once on a phone.
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 24;
 
   // New Product Form State
   const [newProduct, setNewProduct] = useState<Partial<Product>>({
@@ -58,6 +62,10 @@ export const AdminInventory: React.FC = () => {
     const matchesCat = categoryFilter === 'all' || p.category === categoryFilter;
     return matchesSearch && matchesCat;
   });
+
+  const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageProducts = filteredProducts.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE);
 
   const handleStockAdjust = (product: Product, delta: number) => {
     alert('Legacy stock writes are paused until transactional stock-ledger validation is ready. No change saved.');return;
@@ -183,7 +191,7 @@ export const AdminInventory: React.FC = () => {
             type="text"
             placeholder="Search SKU, Product Name or HSN..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setPage(0); }}
             className="w-full text-xs bg-[#FBFAF5] border border-[#CBCFB9] rounded pl-9 pr-3 py-2 text-[#0F1913] focus:outline-none focus:border-[#A87C1F]"
           />
         </div>
@@ -192,7 +200,7 @@ export const AdminInventory: React.FC = () => {
           {['all', 'kitchen', 'sports', 'wholesale', 'industrial'].map((cat) => (
             <button
               key={cat}
-              onClick={() => setCategoryFilter(cat)}
+              onClick={() => { setCategoryFilter(cat); setPage(0); }}
               className={`text-xs px-3 py-1.5 rounded font-semibold whitespace-nowrap capitalize transition-colors ${
                 categoryFilter === cat
                   ? 'bg-[#182620] text-white'
@@ -222,7 +230,7 @@ export const AdminInventory: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#CBCFB9]/40">
-              {filteredProducts.map((prod) => {
+              {pageProducts.map((prod) => {
                 const isLow = prod.stock <= prod.minStockAlert;
                 return (
                   <tr key={prod.id} className="hover:bg-[#FBFAF5] transition-colors">
@@ -350,6 +358,29 @@ export const AdminInventory: React.FC = () => {
               })}
             </tbody>
           </table>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2 items-center justify-between border-t border-[#CBCFB9] px-3 py-2 bg-[#FBFAF5]">
+          <p className="text-[11px] text-[#565F52]">
+            {filteredProducts.length === 0
+              ? 'No products match this search.'
+              : 'Showing ' + (currentPage * PAGE_SIZE + 1) + '-' + (currentPage * PAGE_SIZE + pageProducts.length) + ' of ' + filteredProducts.length + ' products. Page ' + (currentPage + 1) + ' of ' + pageCount + '.'}
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPage(Math.max(0, currentPage - 1))}
+              disabled={currentPage === 0}
+              className="text-xs px-3 py-1.5 rounded border border-[#CBCFB9] bg-white font-semibold text-[#182620] disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <button
+              onClick={() => setPage(Math.min(pageCount - 1, currentPage + 1))}
+              disabled={currentPage >= pageCount - 1}
+              className="text-xs px-3 py-1.5 rounded border border-[#CBCFB9] bg-white font-semibold text-[#182620] disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 

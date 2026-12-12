@@ -1,5 +1,23 @@
-import{collection,doc,getDocFromServer,onSnapshot,query,orderBy,limit,runTransaction}from'firebase/firestore';import{db}from'../firebase/config';import{owner}from'../business/service';import{LeadInput,ServiceLead,validateLead,sameLead,leadStages,LeadStage,validateFeedback}from'./model';
-export function watchServiceLeads(ok:(r:ServiceLead[])=>void,fail:(s:string)=>void){owner();return onSnapshot(query(collection(db,'serviceLeads'),orderBy('createdAt','desc'),limit(201)),{includeMetadataChanges:true},s=>{try{owner();if(s.metadata.fromCache||s.metadata.hasPendingWrites){fail('Waiting for confirmed server data. Exports paused.');return;}if(s.size>200){fail('More than 200 leads. Narrow or page the list before export; no partial total claimed.');return;}ok(s.docs.map(d=>({id:d.id,...d.data()}as ServiceLead)));}catch{fail('Owner changed. Private list closed.');}},()=>fail('Service leads could not load. No totals assumed.'));}
+import{collection,doc,getDocFromServer,runTransaction}from'firebase/firestore';import{db,auth}from'../firebase/config';import{ORDER_SERVICE_ORIGIN}from'../customer-stage/orderRuntime';import{owner}from'../business/service';import{LeadInput,ServiceLead,validateLead,sameLead,leadStages,LeadStage,validateFeedback}from'./model';
+export function watchServiceLeads(ok:(r:ServiceLead[])=>void,fail:(s:string)=>void){
+ // Owner list read comes from the order worker (server credentials), not a Firestore client snapshot.
+ // Client rules for serviceLeads are left untouched; the worker checks the verified owner token.
+ owner();let stopped=false;
+ const load=async()=>{const who=owner();try{
+  const token=await auth.currentUser?.getIdToken();if(!token)throw Error('Sign in again.');
+  const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/owner/service-leads',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(stopped)return;
+  if(!r.ok){fail(typeof d?.error==='string'&&d.error?d.error:'Service leads could not load. No totals assumed.');return;}
+  if(owner().uid!==who.uid){fail('Owner changed. Private list closed.');return;}
+  const leads=Array.isArray(d?.leads)?d.leads as ServiceLead[]:[];
+  if(leads.length>200){fail('More than 200 leads. Narrow or page the list before export; no partial total claimed.');return;}
+  ok(leads);
+ }catch{if(!stopped)fail('Service leads could not load. No totals assumed.');}};
+ void load();
+ const timer=setInterval(()=>{void load();},60000);
+ return ()=>{stopped=true;clearInterval(timer);};
+}
 export async function importServiceLead(id:string,v:LeadInput){validateLead(v);const u=owner(),ref=doc(db,'serviceLeads',id);await runTransaction(db,async tx=>{if(owner().uid!==u.uid)throw Error('Owner changed.');const d=await tx.get(ref);if(d.exists()){if(sameLead(d.data()as LeadInput,v)&&d.data().source==='owner_csv')return;throw Error('Reference exists with different details. Nothing overwritten.');}tx.set(ref,{...v,source:'owner_csv',status:'New leads',statusHistory:[{stage:'New leads',at:new Date().toISOString(),by:u.uid}],consent:true,createdAt:new Date().toISOString(),createdBy:u.uid});});const d=await getDocFromServer(ref);if(owner().uid!==u.uid||!d.exists()||!sameLead(d.data()as LeadInput,v))throw Error('Save unverified. Retry the same preview reference.');}
 export async function addServiceLead(id:string,v:LeadInput){validateLead(v);const u=owner(),ref=doc(db,'serviceLeads',id);await runTransaction(db,async tx=>{if(owner().uid!==u.uid)throw Error('Owner changed.');const old=await tx.get(ref);if(old.exists()){if(sameLead(old.data()as LeadInput,v)&&old.data().source==='owner_manual')return;throw Error('Reference exists with different details. Nothing overwritten.');}tx.set(ref,{...v,source:'owner_manual',status:'New leads',statusHistory:[{stage:'New leads',at:new Date().toISOString(),by:u.uid}],consent:true,createdAt:new Date().toISOString(),createdBy:u.uid});});const saved=await getDocFromServer(ref);if(owner().uid!==u.uid||!saved.exists()||!sameLead(saved.data()as LeadInput,v)||saved.data().source!=='owner_manual')throw Error('Save unverified. Retry the same reviewed entry, not a new reference.');}
 export async function deleteServiceLead(v:ServiceLead){const u=owner(),ref=doc(db,'serviceLeads',v.id);await runTransaction(db,async tx=>{if(owner().uid!==u.uid)throw Error('Owner changed.');const old=await tx.get(ref);if(!old.exists())return;const d=old.data()as ServiceLead;if(!sameLead(d,v)||d.createdAt!==v.createdAt||d.source!==v.source||(d.status||'New leads')!==(v.status||'New leads')||d.review!==v.review||d.rating!==v.rating||!!d.reviewPublished!==!!v.reviewPublished)throw Error('Entry changed. Reload and review Delete again.');tx.delete(doc(db,'serviceReviewsPublic',v.id));tx.delete(ref);});if(owner().uid!==u.uid||(await getDocFromServer(ref)).exists())throw Error('Delete unverified. Reload before retrying.');}
