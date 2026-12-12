@@ -76,11 +76,11 @@ export const WholesaleSection: React.FC<{standalone?:boolean}> = ({standalone=fa
               ) : language === 'bn' ? (
                 <>
                   ব্যবসায়ী ও রিটেইলারদের জন্য <br />
-                  <span className="text-[#CC9A2E]">সরাসরি ফ্যাক্টরি রেটে পাইকারি সাপ্লাই</span>
+                  <span className="text-[#CC9A2E]">পাইকারি রেটে বাল্ক সাপ্লাই</span>
                 </>
               ) : (
                 <>
-                  Direct Manufacturer Pallets & <br />
+                  Wholesale Pallets & <br />
                   <span className="text-[#CC9A2E]">Bulk Merchant Supply Chain</span>
                 </>
               )}
@@ -90,7 +90,7 @@ export const WholesaleSection: React.FC<{standalone?:boolean}> = ({standalone=fa
               {siteContent?.wholesaleSubheadline ||
                 (language === 'bn'
                   ? `আপনার দোকান, সুপারশপ বা অনলাইন স্টোরের জন্য পাইকারি মূল্যে পণ্য কিনুন। প্রতিটি অর্ডারে বিস্তারিত বিল এবং ব্যবসায়িক সহায়তা পাবেন।`
-                  : 'Stock your retail shop, regional distribution hub, or online store directly at bulk factory tiers. Complete with 100% compliant GST Tax Invoices and door-to-door surface freight.')}
+                  : 'Stock your retail shop, regional distribution hub, or online store at bulk wholesale rates. Complete with GST tax invoices and door-to-door surface freight.')}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

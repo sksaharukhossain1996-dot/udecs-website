@@ -20,8 +20,8 @@ export const CategoryMosaic: React.FC<CategoryMosaicProps> = ({ onSelectCategory
             </h2>
             <p className="text-[#565F52] text-sm sm:text-base mt-2 max-w-xl">
               {language === 'bn'
-                ? 'সরাসরি যাচাইকৃত সরবরাহকারীদের থেকে সংগৃহীত — খুচরা ক্রেতা ও পাইকারি ব্যবসায়ী, দুজনের জন্যই।'
-                : 'Directly sourced from vetted manufacturers — designed for individual buyers and commercial wholesale retailers alike.'}
+                ? 'প্রতিদিনের রান্নাঘর ও ঘরের বাছাই করা পণ্য — খুচরা ক্রেতা ও দোকানদার, দুজনের জন্যই।'
+                : 'Handpicked for Indian homes — for individual buyers and shopkeepers alike.'}
             </p>
           </div>
           <button
