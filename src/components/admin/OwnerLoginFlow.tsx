@@ -142,7 +142,7 @@ export function OwnerLoginFlow({user,onPass,onClose,initialStep,seed}:{user:{uid
  const submitPin=(e:React.FormEvent)=>{e.preventDefault();void savePin();};
  const stepLine=step==='login'?'Step 1 of 2':step==='pin'?'Step 2 of 2 · set your PIN':'Step 2 of 2 · PIN';
  // Title 2 second dabaye rakho = PIN reset (UDECS Pay jaisa), phir User ID + password.
- const startHold=()=>{if(step!=='unlock'||busy)return;window.clearTimeout(holdTimer.current);holdTimer.current=window.setTimeout(async()=>{setResetPin(true);clearPinUser();setPin('');setNote('PIN reset ho gaya. User ID aur password se dobara sign in karein.');await signOut(auth);setStep('login');},2000);};
+ const startHold=()=>{if(step!=='unlock'||busy)return;window.clearTimeout(holdTimer.current);holdTimer.current=window.setTimeout(async()=>{setResetPin(true);clearPinUser();setPin('');setErr('');setNote('PIN reset ho gaya. User ID aur password se dobara sign in karein.');await signOut(auth);setStep('login');},2000);};
  const endHold=()=>{window.clearTimeout(holdTimer.current);};
  return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
   <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
