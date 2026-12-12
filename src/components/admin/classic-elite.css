@@ -510,3 +510,10 @@
 .premium-admin .classic-win aside.udecs-workspace .workspace-logo img{border-radius:3px}
 /* the storefront footer must never peek under the admin window */
 body:has(.premium-admin) footer{display:none !important}
+
+/* ---------- 12. window sits flush at the bottom so nothing peeks under it ---------- */
+@media (min-width:901px){
+  .premium-admin .classic-win{margin:10px 10px 0 !important}
+}
+/* page titles inside the content area: classic compact size, not a poster */
+.premium-admin .admin-content h1{font-size:16px !important;line-height:1.35 !important;letter-spacing:0 !important}
