@@ -44,7 +44,8 @@ export const AdminInventory: React.FC = () => {
 
   // Boss 5:43 PM: stock/alert writes server par jaate hain, audit bhi banta hai,
   // aur save ke baad server se padhi hui value hi dikhti hai (optimistic nahi).
-  const [stockView, setStockView] = useState<Record<string, { stock: number; minStockAlert: number }>>({});
+  const [stockView, setStockView] = useState<Record<string, { stock: number; minStockAlert: number; price: number; originalPrice: number }>>({});
+  const [draft, setDraft] = useState<Record<string, { stock?: string; price?: string; mrp?: string }>>({});
   const [invMsg, setInvMsg] = useState('');
   const [adjProd, setAdjProd] = useState<Product | null>(null);
   const [adjDelta, setAdjDelta] = useState('');
@@ -69,7 +70,7 @@ export const AdminInventory: React.FC = () => {
     setActBusy(true); setInvMsg('');
     try {
       const d = await invPost('/api/owner/stock-adjust', { productId: prod.id, delta, reason });
-      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert) } }));
+      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert), price: Number(d.verified.price), originalPrice: Number(d.verified.originalPrice) } }));
       setInvMsg('Stock saved for ' + prod.name + ': ' + d.verified.stock + ' units (confirmed on server).');
     } catch (e: any) { setInvMsg(String(e?.message || e)); }
     finally { setActBusy(false); }
@@ -79,8 +80,47 @@ export const AdminInventory: React.FC = () => {
     setActBusy(true); setInvMsg('');
     try {
       const d = await invPost('/api/owner/product-patch', { productId: prod.id, minStockAlert });
-      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert) } }));
+      setStockView(v => ({ ...v, [prod.id]: { stock: Number(d.verified.stock), minStockAlert: Number(d.verified.minStockAlert), price: Number(d.verified.price), originalPrice: Number(d.verified.originalPrice) } }));
       setInvMsg('Low-stock alert saved for ' + prod.name + ': ' + d.verified.minStockAlert + ' units (confirmed on server).');
+    } catch (e: any) { setInvMsg(String(e?.message || e)); }
+    finally { setActBusy(false); }
+  }
+
+  function draftOf(p: Product) {
+    const sv = stockView[p.id];
+    const d = draft[p.id] || {};
+    return {
+      stock: d.stock !== undefined ? d.stock : String(sv ? sv.stock : p.stock),
+      price: d.price !== undefined ? d.price : String(sv ? sv.price : p.price),
+      mrp: d.mrp !== undefined ? d.mrp : String((sv ? sv.originalPrice : p.originalPrice) || ''),
+    };
+  }
+  function setDraftField(id: string, field: 'stock' | 'price' | 'mrp', v: string) {
+    setDraft(d => ({ ...d, [id]: { ...d[id], [field]: v.replace(/[^0-9]/g, '') } }));
+  }
+
+  // Boss 5:45 PM: stock + price + MRP ek hi row se save; server transaction + audit;
+  // save ke baad server se padhi hui value hi dikhti hai. Price MRP se zyada nahi.
+  async function saveFields(p: Product) {
+    const d = draftOf(p);
+    const sv = stockView[p.id];
+    const cur = { stock: sv ? sv.stock : p.stock, price: sv ? sv.price : p.price, mrp: sv ? sv.originalPrice : (p.originalPrice || 0) };
+    const st = Number(d.stock), pr = Number(d.price), mr = Number(d.mrp || 0);
+    if (!Number.isInteger(st) || st < 0) { setInvMsg('Enter a whole stock quantity of 0 or more.'); return; }
+    if (!Number.isInteger(pr) || pr < 1) { setInvMsg('Enter a selling price of at least 1 rupee.'); return; }
+    if (mr > 0 && pr > mr) { setInvMsg('Selling price cannot be more than MRP. Fix the MRP first.'); return; }
+    const body: any = { productId: p.id };
+    if (st !== cur.stock) body.stock = st;
+    if (pr !== cur.price) body.price = pr;
+    if (mr !== cur.mrp) body.originalPrice = mr;
+    if (Object.keys(body).length === 1) { setInvMsg('Nothing changed for ' + p.name + '.'); return; }
+    setActBusy(true); setInvMsg('');
+    try {
+      const res = await invPost('/api/owner/product-patch', body);
+      const vv = { stock: Number(res.verified.stock), minStockAlert: Number(res.verified.minStockAlert), price: Number(res.verified.price), originalPrice: Number(res.verified.originalPrice) };
+      setStockView(v => ({ ...v, [p.id]: vv }));
+      setDraft(dd => { const n = { ...dd }; delete n[p.id]; return n; });
+      setInvMsg('Saved for ' + p.name + ': stock ' + vv.stock + ', price Rs' + vv.price + ', MRP Rs' + vv.originalPrice + ' (confirmed on server).');
     } catch (e: any) { setInvMsg(String(e?.message || e)); }
     finally { setActBusy(false); }
   }
@@ -338,24 +378,27 @@ export const AdminInventory: React.FC = () => {
                     </td>
 
                     <td className="p-3 font-bold text-[#0F1913]">
-                      <div className="flex items-center gap-1">
-                        <span>₹</span>
-                        <input
-                          readOnly type="number"
-                          min={0}
-                          key={prod.id + '-' + prod.price}
-                          defaultValue={prod.price}
-                          onBlur={(e) => {
-                            const v = Math.max(0, Number(e.target.value) || 0);
-                            if (v !== prod.price) {
-                              alert('Legacy price edits are paused. No change saved.');
-                              
-                            }
-                          }}
-                          onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-                          className="w-24 border border-[#CBCFB9] rounded px-1.5 py-0.5 bg-white font-bold text-[#0F1913]"
-                          title="Read-only price; legacy edit paused"
-                        />
+                      <div className="space-y-1">
+                        <label className="flex items-center gap-1 text-[10px] text-[#565F52] font-sans">Price ₹
+                          <input
+                            type="number" min={1} inputMode="numeric"
+                            value={draftOf(prod).price}
+                            disabled={actBusy || prod.stockManaged === false}
+                            onChange={(e) => setDraftField(prod.id, 'price', e.target.value)}
+                            className="w-20 border border-[#CBCFB9] rounded px-1.5 py-1 bg-white font-bold text-[#0F1913] min-h-[32px]"
+                            title="Selling price - store par yahi dikhta hai"
+                          />
+                        </label>
+                        <label className="flex items-center gap-1 text-[10px] text-[#565F52] font-sans">MRP ₹
+                          <input
+                            type="number" min={0} inputMode="numeric"
+                            value={draftOf(prod).mrp}
+                            disabled={actBusy || prod.stockManaged === false}
+                            onChange={(e) => setDraftField(prod.id, 'mrp', e.target.value)}
+                            className="w-20 border border-[#CBCFB9] rounded px-1.5 py-1 bg-white min-h-[32px]"
+                            title="MRP - selling price ise se zyada nahi ho sakti"
+                          />
+                        </label>
                       </div>
                     </td>
 
@@ -369,9 +412,17 @@ export const AdminInventory: React.FC = () => {
                     </td>
 
                     <td className="p-3">
-                      <span className="font-mono text-sm font-bold text-[#0F1913] block">
-                        {shownStock} units
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number" min={0} inputMode="numeric"
+                          value={draftOf(prod).stock}
+                          disabled={actBusy || prod.stockManaged === false}
+                          onChange={(e) => setDraftField(prod.id, 'stock', e.target.value)}
+                          className="w-20 border border-[#CBCFB9] rounded px-1.5 py-1 bg-white font-mono font-bold text-[#0F1913] min-h-[32px]"
+                          title="Stock quantity - type karke Save dabayein"
+                        />
+                        <span className="text-[10px] text-[#565F52]">units</span>
+                      </div>
                       <span className="text-[10px] text-[#565F52]">
                         Alert: &lt;{shownAlert}
                       </span>
@@ -418,6 +469,15 @@ export const AdminInventory: React.FC = () => {
                           +50
                         </button>
 
+                        <button
+                          type="button"
+                          onClick={() => void saveFields(prod)}
+                          disabled={actBusy || prod.stockManaged === false}
+                          className="px-2 py-1 text-[10px] font-bold bg-[#3C6656] text-white rounded hover:bg-[#2f5344] disabled:opacity-40 min-h-[28px]"
+                          title="Save stock, price and MRP for this row"
+                        >
+                          Save
+                        </button>
                         <RowActions
                           onEdit={() => setEditProd(prod)}
                           onDelete={() => setDelProd(prod)}
