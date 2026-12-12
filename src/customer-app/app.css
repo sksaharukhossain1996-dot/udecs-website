@@ -995,3 +995,6 @@ body{margin:0;background:#f7f4ee;font-family:Arial,sans-serif;color:#172641}.cus
   .premium-preview .customer-app .app-hero h2{font-size:28px}
   .premium-preview .customer-app .pv-foot-grid{grid-template-columns:1fr;gap:14px}
 }
+
+/* hero eyebrow pill sits on navy now - white text */
+.premium-preview .customer-app .app-hero span{color:#fff !important}
