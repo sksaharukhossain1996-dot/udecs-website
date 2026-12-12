@@ -139,3 +139,30 @@ html.premium-store body .pv-hero .pv-hero-slide.tint-b{background:linear-gradien
 html.premium-store body .pv-hero .pv-hero-slide.tint-c{background:linear-gradient(118deg,#0f1e33 0%,#17304f 58%,#26466f 100%) !important}
 html.premium-store body .pv-hero .pv-hero-eyebrow{background:rgba(240,139,48,.16) !important;border:1px solid rgba(240,139,48,.6) !important}
 html.premium-store body .pv-hero .pv-hero-slide h1{font-weight:800 !important;letter-spacing:-.01em}
+
+/* Boss 12 Dec 23:27: mockup colour + mockup text inside the hero only */
+html.premium-store body .pv-hero .pv-hero-slide.tint-a{background:linear-gradient(120deg,#3a67a3 0%,#2f5688 62%,#26466f 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide.tint-b{background:linear-gradient(120deg,#2f5788 0%,#3a67a3 58%,#2b4f80 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide.tint-c{background:linear-gradient(120deg,#26466f 0%,#31588b 58%,#3a67a3 100%) !important}
+html.premium-store body .pv-hero .pv-hero-slide h1{font-family:'Poppins',-apple-system,'Segoe UI',sans-serif !important;font-weight:700 !important;font-size:29px !important;line-height:1.18 !important;max-width:24ch !important}
+html.premium-store body .pv-hero .pv-hero-slide p{font-family:'Inter',-apple-system,'Segoe UI',sans-serif !important;font-size:13px !important;line-height:1.55 !important;max-width:46ch !important}
+html.premium-store body .pv-hero .pv-hero-eyebrow{font-family:'Inter',-apple-system,'Segoe UI',sans-serif !important;background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.4) !important;letter-spacing:.02em !important;text-transform:none !important;font-size:11.5px !important;color:#fff !important}
+html.premium-store body .pv-hero .pv-hero-cta{font-family:'Inter',-apple-system,'Segoe UI',sans-serif !important;background:#f08b30 !important;border-color:#f08b30 !important;color:#fff !important;border-radius:8px !important;padding:11px 18px !important;font-size:13px !important}
+html.premium-store body .pv-hero .pv-hero-cta:hover{background:#E8730A !important;border-color:#E8730A !important}
+html.premium-store body .pv-hero .pv-hero-cta.ghost{background:transparent !important;color:#fff !important;border:1px solid rgba(255,255,255,.7) !important}
+html.premium-store body .pv-hero .pv-ship-strip{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:0}
+html.premium-store body .pv-hero .pv-ship-strip span{display:flex;align-items:baseline;gap:6px;font-family:'Inter',-apple-system,'Segoe UI',sans-serif}
+html.premium-store body .pv-hero .pv-ship-strip b{font-size:11px;font-weight:700;color:#fff;letter-spacing:.02em}
+html.premium-store body .pv-hero .pv-ship-strip small{font-size:11px;color:#dbe6f4}
+html.premium-store body .pv-hero .pv-ship-strip span:before{content:"";width:5px;height:5px;border-radius:50%;background:#f08b30;display:inline-block}
+html.premium-store body .pv-hero .pv-hero-slide{height:344px !important;max-height:344px !important}
+html.premium-store body .pv-hero .pv-hero-art:before{background:
+  radial-gradient(120% 90% at 78% 18%,rgba(255,255,255,.18),transparent 62%),
+  radial-gradient(90% 80% at 92% 92%,rgba(240,139,48,.22),transparent 60%) !important}
+html.premium-store body .pv-hero .pv-hero-art{background:linear-gradient(150deg,rgba(255,255,255,.10),rgba(18,35,63,.18)) !important}
+html.premium-store body .pv-hero .pv-hero-dots button.on{background:#f08b30 !important}
+@media(max-width:760px){
+  html.premium-store body .pv-hero .pv-hero-slide h1{font-size:24px !important;max-width:none !important}
+  html.premium-store body .pv-hero .pv-ship-strip{gap:4px 12px;margin-top:14px}
+  html.premium-store body .pv-hero .pv-ship-strip span{font-size:10.5px}
+}

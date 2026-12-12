@@ -44,9 +44,34 @@ const Art = ({ kind }: { kind: string }) => {
 };
 
 const SLIDES = [
-  { eyebrow: 'THE UNICK COLLECTION', title: 'Home & kitchen, delivered across India.', body: '400+ products. GST bill with every order, COD available.', cta: 'Shop Best Sellers', href: '#products', tint: 'a' },
-  { eyebrow: 'KITCHEN & DINING', title: 'Everyday cooking, made easier.', body: 'Cookware, tools and dining for the Indian kitchen.', cta: 'Shop Best Sellers', href: '#products?category=kitchen', tint: 'b' },
-  { eyebrow: 'WHOLESALE & B2B', title: 'Buy in bulk, priced by the piece.', body: 'Minimum 100 pieces per product, GST shown before payment.', cta: 'Shop Best Sellers', href: '#products?category=b2b', tint: 'c' },
+  {
+    eyebrow: 'Now shipping to India, USA & UK',
+    title: 'Kitchen & household essentials, made for everyday use.',
+    body: 'UDECS sources durable cookware, smart storage and home essentials - built for real kitchens, priced fairly, and delivered across three markets.',
+    cta: 'Shop Best Sellers',
+    tint: 'a',
+  },
+  {
+    eyebrow: 'Cookware & dining',
+    title: 'Pans, tawas and dinner sets that take daily use.',
+    body: 'Everyday kitchen tools with a GST bill on every order and COD available in India.',
+    cta: 'Shop Best Sellers',
+    tint: 'b',
+  },
+  {
+    eyebrow: 'Wholesale & B2B',
+    title: 'Buy household essentials in bulk, priced by the piece.',
+    body: 'Minimum 100 pieces per product, GST shown before payment.',
+    cta: 'Shop Best Sellers',
+    tint: 'c',
+  },
+];
+
+const SHIP = [
+  ['India', 'COD available'],
+  ['USA', '5-8 day delivery'],
+  ['UK', '5-8 day delivery'],
+  ['GSTIN', '19AODPH1519N1ZS'],
 ];
 
 export const PvHero: React.FC = () => {
@@ -59,6 +84,15 @@ export const PvHero: React.FC = () => {
     return () => clearTimeout(t);
   }, [i, paused]);
   const go = (n: number) => setI((n + SLIDES.length) % SLIDES.length);
+  useEffect(() => {
+    const id = 'pv-hero-fonts';
+    if (document.getElementById(id)) return;
+    const l = document.createElement('link');
+    l.id = id;
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap';
+    document.head.appendChild(l);
+  }, []);
   return (
     <section
       className="pv-hero"
@@ -78,6 +112,11 @@ export const PvHero: React.FC = () => {
               <div className="pv-hero-ctas">
                 <a className="pv-hero-cta" href={s.href}>{s.cta}</a>
                 <a className="pv-hero-cta ghost" href="#products">Browse Categories</a>
+              </div>
+              <div className="pv-ship-strip" role="list" aria-label="Shipping and billing">
+                {SHIP.map(([k, v]) => (
+                  <span role="listitem" key={k}><b>{k}</b><small>{v}</small></span>
+                ))}
               </div>
             </div>
             <div className={`pv-hero-art art-${s.tint}`}>
