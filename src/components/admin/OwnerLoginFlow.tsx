@@ -84,10 +84,17 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   try{const d=await call('/api/auth/admin/attempt-status',{email:target});if(d?.locked&&d?.lockedUntil)setLockedUntil(Number(d.lockedUntil));return !!d?.locked;}
   catch{return false;}
  },[call]);
- // PIN set hai ya nahi - server se.
- const hasPinOnServer=useCallback(async()=>{
-  try{const token=await auth.currentUser?.getIdToken();const d=await call('/api/auth/pin/status',{},token);return !!d?.hasPin;}
-  catch{return false;}
+ // PIN set hai ya nahi - server se. Boss 5:21 PM: PIN kabhi expire nahi hota,
+ // isliye status check fail hone par "naya PIN set karo" nahi dikhana - PIN screen
+ // dikhao (agar PIN nahi hai to PIN login khud "No PIN is set" bolega aur tab set screen aayega).
+ const hasPinOnServer=useCallback(async():Promise<boolean|null>=>{
+  const token=await auth.currentUser?.getIdToken().catch(()=>undefined);
+  if(!token)return null;
+  for(let i=0;i<2;i++){
+   try{const d=await call('/api/auth/pin/status',{},token);return !!d?.hasPin;}
+   catch(e){console.error('PIN status check failed',i,e);}
+  }
+  return null;
  },[call]);
  useEffect(()=>{
   if(!user){setStep('login');return;}
@@ -99,7 +106,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   markPinUser(resolveUser(userId)?.id||userId);
   void (async()=>{
    const has=await hasPinOnServer();
-   setStep(has?'unlock':'pin');
+   setStep(has===false?'pin':'unlock');
   })();
  },[user?.uid]);
  async function passwordLogin(e:React.FormEvent){
@@ -116,7 +123,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    markSession();
    await recordAttempt(target,'password',true);
    const has=await hasPinOnServer();
-   setStep(has?'unlock':'pin');
+   setStep(has===false?'pin':'unlock');
   }catch(e:any){
    setPw('');
    const msg=e?.code==='auth/invalid-credential'?'User ID or password is incorrect.':e?.code==='auth/network-request-failed'?'Could not reach the server. Check your internet and try again.':friendly(e,'Sign-in failed.');
