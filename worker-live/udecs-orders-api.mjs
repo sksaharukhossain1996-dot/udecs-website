@@ -5019,8 +5019,8 @@ function mayaDailySummary(book, snap, now = Date.now()) {
 }
 
 // /api/mysa/orders jaisa hi shape: monthStart + month rows + open rows.
-async function mayaSalesSnapshot(env) {
-  const snap = await mysaSnapshot(env);
+
+function mayaSalesFromSnap(snap) {
   const row = (o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: Number(o.data.totalAmount) || 0, customer: String(o.data.customerName || "").slice(0, 40), test: mysaIsTestOrder(o) });
   return {
     monthStart: new Date(snap.monthStart).toISOString(),
@@ -5028,6 +5028,11 @@ async function mayaSalesSnapshot(env) {
     openOrders: Array.isArray(snap.pending) ? snap.pending.map(row) : [],
     fetchedAt: Date.now()
   };
+}
+
+async function mayaSalesSnapshot(env) {
+  const snap = await mysaSnapshot(env);
+  return mayaSalesFromSnap(snap);
 }
 
 async function mayaBookFor(env, from) {
@@ -5044,7 +5049,42 @@ async function mayaBookFor(env, from) {
   return mayaEmptyBook();
 }
 
-// 9 baje IST cron: Maya summary. Sirf tab bhejta hai jab 24h window khuli ho (free-form) -
+// 9 baje IST cron: Boss ko EK hi message. Pehle Maya ki 5-line summary, uske baad Mysa ki
+// detail usi message me. Window band ho to kuch nahi jata (koi template/credit spend nahi).
+async function morningRunCombined(env) {
+  try {
+    const to = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
+    const snap = await mysaSnapshot(env);
+    try { snap.stockScan = await mysaStockScan(env); } catch {}
+    const book = await mayaBookFor(env, to);
+    const mayaText = mayaDailySummary(book, mayaSalesFromSnap(snap));
+    let mysaText = "";
+    try { mysaText = String(mysaReportV2(snap).text || ""); } catch {}
+    // Duplicate lines hata do: sale/pending/kharcha Maya ki 5 lines me pehle se hain.
+    const mysaExtra = mysaText
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l && !/^(Mysa report|Kal ki sale|Saare open orders|Is mahine ka unpaid)/i.test(l));
+    const combined = (mayaText + (mysaExtra.length ? "\n\nMysa detail:\n" + mysaExtra.join("\n") : "")).slice(0, 3900);
+    let windowOpen = false;
+    try {
+      if (env.MYSA_KV) {
+        const last = (await env.MYSA_KV.get("wa:lastInbound")) || (await env.MYSA_KV.get("mem:last"));
+        windowOpen = Boolean(last && Number.isFinite(Date.parse(last)) && Date.now() - Date.parse(last) < 24 * 3600 * 1000);
+      }
+    } catch {}
+    if (!windowOpen) return { sent: false, path: "window-closed", text: combined, messages: 0 };
+    const r = await mysaSendText(env, to, combined);
+    try {
+      if (env.MYSA_KV) await env.MYSA_KV.put("rep:last", JSON.stringify({ at: new Date().toISOString(), path: "combined-freeform", sent: Boolean(r && r.ok), code: r && r.code || null, combined: true }), { expirationTtl: 604800 });
+    } catch {}
+    return { sent: Boolean(r && r.ok), path: "combined-freeform", code: r && r.code || null, text: combined, messages: r && r.ok ? 1 : 0 };
+  } catch (e) {
+    return { sent: false, path: "error", code: String(e && e.message || e).slice(0, 120), messages: 0 };
+  }
+}
+
+// 9 baje IST cron: Maya summary (alag se). Sirf tab bhejta hai jab 24h window khuli ho (free-form) -
 // isse koi naya template/credit spend nahi hota.
 async function mayaMorningRun(env) {
   try {
@@ -5170,6 +5210,15 @@ worker_default = {
         };
         if (section === "orders") { body.ordersSinceMonthStart = monthReal; body.testOrders = monthTest; body.openOrders = openReal; body.monthUnpaidThisMonth = monthUnpaidReal; }
         if (section === "report") { const rep = mysaReportV2(snap); body.reportText = rep.text; body.reportHasContent = rep.hasContent; body.reportFacts = rep.facts; }
+        if (section === "morning") {
+          // 9:00 IST cron ka exact text (bhejta nahi) - readback ke liye.
+          const book = await mayaBookFor(env, "917319190514");
+          const mayaText = mayaDailySummary(book, mayaSalesFromSnap(snap));
+          const mysaText = String(mysaReportV2(snap).text || "");
+          const mysaExtra = mysaText.split("\n").map((l) => l.trim()).filter((l) => l && !/^(Mysa report|Kal ki sale|Saare open orders|Is mahine ka unpaid)/i.test(l));
+          body.morningText = (mayaText + (mysaExtra.length ? "\n\nMysa detail:\n" + mysaExtra.join("\n") : "")).slice(0, 3900);
+          body.morningMessages = 1;
+        }
         return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
       } catch {
         return new Response(JSON.stringify({ ok: false, error: "Review data could not be loaded" }), { status: 500, headers: { "Content-Type": "application/json" } });
@@ -5318,17 +5367,15 @@ worker_default = {
     if (event.cron !== "30 3 * * *") return;
     ctx.waitUntil((async () => {
       try {
-        const m = await mayaMorningRun(env);
-        console.log("MAYA_MORNING", JSON.stringify({ sent: m.sent, path: m.path, code: m.code || null }));
+        const m = await morningRunCombined(env);
+        console.log("MORNING_MESSAGE", JSON.stringify({ sent: m.sent, path: m.path, code: m.code || null, messages: m.messages }));
+        if (m.path === "window-closed" || m.path === "error") return;
       } catch (error) {
-        console.error("MAYA_MORNING_FAILURE", String(error && error.message || "unknown").slice(0, 120));
+        console.error("MORNING_MESSAGE_FAILURE", String(error && error.message || "unknown").slice(0, 120));
+        return;
       }
-      try {
-        const r = await mysaReportRun(env, { mode: "auto" });
-        console.log("MYSA_REPORT", JSON.stringify({ path: r.path, sent: r.sent, code: r.code, windowOpen: r.windowOpen, hasContent: r.hasContent }));
-      } catch (error) {
-        console.error("MYSA_REPORT_FAILURE", String(error?.message || "unknown"));
-      }
+      // Alag Mysa report send yahan nahi hota: uska text combined message me pehle ja chuka hai.
+      // Manual send ke liye /api/mysa/report-send endpoint waisa hi kaam karta hai.
     })());
   }
 };
