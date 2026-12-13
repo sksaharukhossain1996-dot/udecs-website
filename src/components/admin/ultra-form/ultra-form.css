@@ -1,0 +1,60 @@
+/* UDECS Management - Ultra form design language
+   Boss (13 Dec): "is tarah saare forms ko Ultra class banao".
+   Ek hi look har form me: spacing scale 4/8/12/16/24, navy + orange, labels upar,
+   helper text field ke neeche, inline error (koi popup nahi), 2-column desktop, 1-column phone. */
+
+.uf-scrim{position:fixed;inset:0;background:rgba(11,31,51,.55);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;z-index:80}
+.uf-card,.uf-card *{box-sizing:border-box}
+.uf-card{width:100%;max-width:680px;background:#fff;border-radius:18px;box-shadow:0 28px 70px rgba(4,24,44,.35);overflow:hidden;margin:auto}
+.uf-head{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 14px;background:linear-gradient(160deg,#0f2740,#17385b);color:#fff}
+.uf-head-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#ffab45,#e8860f);color:#2a1600;flex:0 0 auto}
+.uf-head h3{margin:0;font-size:17px;letter-spacing:.2px}
+.uf-head p{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:#b9cee4}
+.uf-x{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.uf-x:hover{background:rgba(255,255,255,.2)}
+.uf-body{padding:18px 18px 10px}
+.uf-section{margin:0 0 10px;font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#7a8ba0}
+.uf-divider{height:1px;background:#e7eef6;margin:14px 0 16px}
+.uf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.uf-span2{grid-column:1 / -1}
+.uf-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.uf-label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#28486a}
+.uf-req{color:#d9480f;font-weight:900}
+.uf-hint{font-size:11.5px;line-height:1.5;color:#7a8ba0;margin:0}
+.uf-err{display:flex;align-items:flex-start;gap:5px;font-size:11.5px;line-height:1.5;color:#c92a2a;font-weight:600;margin:0}
+.uf-warn{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;line-height:1.5;color:#8a5a00;background:#fff7e6;border:1px solid #f5e0b8;border-radius:9px;padding:8px 10px}
+.uf-input,.uf-select,.uf-textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid #d7e2ee;border-radius:11px;font-size:14px;color:#12283d;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.uf-textarea{min-height:74px;resize:vertical;line-height:1.55}
+.uf-input::placeholder{color:#9aabbf}
+.uf-input:focus,.uf-select:focus,.uf-textarea:focus{border-color:#f59625;box-shadow:0 0 0 3px rgba(245,150,37,.18)}
+.uf-input[aria-invalid="true"],.uf-select[aria-invalid="true"],.uf-textarea[aria-invalid="true"]{border-color:#e03131;box-shadow:0 0 0 3px rgba(224,49,49,.12)}
+.uf-input:disabled{background:#f5f8fc;color:#8fa2b6}
+.uf-affix{position:relative;display:flex;align-items:center}
+.uf-affix .uf-input{padding-left:34px}
+.uf-affix-prefix{position:absolute;left:12px;font-size:13.5px;font-weight:800;color:#5b7691;pointer-events:none}
+.uf-affix-right{position:absolute;right:10px;display:flex;align-items:center;gap:6px}
+.uf-spin{width:15px;height:15px;border-radius:50%;border:2px solid #d7e2ee;border-top-color:#f59625;animation:ufspin .7s linear infinite}
+@keyframes ufspin{to{transform:rotate(360deg)}}
+.uf-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#12532f;background:#e9f8ef;border:1px solid #c4e9d3;border-radius:999px;padding:5px 10px;max-width:100%}
+.uf-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uf-check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#12283d;cursor:pointer;line-height:1.5}
+.uf-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#f59625;flex:0 0 auto}
+.uf-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 18px;background:#f7fafd;border-top:1px solid #e7eef6;position:sticky;bottom:0}
+.uf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:11px;font-size:13.5px;font-weight:800;cursor:pointer;border:1px solid transparent;font-family:inherit}
+.uf-btn[disabled]{opacity:.55;cursor:not-allowed}
+.uf-btn-primary{background:linear-gradient(150deg,#ffab45,#e8860f);color:#2a1600;box-shadow:0 6px 16px rgba(232,134,15,.28)}
+.uf-btn-ghost{background:#fff;border-color:#d7e2ee;color:#28486a}
+.uf-btn-ghost:hover{background:#f2f7fc}
+.uf-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:95;display:flex;align-items:center;gap:9px;background:#0f2740;color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:12px;box-shadow:0 16px 40px rgba(4,24,44,.35);max-width:calc(100vw - 32px)}
+.uf-toast i{width:9px;height:9px;border-radius:50%;background:#f59625;flex:0 0 auto}
+@media (max-width:640px){
+  .uf-scrim{padding:0}
+  .uf-card{max-width:none;border-radius:0;min-height:100%;box-shadow:none}
+  .uf-head{padding:15px 14px 13px}
+  .uf-head h3{font-size:15.5px}
+  .uf-body{padding:14px}
+  .uf-grid{grid-template-columns:1fr;gap:13px}
+  .uf-foot{padding:12px 14px}
+  .uf-btn{flex:1 1 auto}
+  .uf-toast{bottom:14px}
+}
