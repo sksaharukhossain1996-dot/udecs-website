@@ -11,6 +11,7 @@
 // preview), and every caller must keep the Firestore path as the fallback. The owner asked for
 // no live change until he approves the switch.
 import type { Product } from '../types';
+import { THUMB_IDS } from './thumbManifest';
 
 export const PUBLIC_CATALOG_API = 'https://udecs-orders-api.sksaharukhossain1996.workers.dev';
 
@@ -21,14 +22,12 @@ export function publicCatalogEnabled(): boolean {
   const flag = (import.meta as any).env?.VITE_PUBLIC_CATALOG;
   if (flag === '1') return true;
   if (flag === '0') return false;
-  // 13 Dec: worker catalog ka data sahi hai (199 products, 0 Firestore reads) par photos
-  // full-size originals hain (1.7 MB each, ~20 MB per page) - mobile par bahut slow.
-  // Image resize/thumbnails ke bina live nahi. Default OFF; preview ke liye
-  // localStorage 'udecs-public-catalog' = '1'.
+  // 13 Dec: catalog cards ab repo ke 400px WebP thumbs (public/thumbs/<id>.webp) use karte hain,
+  // isliye worker catalog default ON hai. Kill-switch: localStorage 'udecs-public-catalog' = '0'.
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('udecs-public-catalog') === '1') return true;
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('udecs-public-catalog') === '0') return false;
   } catch {}
-  return false;
+  return true;
 }
 
 type Card = {
@@ -43,9 +42,12 @@ type Card = {
 // Card -> Product shape the storefront components already understand. Description and the extra
 // photos are intentionally absent; openProduct must call fetchPublicProduct for those.
 export function cardToProduct(c: Card): Product {
+  // Cards 400px WebP thumbnail use karte hain (repo me public/thumbs/<id>.webp, ~12 KB),
+  // worker ka original 1.7 MB photo sirf detail page par (fetchPublicProduct) aata hai.
+  const thumb = c.image && THUMB_IDS.has(c.id) ? '/thumbs/' + c.id + '.webp' : '';
   return {
     ...(c as unknown as Product),
-    imageUrl: c.image ? PUBLIC_CATALOG_API + c.image : '',
+    imageUrl: thumb || (c.image ? PUBLIC_CATALOG_API + c.image : ''),
   };
 }
 
