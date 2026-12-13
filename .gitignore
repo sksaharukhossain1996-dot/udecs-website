@@ -12,3 +12,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+
+# Generated build output - never commit (repo cleanup, 13 Dec 2026)
+.prev-login/
+.prev-out/
