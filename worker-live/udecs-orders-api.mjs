@@ -4379,11 +4379,21 @@ var MYSA_POLICY_FACTS = "Policy (verified from udecs.store policy pages, effecti
 // Adds: report text per Boss's spec (max 5 lines), 24h-window free-form send,
 // approved-template fallback (max once/day, monthly cap), KV tracking of last owner inbound.
 
+// Test orders never count as sales: the owner's own numbers and anything named "test".
+// Classification only - the order record and any payment stay exactly as they are.
+var MYSA_OWNER_NUMBERS = ["9845485437", "7319190514", "8660580564"];
+function mysaIsTestOrder(o) {
+  const d = (o && o.data) || {};
+  const name = String(d.customerName || "").toLowerCase();
+  const phone = String(d.customerPhone || "").replace(/\D/g, "").slice(-10);
+  return /test/.test(name) || MYSA_OWNER_NUMBERS.includes(phone);
+}
+
 function mysaReportV2(snap) {
   const dayStart = snap.dayStart;
   const yStart = dayStart - 86400000;
   const stamp = (o) => Date.parse(o.data.createdAt || "");
-  const orders = snap.orders ? mysaReal(snap.orders) : null;
+  const orders = snap.orders ? mysaReal(snap.orders).filter((o) => !mysaIsTestOrder(o)) : null;
   const stock = mysaStock(snap);
   const sales = mysaSales(snap);
   const pend = mysaPending(snap);
@@ -4396,8 +4406,10 @@ function mysaReportV2(snap) {
   const yCollected = yPaid ? mysaSum(yPaid, (o) => o.data.totalAmount).total : null;
   const yRecorded = yOrders ? mysaSum(yOrders, (o) => o.data.totalAmount).total : null;
   const tCount = tOrders ? tOrders.length : null;
-  const pendTotal = sales ? sales.monthPending.total : null;
-  const pendCount = sales ? sales.monthPending.count : null;
+  const monthStart = Date.parse(mysaIstDay(snap.now).slice(0, 7) + "-01T00:00:00+05:30");
+  const monthUnpaid = orders ? orders.filter((o) => inWin(o, monthStart, monthStart + 32 * 86400000) && String(o.data.paymentStatus || "") !== "paid") : null;
+  const pendTotal = monthUnpaid ? mysaSum(monthUnpaid, (o) => o.data.totalAmount).total : (sales ? sales.monthPending.total : null);
+  const pendCount = monthUnpaid ? monthUnpaid.length : (sales ? sales.monthPending.count : null);
   const low = stock ? stock.runningLow : null;
   const out = stock ? stock.out : null;
   const lowNames = stock && stock.running.length ? stock.running.slice(0, 3).map((r) => r.name + " (" + r.stock + ")").join(", ") : "";
@@ -4407,11 +4419,14 @@ function mysaReportV2(snap) {
   lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + mysaInr(yCollected) + " collected (recorded " + mysaInr(yRecorded) + ")" : "Kal ki sale: data read nahi hua");
   lines.push(tOrders ? "Naye orders (aaj ab tak): " + tCount : "Naye orders: data read nahi hua");
   lines.push(sales ? "Pending payment: " + mysaInr(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
-  lines.push(stock ? "Kam stock: " + low + " low, " + out + " out" + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
+  // 1,447 of 1,529 products sit at stock 0 because supplier stock is not mirrored, so the raw
+  // out count is noise. Show it only when it is small enough to mean something.
+  const outPart = stock && Number(out) > 0 && Number(out) < 50 ? ", " + out + " out" : "";
+  lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
 
   const hasContent = Boolean(
     (yCount || 0) > 0 || (yCollected || 0) > 0 || (tCount || 0) > 0 ||
-    (pendTotal || 0) > 0 || (low || 0) > 0 || (out || 0) > 0 ||
+    (pendTotal || 0) > 0 || (low || 0) > 0 || (Number(out) > 0 && Number(out) < 50) ||
     sales === null || stock === null
   );
   return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out } };
@@ -4497,8 +4512,21 @@ async function mysaReportRunInner(env, opts) {
   // this report well inside that budget and leaves the rest for catalogue auto-replies. Raise it
   // only with MYSA_REPORT_TPL_CAP and a matching budget.
   const cap = Number(env.MYSA_REPORT_TPL_CAP || 6);
+  // One counter for all WhatsApp sends (main, 13 Dec 07:13): the same monthly document the
+  // WhatsApp OTP budget uses, so the whole spend shows in one place. The report keeps its own
+  // smaller sub-cap on top of it.
+  let sharedSent = null;
+  const sharedCap = Number(env.MYSA_WA_MONTHLY_SEND_CAP || WA_OTP_CONFIG.monthlyCap || 850);
+  try {
+    const budgetDb = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+    const b = await dbRead(budgetDb, budgetDb.collection("waOtpBudget").doc(month));
+    sharedSent = b.exists ? Number(b.data().sent) || 0 : 0;
+  } catch {}
+  out.sharedSent = sharedSent;
+  out.sharedCap = sharedCap;
   if (sentDay === day) { out.path = "skip-template-already-today"; return out; }
   if (used >= cap) { out.path = "skip-template-monthly-cap"; out.code = "cap:" + cap; return out; }
+  if (sharedSent !== null && sharedSent >= sharedCap) { out.path = "skip-wa-budget-cap"; out.code = "wa-budget:" + sharedCap; return out; }
 
   const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
   const lang = env.MYSA_REPORT_TEMPLATE_LANG || "en";
@@ -4514,6 +4542,20 @@ async function mysaReportRunInner(env, opts) {
       if (r.ok) {
         await env.MYSA_KV.put("rep:tplDay", day, { expirationTtl: 172800 });
         await env.MYSA_KV.put("rep:tplMonth:" + month, String(used + 1), { expirationTtl: 3456000 });
+      }
+      if (r.ok) {
+        // Same monthly counter as the WhatsApp OTP sends, so every WhatsApp send shows in one number.
+        try {
+          const budgetDb = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+          const ref = budgetDb.collection("waOtpBudget").doc(month);
+          await budgetDb.runTransaction(async (tx) => {
+            const cur = await tx.get(ref);
+            const n = cur.exists ? Number(cur.data().sent) || 0 : 0;
+            const stamp = new Date().toISOString();
+            if (cur.exists) tx.update(ref, { sent: n + 1, updatedAt: stamp, lastReportTemplateAt: stamp });
+            else tx.create(ref, { sent: 1, updatedAt: stamp, lastReportTemplateAt: stamp });
+          });
+        } catch {}
       }
     }
   } catch {}
@@ -4738,17 +4780,36 @@ worker_default = {
           if (mode === "state") {
             const last = env.MYSA_KV ? await env.MYSA_KV.get("rep:last") : null;
             const inbound = env.MYSA_KV ? await env.MYSA_KV.get("wa:lastInbound") : null;
-            return new Response(JSON.stringify({ ok: true, last: last ? JSON.parse(last) : null, lastInbound: inbound || null }), { headers: { "Content-Type": "application/json" } });
+            const month = new Date(Date.now() + 198e5).toISOString().slice(0, 7);
+            let waBudget = null;
+            try {
+              const budgetDb = restDb(env.FIREBASE_PROJECT_ID, await sharedServerToken(env));
+              const b = await dbRead(budgetDb, budgetDb.collection("waOtpBudget").doc(month));
+              waBudget = b.exists ? { month, sent: Number(b.data().sent) || 0, lastReportTemplateAt: b.data().lastReportTemplateAt || null } : { month, sent: 0 };
+            } catch {}
+            const reportTpl = env.MYSA_KV ? Number(await env.MYSA_KV.get("rep:tplMonth:" + month) || 0) : null;
+            return new Response(JSON.stringify({ ok: true, last: last ? JSON.parse(last) : null, lastInbound: inbound || null, waBudget, reportTemplateSendsThisMonth: reportTpl, reportTemplateCap: Number(env.MYSA_REPORT_TPL_CAP || 6) }), { headers: { "Content-Type": "application/json" } });
           }
           if (mode === "template-state") {
             const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
-            const waba = env.MYSA_WABA_ID || "1393523580503157";
             if (!env.WHATSAPP_ACCESS_TOKEN) return new Response(JSON.stringify({ ok: false, error: "no token" }), { headers: { "Content-Type": "application/json" } });
+            const phoneId = env.MYSA_WA_PHONE_ID || WA_OTP_CONFIG.phoneNumberId;
+            // message_templates lives on the WABA node, not the phone-number node. Resolve the WABA
+            // from the phone number first so the call cannot hit the wrong node again.
+            let waba = env.MYSA_WABA_ID || null, phoneInfo = null, wabaError = null;
+            if (!waba) {
+              const wr = await fetch("https://graph.facebook.com/v23.0/" + phoneId + "?fields=id,display_phone_number,whatsapp_business_account", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
+              const wj = await wr.json().catch(() => ({}));
+              phoneInfo = { id: wj?.id || phoneId, display: wj?.display_phone_number || null, waba: wj?.whatsapp_business_account?.id || null };
+              waba = wj?.whatsapp_business_account?.id || null;
+              if (!waba) wabaError = String(wj?.error?.message || "no whatsapp_business_account on this phone number").slice(0, 200);
+            }
+            if (!waba) return new Response(JSON.stringify({ ok: false, error: wabaError, phoneInfo }), { headers: { "Content-Type": "application/json" } });
             const r = await fetch("https://graph.facebook.com/v23.0/" + waba + "/message_templates?name=" + encodeURIComponent(name) + "&fields=name,status,language,components,category", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
             const j = await r.json().catch(() => ({}));
             const list = Array.isArray(j?.data) ? j.data : [];
             const out = list.map((t) => ({ name: t.name, status: t.status, language: t.language, category: t.category, body: (t.components || []).filter((c) => c.type === "BODY").map((c) => String(c.text || "").slice(0, 400)), bodyParams: (t.components || []).filter((c) => c.type === "BODY").map((c) => (String(c.text || "").match(/{{\d+}}/g) || []).length) }));
-            return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
+            return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, waba, phoneInfo, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
           }
           const r = await mysaReportRun(env, { mode });
           return new Response(JSON.stringify({ ok: true, result: r }), { headers: { "Content-Type": "application/json" } });
