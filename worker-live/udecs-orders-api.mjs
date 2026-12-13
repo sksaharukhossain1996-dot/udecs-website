@@ -4381,15 +4381,16 @@ var MYSA_POLICY_FACTS = "Policy (verified from udecs.store policy pages, effecti
 
 // Test orders never count as sales: the owner's own numbers and anything named "test".
 // Classification only - the order record and any payment stay exactly as they are.
-var MYSA_OWNER_NUMBERS = ["9845485437", "7319190514", "8660580564"];
+// Only an explicit test marker counts. The owner's own name or phone is NOT a test signal:
+// his household orders are real orders and must stay in the sales numbers.
 function mysaIsTestOrder(o) {
   const d = (o && o.data) || {};
-  const name = String(d.customerName || "").toLowerCase();
-  const phone = String(d.customerPhone || "").replace(/\D/g, "").slice(-10);
-  return /test/.test(name) || MYSA_OWNER_NUMBERS.includes(phone);
+  if (d.isTest === true || d.test === true) return true;
+  return /test/i.test(String(d.customerName || ""));
 }
 
 function mysaReportV2(snap) {
+  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dayStart = snap.dayStart;
   const yStart = dayStart - 86400000;
   const stamp = (o) => Date.parse(o.data.createdAt || "");
@@ -4410,18 +4411,21 @@ function mysaReportV2(snap) {
   const monthUnpaid = orders ? orders.filter((o) => inWin(o, monthStart, monthStart + 32 * 86400000) && String(o.data.paymentStatus || "") !== "paid") : null;
   const pendTotal = monthUnpaid ? mysaSum(monthUnpaid, (o) => o.data.totalAmount).total : (sales ? sales.monthPending.total : null);
   const pendCount = monthUnpaid ? monthUnpaid.length : (sales ? sales.monthPending.count : null);
+  const openRows = Array.isArray(snap.pending) ? mysaReal(snap.pending) : null;
+  const openPending = openRows ? mysaSum(openRows, (o) => o.data.totalAmount).total : null;
   const low = stock ? stock.runningLow : null;
   const out = stock ? stock.out : null;
   const lowNames = stock && stock.running.length ? stock.running.slice(0, 3).map((r) => r.name + " (" + r.stock + ")").join(", ") : "";
 
   const d = mysaIstDay(snap.now).split("-");
   const lines = ["Mysa report - " + d[2] + "-" + d[1] + " (kal ka)"];
-  lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + mysaInr(yCollected) + " collected (recorded " + mysaInr(yRecorded) + ")" : "Kal ki sale: data read nahi hua");
+  lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + money(yCollected) + " collected (recorded " + money(yRecorded) + ")" : "Kal ki sale: data read nahi hua");
   lines.push(tOrders ? "Naye orders (aaj ab tak): " + tCount : "Naye orders: data read nahi hua");
-  lines.push(sales ? "Pending payment: " + mysaInr(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
+  lines.push(sales ? "Pending payment: " + money(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
   // 1,447 of 1,529 products sit at stock 0 because supplier stock is not mirrored, so the raw
   // out count is noise. Show it only when it is small enough to mean something.
   const outPart = stock && Number(out) > 0 && Number(out) < 50 ? ", " + out + " out" : "";
+  lines.push(pend ? "Open orders: " + pend.total + " (" + money(openPending !== null ? openPending : pendTotal) + " pending)" : "Open orders: data read nahi hua");
   lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
 
   const hasContent = Boolean(
@@ -4429,7 +4433,7 @@ function mysaReportV2(snap) {
     (pendTotal || 0) > 0 || (low || 0) > 0 || (Number(out) > 0 && Number(out) < 50) ||
     sales === null || stock === null
   );
-  return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out } };
+  return { text: lines.slice(0, 6).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: pend ? pend.total : null } };
 }
 
 async function mysaSendTemplate(env, to, name, lang, params) {
@@ -4796,20 +4800,41 @@ worker_default = {
             const phoneId = env.MYSA_WA_PHONE_ID || WA_OTP_CONFIG.phoneNumberId;
             // message_templates lives on the WABA node, not the phone-number node. Resolve the WABA
             // from the phone number first so the call cannot hit the wrong node again.
-            let waba = env.MYSA_WABA_ID || null, phoneInfo = null, wabaError = null;
+            let waba = env.MYSA_WABA_ID || null, phoneInfo = null, wabaError = null, wabaSource = waba ? "env" : null;
+            if (!waba && env.MYSA_KV) {
+              try {
+                const cached = await env.MYSA_KV.get("wa:wabaId");
+                if (cached && /^[0-9]{6,25}$/.test(cached)) {
+                  waba = cached;
+                  wabaSource = "kv";
+                }
+              } catch {}
+            }
             if (!waba) {
-              const wr = await fetch("https://graph.facebook.com/v23.0/" + phoneId + "?fields=id,display_phone_number,whatsapp_business_account", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
+              // message_templates only exists on the WABA node. The phone-number node has no
+              // whatsapp_business_account field, so resolve it from the business account instead.
+              const businessId = env.MYSA_WA_BUSINESS_ID || "2201691143944747";
+              const wr = await fetch("https://graph.facebook.com/v23.0/" + businessId + "/owned_whatsapp_business_accounts?fields=id,name,currency&limit=5", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
               const wj = await wr.json().catch(() => ({}));
-              phoneInfo = { id: wj?.id || phoneId, display: wj?.display_phone_number || null, waba: wj?.whatsapp_business_account?.id || null };
-              waba = wj?.whatsapp_business_account?.id || null;
-              if (!waba) wabaError = String(wj?.error?.message || "no whatsapp_business_account on this phone number").slice(0, 200);
+              const list2 = Array.isArray(wj?.data) ? wj.data : [];
+              phoneInfo = { phoneNumberId: phoneId, businessId, wabaCount: list2.length };
+              if (list2.length) {
+                waba = String(list2[0].id);
+                wabaSource = "business";
+                phoneInfo.wabaName = list2[0].name || null;
+                try {
+                  if (env.MYSA_KV) await env.MYSA_KV.put("wa:wabaId", waba, { expirationTtl: 2592000 });
+                } catch {}
+              } else {
+                wabaError = String(wj?.error?.message || "no WhatsApp business account returned for this business").slice(0, 200);
+              }
             }
             if (!waba) return new Response(JSON.stringify({ ok: false, error: wabaError, phoneInfo }), { headers: { "Content-Type": "application/json" } });
             const r = await fetch("https://graph.facebook.com/v23.0/" + waba + "/message_templates?name=" + encodeURIComponent(name) + "&fields=name,status,language,components,category", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
             const j = await r.json().catch(() => ({}));
             const list = Array.isArray(j?.data) ? j.data : [];
             const out = list.map((t) => ({ name: t.name, status: t.status, language: t.language, category: t.category, body: (t.components || []).filter((c) => c.type === "BODY").map((c) => String(c.text || "").slice(0, 400)), bodyParams: (t.components || []).filter((c) => c.type === "BODY").map((c) => (String(c.text || "").match(/{{\d+}}/g) || []).length) }));
-            return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, waba, phoneInfo, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
+            return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, waba, wabaSource, phoneInfo, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
           }
           const r = await mysaReportRun(env, { mode });
           return new Response(JSON.stringify({ ok: true, result: r }), { headers: { "Content-Type": "application/json" } });
