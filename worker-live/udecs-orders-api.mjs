@@ -4390,7 +4390,7 @@ function mysaIsTestOrder(o) {
 }
 
 function mysaReportV2(snap) {
-  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (n) => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
   const dayStart = snap.dayStart;
   const yStart = dayStart - 86400000;
   const stamp = (o) => Date.parse(o.data.createdAt || "");
@@ -4411,21 +4411,23 @@ function mysaReportV2(snap) {
   const monthUnpaid = orders ? orders.filter((o) => inWin(o, monthStart, monthStart + 32 * 86400000) && String(o.data.paymentStatus || "") !== "paid") : null;
   const pendTotal = monthUnpaid ? mysaSum(monthUnpaid, (o) => o.data.totalAmount).total : (sales ? sales.monthPending.total : null);
   const pendCount = monthUnpaid ? monthUnpaid.length : (sales ? sales.monthPending.count : null);
-  const openRows = Array.isArray(snap.pending) ? mysaReal(snap.pending) : null;
+  const openRows = Array.isArray(snap.pending) ? mysaReal(snap.pending).filter((o) => !mysaIsTestOrder(o)) : null;
   const openPending = openRows ? mysaSum(openRows, (o) => o.data.totalAmount).total : null;
+  const openCount = openRows ? openRows.length : null;
   const low = stock ? stock.runningLow : null;
   const out = stock ? stock.out : null;
   const lowNames = stock && stock.running.length ? stock.running.slice(0, 3).map((r) => r.name + " (" + r.stock + ")").join(", ") : "";
 
   const d = mysaIstDay(snap.now).split("-");
   const lines = ["Mysa report - " + d[2] + "-" + d[1] + " (kal ka)"];
-  lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + money(yCollected) + " collected (recorded " + money(yRecorded) + ")" : "Kal ki sale: data read nahi hua");
-  lines.push(tOrders ? "Naye orders (aaj ab tak): " + tCount : "Naye orders: data read nahi hua");
-  lines.push(sales ? "Pending payment: " + money(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
+  lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + money(yCollected) + " collected" : "Kal ki sale: data read nahi hua");
+  const todayPart = tOrders ? "Aaj: " + tCount + " naya order" : "Aaj: data read nahi hua";
+  const openPart = openCount !== null ? " | Open: " + openCount + " (" + money(openPending) + " pending)" : "";
+  lines.push(todayPart + openPart);
+  lines.push(sales ? "Pending payment (is mahine): " + money(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
   // 1,447 of 1,529 products sit at stock 0 because supplier stock is not mirrored, so the raw
   // out count is noise. Show it only when it is small enough to mean something.
   const outPart = stock && Number(out) > 0 && Number(out) < 50 ? ", " + out + " out" : "";
-  lines.push(pend ? "Open orders: " + pend.total + " (" + money(openPending !== null ? openPending : pendTotal) + " pending)" : "Open orders: data read nahi hua");
   lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
 
   const hasContent = Boolean(
@@ -4433,7 +4435,7 @@ function mysaReportV2(snap) {
     (pendTotal || 0) > 0 || (low || 0) > 0 || (Number(out) > 0 && Number(out) < 50) ||
     sales === null || stock === null
   );
-  return { text: lines.slice(0, 6).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: pend ? pend.total : null } };
+  return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: openCount } };
 }
 
 async function mysaSendTemplate(env, to, name, lang, params) {
@@ -4835,6 +4837,13 @@ worker_default = {
             const list = Array.isArray(j?.data) ? j.data : [];
             const out = list.map((t) => ({ name: t.name, status: t.status, language: t.language, category: t.category, body: (t.components || []).filter((c) => c.type === "BODY").map((c) => String(c.text || "").slice(0, 400)), bodyParams: (t.components || []).filter((c) => c.type === "BODY").map((c) => (String(c.text || "").match(/{{\d+}}/g) || []).length) }));
             return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, waba, wabaSource, phoneInfo, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
+          }
+          if (mode === "orders") {
+            const snap = await mysaSnapshot(env);
+            const rows = (snap.orders || []).map((o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: o.data.totalAmount || null, customer: String(o.data.customerName || "").slice(0, 40), test: mysaIsTestOrder(o) }));
+            const openRows = Array.isArray(snap.pending) ? snap.pending.map((o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: o.data.totalAmount || null, test: mysaIsTestOrder(o) })) : null;
+            const monthUnpaid = (snap.orders || []).filter((o) => String(o.data.paymentStatus || "") !== "paid");
+            return new Response(JSON.stringify({ ok: true, monthStart: new Date(snap.monthStart).toISOString(), ordersSinceMonthStart: rows, openOrders: openRows, unpaidThisMonth: monthUnpaid.map((o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: o.data.totalAmount || null })) }), { headers: { "Content-Type": "application/json" } });
           }
           const r = await mysaReportRun(env, { mode });
           return new Response(JSON.stringify({ ok: true, result: r }), { headers: { "Content-Type": "application/json" } });
