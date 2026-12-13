@@ -4267,6 +4267,11 @@ function mysaAnswer(text, snap) {
     return "Boss, customer ke messages ka jawab customer flow deta hai (udecs-api ka sales chat). Mysa owner line par wo messages mujhe dikhte nahi, isliye main unka jawab nahi de sakti. Owner line par main aapke business numbers, orders, stock, GST aur policy ke sawal handle karti hoon.";
   }
 
+  // Boss (main, 13 Dec 12:05): live meeting/call ka sawal support number par mat bhejo - sach batao.
+  if (/(live ?meet|meeting|meet(ing)? karna|video call|voice call|live call|camera on|zoom|google meet|mic se|bol kar baat|live baat)/.test(q) && !/order|sale|stock|gst|report|payment/.test(q)) {
+    return "Boss, WhatsApp par main live voice ya video meeting nahi kar sakti - yahan likh kar baat hoti hai.\nLive meeting Management software ke andar Meeting Room tab se hoti hai: wahan chaar AI agent (Lead, Accounts, Content, Editor) se type ya mic se baat hoti hai, aur staff/clients ke saath video call.\nMeeting Room tab khol lijiye - wahi jagah hai.";
+  }
+
   if (/(log ?in|login|sign ?in|open karo|kholo|khol do|kholna|portal|screenshot|browser|website par|call karo|phone karo|email bhejo|mail bhejo|whatsapp par bhejo)/.test(q)) {
     return "Boss, ye kaam abhi nahi kar sakti - portal login, browser, screenshot, call ya email Phase 2 me aayega.\nAbhi main data se jawab deti hoon: sale, orders, stock, GST figure, daily report, web search.";
   }
@@ -4440,26 +4445,28 @@ function mysaReportV2(snap) {
   const lowNames = stock && stock.running.length ? stock.running.slice(0, 3).map((r) => r.name + " (" + r.stock + ")").join(", ") : "";
 
   const d = mysaIstDay(snap.now).split("-");
+  // Boss (main, 13 Dec 12:05): report 5 line se zyada nahi.
   const lines = ["Mysa report - " + d[2] + "-" + d[1] + " (kal ka)"];
   lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + money(yCollected) + " collected" : "Kal ki sale: data read nahi hua");
   const todayPart = tOrders ? "Aaj: " + tCount + " naya order" : "Aaj: data read nahi hua";
   const openPart = openCount !== null ? " | Open: " + openCount + " (" + money(openPending) + " pending)" : "";
-  lines.push(todayPart);
-  lines.push(openCount !== null ? "Saare open orders (paid chhod ke): " + openCount + ", " + money(openPending) + " pending" : "Saare open orders: data read nahi hua");
-  lines.push(sales ? "Is mahine ka unpaid (test orders chhod ke): " + money(pendTotal) + " (" + pendCount + " order)" : "Is mahine ka unpaid: data read nahi hua");
+  lines.push(todayPart + openPart);
+  lines.push(sales ? "Is mahine ka unpaid: " + money(pendTotal) + " (" + pendCount + " order)" : "Is mahine ka unpaid: data read nahi hua");
   // Supplier-managed products sit at stock 0 but are sellable, so only genuinely unmanaged
   // shelves are counted (mysaStockScan). Raw counts were 1,449 low / 1,447 out - pure noise.
-  const outPart = stock && Number(out) > 0 ? ", " + out + " out" : "";
-  lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
+  // "out" sirf tab dikhta hai jab 50 se kam ho (main, 13 Dec 12:05) - 115 jaisa number noise hai.
+  const outNum = Number(out) || 0;
+  const outPart = stock && outNum > 0 && outNum < 50 ? ", " + outNum + " out" : "";
   const testCount = Array.isArray(snap.orders) ? snap.orders.filter((o) => mysaIsTestOrder(o)).length : null;
-  if (testCount !== null && testCount > 0) lines.push("Test orders (revenue me nahi): " + testCount);
+  const testPart = testCount !== null && testCount > 0 ? " | Test: " + testCount : "";
+  lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") + testPart : "Kam stock: data read nahi hua" + testPart);
 
   const hasContent = Boolean(
     (yCount || 0) > 0 || (yCollected || 0) > 0 || (tCount || 0) > 0 ||
     (pendTotal || 0) > 0 || (low || 0) > 0 || (Number(out) > 0 && Number(out) < 50) ||
     sales === null || stock === null
   );
-  return { text: lines.slice(0, 7).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: openCount, testOrders: testCount } };
+  return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: openCount, testOrders: testCount } };
 }
 
 async function mysaSendTemplate(env, to, name, lang, params) {
@@ -4870,6 +4877,9 @@ function mayaRespond(book, raw, now = Date.now()) {
   const amount = numbers.length ? numbers[0] : null;
 
   if (!s) return { book, text: "Kuch likho Boss." };
+  if (/(live ?meet|meeting|video call|voice call|live call|camera|zoom|google meet|mic se)/.test(s)) {
+    return { book, text: "Boss, main WhatsApp par live meeting ya call nahi kar sakti - yahan likh kar hisaab aur sawal chalte hain.\nLive meeting Management software > Meeting Room tab me hai: AI team (Lead, Accounts, Content, Editor) se type/mic se baat, aur staff ke saath video call." };
+  }
   if (/^(hi|hii|hlo|hello|hey|namaste|salam)\b/.test(s) || s.includes("help") || s.includes("madad") || s.includes("kya kar sakti")) {
     return { book, text: helpText };
   }
@@ -5049,23 +5059,43 @@ async function mayaBookFor(env, from) {
   return mayaEmptyBook();
 }
 
-// 9 baje IST cron: Boss ko EK hi message. Pehle Maya ki 5-line summary, uske baad Mysa ki
-// detail usi message me. Window band ho to kuch nahi jata (koi template/credit spend nahi).
+// Window band hone par approved template: din me EK, mahine me MYSA_REPORT_TPL_CAP (default 6)
+// - Boss ke Rs 10/mahine WhatsApp budget ke andar. Counter wahi rep:tplDay / rep:tplMonth.
+async function mysaMorningTemplateSend(env, to, text) {
+  const day = mysaIstDay(Date.now());
+  const month = day.slice(0, 7);
+  let sentDay = null, used = 0;
+  try {
+    if (env.MYSA_KV) {
+      sentDay = await env.MYSA_KV.get("rep:tplDay");
+      used = Number(await env.MYSA_KV.get("rep:tplMonth:" + month) || 0);
+    }
+  } catch {}
+  const cap = Number(env.MYSA_REPORT_TPL_CAP || 6);
+  if (sentDay === day) return { sent: false, path: "skip-template-already-today" };
+  if (used >= cap) return { sent: false, path: "skip-template-monthly-cap", code: "cap:" + cap };
+  const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
+  const lang = env.MYSA_REPORT_TEMPLATE_LANG || "en";
+  const r = await mysaSendTemplate(env, to, name, lang, [text]);
+  if (r.ok) {
+    try {
+      if (env.MYSA_KV) {
+        await env.MYSA_KV.put("rep:tplDay", day, { expirationTtl: 172800 });
+        await env.MYSA_KV.put("rep:tplMonth:" + month, String(used + 1), { expirationTtl: 3456000 });
+      }
+    } catch {}
+  }
+  return { sent: Boolean(r.ok), path: "template", code: r.code || null, detail: r.detail || null, template: name + ":" + lang };
+}
+
+// 9 baje IST cron: Boss ko EK hi message - sirf Maya ki 5 line (Boss: "5 line se zyada nahi").
+// 24h window khuli ho to free-form (Rs 0); band ho to approved template (din me ek, cap ke andar).
 async function morningRunCombined(env) {
   try {
     const to = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
     const snap = await mysaSnapshot(env);
-    try { snap.stockScan = await mysaStockScan(env); } catch {}
     const book = await mayaBookFor(env, to);
-    const mayaText = mayaDailySummary(book, mayaSalesFromSnap(snap));
-    let mysaText = "";
-    try { mysaText = String(mysaReportV2(snap).text || ""); } catch {}
-    // Duplicate lines hata do: sale/pending/kharcha Maya ki 5 lines me pehle se hain.
-    const mysaExtra = mysaText
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l && !/^(Mysa report|Kal ki sale|Saare open orders|Is mahine ka unpaid)/i.test(l));
-    const combined = (mayaText + (mysaExtra.length ? "\n\nMysa detail:\n" + mysaExtra.join("\n") : "")).slice(0, 3900);
+    const text = mayaDailySummary(book, mayaSalesFromSnap(snap)).slice(0, 3900);
     let windowOpen = false;
     try {
       if (env.MYSA_KV) {
@@ -5073,12 +5103,18 @@ async function morningRunCombined(env) {
         windowOpen = Boolean(last && Number.isFinite(Date.parse(last)) && Date.now() - Date.parse(last) < 24 * 3600 * 1000);
       }
     } catch {}
-    if (!windowOpen) return { sent: false, path: "window-closed", text: combined, messages: 0 };
-    const r = await mysaSendText(env, to, combined);
+    let out;
+    if (windowOpen) {
+      const r = await mysaSendText(env, to, text);
+      out = { sent: Boolean(r && r.ok), path: "combined-freeform", code: r && r.code || null, text, messages: r && r.ok ? 1 : 0 };
+    } else {
+      const t = await mysaMorningTemplateSend(env, to, text);
+      out = { sent: Boolean(t.sent), path: t.path, code: t.code || null, detail: t.detail || null, template: t.template || null, text, messages: t.sent ? 1 : 0 };
+    }
     try {
-      if (env.MYSA_KV) await env.MYSA_KV.put("rep:last", JSON.stringify({ at: new Date().toISOString(), path: "combined-freeform", sent: Boolean(r && r.ok), code: r && r.code || null, combined: true }), { expirationTtl: 604800 });
+      if (env.MYSA_KV) await env.MYSA_KV.put("rep:last", JSON.stringify({ at: new Date().toISOString(), path: out.path, sent: out.sent, code: out.code || null, combined: true, template: out.template || null }), { expirationTtl: 604800 });
     } catch {}
-    return { sent: Boolean(r && r.ok), path: "combined-freeform", code: r && r.code || null, text: combined, messages: r && r.ok ? 1 : 0 };
+    return out;
   } catch (e) {
     return { sent: false, path: "error", code: String(e && e.message || e).slice(0, 120), messages: 0 };
   }
@@ -5211,12 +5247,10 @@ worker_default = {
         if (section === "orders") { body.ordersSinceMonthStart = monthReal; body.testOrders = monthTest; body.openOrders = openReal; body.monthUnpaidThisMonth = monthUnpaidReal; }
         if (section === "report") { const rep = mysaReportV2(snap); body.reportText = rep.text; body.reportHasContent = rep.hasContent; body.reportFacts = rep.facts; }
         if (section === "morning") {
-          // 9:00 IST cron ka exact text (bhejta nahi) - readback ke liye.
+          // 9:00 IST cron ka exact text (bhejta nahi) - readback ke liye. Ek hi message, 5 line.
           const book = await mayaBookFor(env, "917319190514");
-          const mayaText = mayaDailySummary(book, mayaSalesFromSnap(snap));
-          const mysaText = String(mysaReportV2(snap).text || "");
-          const mysaExtra = mysaText.split("\n").map((l) => l.trim()).filter((l) => l && !/^(Mysa report|Kal ki sale|Saare open orders|Is mahine ka unpaid)/i.test(l));
-          body.morningText = (mayaText + (mysaExtra.length ? "\n\nMysa detail:\n" + mysaExtra.join("\n") : "")).slice(0, 3900);
+          body.morningText = mayaDailySummary(book, mayaSalesFromSnap(snap)).slice(0, 3900);
+          body.morningLines = body.morningText.split("\n").length;
           body.morningMessages = 1;
         }
         return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -5246,7 +5280,7 @@ worker_default = {
           return new Response(JSON.stringify({ ok: true, book: rawBook ? JSON.parse(rawBook) : null }), { headers: { "Content-Type": "application/json" } });
         }
         const owner = mayaIsOwner(from);
-        const r = owner && /^maya\b/i.test(q.toLowerCase()) ? await mayaHandle(env, from, q.replace(/^\s*maya\b[,\s:\-]*/i, "").trim()) : { reply: null, state: "not-maya" };
+        const r = owner && /^\s*(maya|maaya|mya|may)\b/i.test(q) ? await mayaHandle(env, from, q.replace(/^\s*(maya|maaya|mya|may)\b[,\s:\-]*/i, "").trim()) : { reply: null, state: "not-maya" };
         return new Response(JSON.stringify({ ok: true, from, owner, state: r.state, reply: r.reply }), { headers: { "Content-Type": "application/json" } });
       }
       try {
