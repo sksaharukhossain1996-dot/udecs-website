@@ -5,7 +5,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   heroBadge: 'GST-registered · Home & kitchen essentials',
   heroHeadline: 'Home & kitchen,',
   heroHeadlineHighlight: 'delivered across India.',
-  heroSubheadline: '400+ products. GST bill with every order, COD available, 7-day return on unused items.',
+  heroSubheadline: 'GST bill with every order, COD available, 7-day return on unused items.',
   heroCtaButton: 'Explore Catalog',
   heroSecondaryButton: 'Wholesale Pallets',
   statProducts: '3,000+ Products',

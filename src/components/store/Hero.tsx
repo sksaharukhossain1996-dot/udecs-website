@@ -8,7 +8,15 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
-  const { t, language, siteContent } = useStore();
+  const { t, language, siteContent, catalogIndex } = useStore();
+  // Boss ka rule: figures inflate nahi. Ye ginti live catalog se aati hai, hardcode nahi,
+  // taaki hero aur catalog tab ka number hamesha match kare.
+  const catalog = catalogIndex || [];
+  const retailCount = catalog.filter((e) => e.supplier !== 'rajkot').length;
+  const totalCount = catalog.length;
+  const productLine = retailCount > 0
+    ? `${retailCount} retail products${totalCount > retailCount ? ` (${totalCount.toLocaleString('en-IN')} SKUs in the full catalogue)` : ''}. GST bill with every order, COD available, 7-day return on unused items.`
+    : 'GST bill with every order, COD available, 7-day return on unused items.';
 
   return (
     <section className="pv-old-hero relative overflow-hidden pt-8 sm:pt-14 pb-12 sm:pb-16 border-b border-[#CBCFB9]/70">
@@ -28,7 +36,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             </h1>
 
             <p className="text-base sm:text-lg text-[#565F52] max-w-2xl leading-relaxed mb-8">
-              {language === 'en' ? '400+ products. GST bill with every order, COD available, 7-day return on unused items.' : (siteContent?.heroSubtext || t('heroDesc'))}
+              {language === 'en' ? productLine : (siteContent?.heroSubtext || t('heroDesc'))}
             </p>
 
             {/* CTAs */}
