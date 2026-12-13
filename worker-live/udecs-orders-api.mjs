@@ -4766,6 +4766,325 @@ async function mysaRespond(env, text, meta) {
   return { reply: String(finalText).slice(0, 1400), state: "draft-conversation", model: aiRes ? aiRes.model : "rule" };
 }
 
+// Maya ka hisaab engine - WhatsApp route ke liye JS version (types stripped).
+// Har jawab code se banta hai, koi AI call nahi: numbers kabhi galat nahi hote.
+// Day/month boundary IST par (Workers ka clock UTC hai, isliye offset khud lagaya).
+
+const DAY = 24 * 60 * 60 * 1000;
+const IST_MS = 5.5 * 60 * 60 * 1000;
+
+const mayaInr = (n) => "\u20b9" + Math.round(n).toLocaleString("en-IN");
+
+const startOfDay = (t) => Math.floor((Number(t) + IST_MS) / DAY) * DAY - IST_MS;
+const startOfMonth = (t) => {
+  const d = new Date(Number(t) + IST_MS);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - IST_MS;
+};
+const sum = (list) => list.reduce((total, item) => total + Number(item.amount || 0), 0);
+
+function mayaSeedBook(now = Date.now()) {
+  const day = startOfDay(now);
+  return {
+    entries: [
+      { id: "e1", kind: "expense", amount: 1200, note: "diesel", at: day + 10 * 60 * 60 * 1000 },
+      { id: "e2", kind: "expense", amount: 850, note: "packing material", at: day - 2 * DAY },
+      { id: "e3", kind: "expense", amount: 640, note: "courier", at: day - 9 * DAY },
+      { id: "e4", kind: "income", amount: 4500, note: "order 1187", at: day + 11 * 60 * 60 * 1000 },
+      { id: "e5", kind: "income", amount: 7200, note: "order 1183", at: day - 3 * DAY }
+    ],
+    pending: [
+      { id: "p1", name: "Rahul", amount: 8000, at: day - 5 * DAY, paid: false },
+      { id: "p2", name: "Wipro", amount: 12500, at: day - 8 * DAY, paid: false }
+    ],
+    banks: [
+      { name: "SBI", amount: 45000 },
+      { name: "Kotak", amount: 8200 }
+    ]
+  };
+}
+
+// Live number ke liye khaali book - koi demo number Boss ka hisaab nahi ban sakta.
+function mayaEmptyBook() {
+  return { entries: [], pending: [], banks: [] };
+}
+
+const mayaWelcome = "Boss, Maya hazir hai. Hisaab ka kaam:\nkharcha 1200 diesel\nincome 4500 order\npending Rahul 8000\npaid Rahul\nbank SBI 45000\nsummary\nKuch bhi likho.";
+
+const helpText = "Main ye kar sakti hoon:\nkharcha <amount> <kis cheez par>\nincome <amount> <kahan se>\npending <naam> <amount>\npaid <naam>\nbank <naam> <balance>\nsummary - aaj ka short hisaab\nPaisa move ya payment main khud nahi karti.";
+
+function summary(book, now) {
+  const t0 = startOfDay(now);
+  const m0 = startOfMonth(now);
+  const todayExp = sum(book.entries.filter((e) => e.kind === "expense" && e.at >= t0));
+  const todayInc = sum(book.entries.filter((e) => e.kind === "income" && e.at >= t0));
+  const monthExp = sum(book.entries.filter((e) => e.kind === "expense" && e.at >= m0));
+  const open = book.pending.filter((p) => !p.paid);
+  const net = todayInc - todayExp;
+  return [
+    "Boss, aaj ka hisaab:",
+    "Kharcha: " + mayaInr(todayExp),
+    "Income: " + mayaInr(todayInc),
+    "Net aaj: " + (net >= 0 ? "+" : "-") + mayaInr(Math.abs(net)),
+    "Pending: " + mayaInr(sum(open)) + " (" + open.length + " log)",
+    "Bank: " + mayaInr(sum(book.banks)),
+    "Is mahine ka kharcha: " + mayaInr(monthExp)
+  ].join("\n");
+}
+
+const STOP = /^(kharcha|kharch|karcha|expense|spent|income|sale|kamai|aay|received|mila|rs|rupaye|rupees|ka|par|me|hai|se|ki|ko)$/;
+
+function noteFrom(raw) {
+  let seenAmount = false;
+  return raw
+    .toLowerCase()
+    .replace(/[\u20b9,]/g, " ")
+    .split(/\s+/)
+    .filter((word) => {
+      if (!word) return false;
+      if (/^\d+(\.\d+)?$/.test(word)) {
+        if (seenAmount) return true;
+        seenAmount = true;
+        return false;
+      }
+      return !STOP.test(word);
+    })
+    .join(" ")
+    .trim();
+}
+
+function nameFrom(text) {
+  return text
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => {
+      if (/^(sbi|hdfc|icici|idfc|pnb|bob|uco|rbl|idbi|axis|yes|au)$/.test(word)) return word.toUpperCase();
+      if (/^[a-z]{2,5}$/.test(word) && !/[aeiou]/.test(word)) return word.toUpperCase();
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
+}
+
+function mayaRespond(book, raw, now = Date.now()) {
+  const s = String(raw || "").toLowerCase().replace(/[\u20b9,]/g, " ").replace(/\s+/g, " ").trim();
+  const numbers = (s.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  const amount = numbers.length ? numbers[0] : null;
+
+  if (!s) return { book, text: "Kuch likho Boss." };
+  if (/^(hi|hii|hlo|hello|hey|namaste|salam)\b/.test(s) || s.includes("help") || s.includes("madad") || s.includes("kya kar sakti")) {
+    return { book, text: helpText };
+  }
+  if (s.includes("summary") || s.includes("summery") || s.includes("report") || s.includes("hisaab batao") || s.includes("aaj ka hisaab") || s.includes("status")) {
+    return { book, text: summary(book, now) };
+  }
+
+  const paidMatch = s.match(/^(?:paid|paisa mila|mil gaya|received from)\s+([a-z][a-z .]*)$/);
+  if (paidMatch) {
+    const key = paidMatch[1].trim();
+    const found = book.pending.find((p) => !p.paid && p.name.toLowerCase().startsWith(key.split(" ")[0]));
+    if (!found) return { book, text: '"' + nameFrom(key) + '" ka koi pending nahi mila Boss. "pending" likho to list bheju.' };
+    const next = { ...book, pending: book.pending.map((p) => (p.id === found.id ? { ...p, paid: true } : p)) };
+    const rest = next.pending.filter((p) => !p.paid);
+    return { book: next, text: found.name + ": " + mayaInr(found.amount) + " mila. Pending ab " + mayaInr(sum(rest)) + " (" + rest.length + " log)." };
+  }
+
+  if (s.includes("bank") || s.includes("balance") || s.includes("account")) {
+    if (amount === null) {
+      const lines = book.banks.map((b) => b.name + ": " + mayaInr(b.amount));
+      return { book, text: "Bank balance:\n" + lines.join("\n") + "\nTotal: " + mayaInr(sum(book.banks)) };
+    }
+    const words = s.replace(/bank|balance|account|me|hai|ka|rs|rupaye/g, " ").split(" ").filter(Boolean);
+    const label = words.find((w) => !/^\d+(\.\d+)?$/.test(w)) || "Bank";
+    const existing = book.banks.find((b) => b.name.toLowerCase() === label);
+    const name = existing ? existing.name : nameFrom(label);
+    const banks = existing
+      ? book.banks.map((b) => (b.name.toLowerCase() === label ? { ...b, amount } : b))
+      : [...book.banks, { id: "b" + book.banks.length + 1 + "-" + now, name, amount }];
+    return { book: { ...book, banks }, text: name + ": " + mayaInr(amount) + " set. Total bank " + mayaInr(sum(banks)) + "." };
+  }
+
+  if (s.includes("pending") || s.includes("baki") || s.includes("baaki") || s.includes("udhaar") || s.includes("due")) {
+    if (amount === null) {
+      const open = book.pending.filter((p) => !p.paid);
+      if (!open.length) return { book, text: "Koi pending nahi hai Boss. Sab clear." };
+      const lines = open.map((p) => p.name + ": " + mayaInr(p.amount));
+      return { book, text: "Pending:\n" + lines.join("\n") + "\nTotal: " + mayaInr(sum(open)) };
+    }
+    const words = s.replace(/pending|baki|baaki|udhaar|due|se|ka|rs|rupaye/g, " ").split(" ").filter(Boolean);
+    const label = words.find((w) => !/^\d+(\.\d+)?$/.test(w)) || "Customer";
+    const name = nameFrom(label);
+    const existing = book.pending.find((p) => !p.paid && p.name.toLowerCase() === label);
+    if (existing && existing.amount === amount) {
+      const open = book.pending.filter((p) => !p.paid);
+      return { book, text: existing.name + " ka " + mayaInr(amount) + " pehle se pending hai. Total pending " + mayaInr(sum(open)) + " (" + open.length + " log)." };
+    }
+    const pending = existing
+      ? book.pending.map((p) => (p.id === existing.id ? { ...p, amount: p.amount + amount } : p))
+      : [...book.pending, { id: "p" + book.pending.length + 1 + "-" + now, name, amount, at: now, paid: false }];
+    const open = pending.filter((p) => !p.paid);
+    const line = existing
+      ? name + ": " + mayaInr(amount) + " aur add. Uska total " + mayaInr(existing.amount + amount) + "."
+      : name + " se " + mayaInr(amount) + " pending note.";
+    return { book: { ...book, pending }, text: line + " Total pending " + mayaInr(sum(open)) + " (" + open.length + " log)." };
+  }
+
+  if (s.includes("kharcha") || s.includes("kharch") || s.includes("karcha") || s.includes("expense") || s.includes("spent")) {
+    if (amount === null) {
+      const t0 = startOfDay(now);
+      const m0 = startOfMonth(now);
+      const today = sum(book.entries.filter((e) => e.kind === "expense" && e.at >= t0));
+      const month = sum(book.entries.filter((e) => e.kind === "expense" && e.at >= m0));
+      return { book, text: "Aaj ka kharcha " + mayaInr(today) + ".\nIs mahine " + mayaInr(month) + "." };
+    }
+    const note = noteFrom(raw) || "other";
+    const entries = [...book.entries, { id: "e" + book.entries.length + 1 + "-" + now, kind: "expense", amount, note, at: now }];
+    const today = sum(entries.filter((e) => e.kind === "expense" && e.at >= startOfDay(now)));
+    return { book: { ...book, entries }, text: "Note: kharcha " + mayaInr(amount) + " " + note + ". Aaj ka kharcha " + mayaInr(today) + "." };
+  }
+
+  if (s.includes("income") || s.includes("sale") || s.includes("kamai") || s.includes("aay") || s.includes("received") || s.includes("mila") || s.includes("order")) {
+    if (amount === null) {
+      const m0 = startOfMonth(now);
+      const month = sum(book.entries.filter((e) => e.kind === "income" && e.at >= m0));
+      return { book, text: "Is mahine income " + mayaInr(month) + "." };
+    }
+    const note = noteFrom(raw) || "order";
+    const entries = [...book.entries, { id: "e" + book.entries.length + 1 + "-" + now, kind: "income", amount, note, at: now }];
+    const month = sum(entries.filter((e) => e.kind === "income" && e.at >= startOfMonth(now)));
+    return { book: { ...book, entries }, text: "Note: income " + mayaInr(amount) + " " + note + ". Is mahine income " + mayaInr(month) + "." };
+  }
+
+  return { book, text: "Samajh nahi aaya Boss. Aise likho:\nkharcha 500 diesel\nincome 2000 order\npending Rahul 5000\nbank SBI 45000\nsummary" };
+}
+
+
+
+// ---- Maya Phase 2: sale/order numbers UDECS data se (koi AI call nahi, koi naya API nahi) ----
+// Day/month boundary IST par (Workers ka clock UTC hai, isliye offset khud lagaya - engine jaisa).
+const MAYA_DAY = 24 * 60 * 60 * 1000;
+const MAYA_IST = 5.5 * 60 * 60 * 1000;
+const mayaStartOfDay = (t) => Math.floor((Number(t) + MAYA_IST) / MAYA_DAY) * MAYA_DAY - MAYA_IST;
+const mayaStartOfMonth = (t) => {
+  const d = new Date(Number(t) + MAYA_IST);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - MAYA_IST;
+};
+const mayaAt = (o) => new Date(o && o.createdAt).getTime();
+const mayaReal = (o) => !(o && o.test);
+const mayaPaid = (o) => String(o && o.paymentStatus || "") === "paid";
+const mayaSum = (list) => list.reduce((t, o) => t + Number(o && o.amount || 0), 0);
+
+function mayaSalesFromSnapshot(snap, now = Date.now()) {
+  const t0 = mayaStartOfDay(now);
+  const y0 = t0 - MAYA_DAY;
+  const monthStart = Math.max(mayaStartOfMonth(now), snap.monthStart ? new Date(snap.monthStart).getTime() : 0);
+  const month = (snap.ordersSinceMonthStart || []).filter((o) => mayaReal(o) && Number.isFinite(mayaAt(o)) && mayaAt(o) >= monthStart);
+  const today = month.filter((o) => mayaAt(o) >= t0);
+  const yesterday = month.filter((o) => mayaAt(o) >= y0 && mayaAt(o) < t0);
+  const openOrders = (snap.openOrders || []).filter(mayaReal);
+  const unpaid = openOrders.filter((o) => !mayaPaid(o));
+  return {
+    todayCount: today.length,
+    todayCollected: mayaSum(today.filter(mayaPaid)),
+    yesterdayCount: yesterday.length,
+    yesterdayCollected: mayaSum(yesterday.filter(mayaPaid)),
+    monthCount: month.length,
+    monthCollected: mayaSum(month.filter(mayaPaid)),
+    openCount: openOrders.length,
+    openPending: mayaSum(unpaid),
+    pendingCount: unpaid.length
+  };
+}
+
+function mayaDayLabel(t) {
+  return new Date(Number(t) + MAYA_IST).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+// Roz subah ka message: exactly 5 lines. Sale/pending data se, kharcha aur bank Boss ke book se.
+function mayaDailySummary(book, snap, now = Date.now()) {
+  const sales = mayaSalesFromSnapshot(snap, now);
+  const t0 = mayaStartOfDay(now);
+  const y0 = t0 - MAYA_DAY;
+  const m0 = mayaStartOfMonth(now);
+  const entries = Array.isArray(book && book.entries) ? book.entries : [];
+  const banks = Array.isArray(book && book.banks) ? book.banks : [];
+  const spent = (from) => entries.filter((e) => e && e.kind === "expense" && Number(e.at) >= from).reduce((t, e) => t + Number(e.amount || 0), 0);
+  const bank = banks.reduce((t, b) => t + Number(b && b.amount || 0), 0);
+  const net = sales.monthCollected - spent(m0);
+  return [
+    "Maya - " + mayaDayLabel(now) + ", 9 baje",
+    "Kal sale: " + sales.yesterdayCount + " order, " + mayaInr(sales.yesterdayCollected) + " collected",
+    "Mahina: " + sales.monthCount + " order, " + mayaInr(sales.monthCollected) + " | pending " + mayaInr(sales.openPending) + " (" + sales.pendingCount + ")",
+    "Kharcha: kal " + mayaInr(spent(y0)) + ", mahina " + mayaInr(spent(m0)),
+    "Bank " + mayaInr(bank) + " | Mahina net " + (net >= 0 ? "+" : "-") + mayaInr(Math.abs(net))
+  ].join("\n");
+}
+
+// /api/mysa/orders jaisa hi shape: monthStart + month rows + open rows.
+async function mayaSalesSnapshot(env) {
+  const snap = await mysaSnapshot(env);
+  const row = (o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: Number(o.data.totalAmount) || 0, customer: String(o.data.customerName || "").slice(0, 40), test: mysaIsTestOrder(o) });
+  return {
+    monthStart: new Date(snap.monthStart).toISOString(),
+    ordersSinceMonthStart: (snap.orders || []).map(row),
+    openOrders: Array.isArray(snap.pending) ? snap.pending.map(row) : [],
+    fetchedAt: Date.now()
+  };
+}
+
+async function mayaBookFor(env, from) {
+  const key = "maya:book:" + String(from || "").replace(/\D/g, "");
+  try {
+    if (env.MYSA_KV) {
+      const raw = await env.MYSA_KV.get(key);
+      if (raw) {
+        const b = JSON.parse(raw);
+        if (b && Array.isArray(b.entries)) return b;
+      }
+    }
+  } catch {}
+  return mayaEmptyBook();
+}
+
+// 9 baje IST cron: Maya summary. Sirf tab bhejta hai jab 24h window khuli ho (free-form) -
+// isse koi naya template/credit spend nahi hota.
+async function mayaMorningRun(env) {
+  try {
+    const to = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
+    const snap = await mayaSalesSnapshot(env);
+    const book = await mayaBookFor(env, to);
+    const text = mayaDailySummary(book, snap);
+    let windowOpen = false;
+    try {
+      if (env.MYSA_KV) {
+        const last = (await env.MYSA_KV.get("wa:lastInbound")) || (await env.MYSA_KV.get("mem:last"));
+        windowOpen = Boolean(last && Number.isFinite(Date.parse(last)) && Date.now() - Date.parse(last) < 24 * 3600 * 1000);
+      }
+    } catch {}
+    if (!windowOpen) return { sent: false, path: "window-closed", text };
+    const r = await mysaSendText(env, to, text);
+    return { sent: Boolean(r && r.ok), path: "freeform", code: r && r.code || null, text };
+  } catch (e) {
+    return { sent: false, path: "error", code: String(e && e.message || e).slice(0, 120) };
+  }
+}
+
+var MAYA_OWNERS = ["917319190514", "919845485437"];
+
+function mayaIsOwner(from) {
+  const d = String(from || "").replace(/\D/g, "");
+  return MAYA_OWNERS.some((p) => d.endsWith(p.slice(-10)));
+}
+
+async function mayaHandle(env, from, body) {
+  const key = "maya:book:" + String(from || "").replace(/\D/g, "");
+  let book = await mayaBookFor(env, from);
+  if (!book || !Array.isArray(book.entries)) book = mayaEmptyBook();
+  const res = mayaRespond(book, body);
+  try {
+    if (env.MYSA_KV) await env.MYSA_KV.put(key, JSON.stringify(res.book), { expirationTtl: 60 * 60 * 24 * 180 });
+  } catch {}
+  return { reply: String(res.text || "").slice(0, 1400), state: "maya" };
+}
+
 var MysaAgent = class extends WorkerEntrypoint {
   async ping() {
     const out = { ok: true, ai: Boolean(this.env.AI), tavily: Boolean(this.env.TAVILY_API_KEY), fs: Boolean(this.env.ORDER_SERVICE_ACCOUNT), kv: Boolean(this.env.MYSA_KV) };
@@ -4785,6 +5104,13 @@ var MysaAgent = class extends WorkerEntrypoint {
     const text = String(typeof raw === "string" ? raw : (raw && raw.body) || "").trim();
     if (!text) return { handoff: true };
     const from = String(message?.from || "");
+    // Maya prefix route: sirf Boss ke do numbers, text "maya" se shuru ho to Maya handler.
+    // Baaki sab kuch Mysa flow jaisa hi rehta hai; Maya messages Mysa memory me nahi jaate.
+    if (mayaIsOwner(from) && /^maya\b/i.test(text.toLowerCase())) {
+      const body = text.replace(/^\s*maya\b[,\s:\-]*/i, "").trim();
+      if (!body) return { reply: mayaWelcome, state: "maya" };
+      return await mayaHandle(this.env, from, body);
+    }
     // Keeps the 24h customer-service window for the daily report: free-form inside it.
     try {
       if (this.env.MYSA_KV && from.replace(/\D/g, "").endsWith(MYSA_OWNER_FALLBACK.slice(-10))) {
@@ -4849,9 +5175,31 @@ worker_default = {
         return new Response(JSON.stringify({ ok: false, error: "Review data could not be loaded" }), { status: 500, headers: { "Content-Type": "application/json" } });
       }
     }
-    if (url.pathname === "/api/mysa/report" || url.pathname === "/api/mysa/ask" || url.pathname === "/api/mysa/orders" || url.pathname === "/api/mysa/memory" || url.pathname === "/api/mysa/try" || url.pathname === "/api/mysa/report-send") {
+    if (url.pathname === "/api/mysa/report" || url.pathname === "/api/mysa/ask" || url.pathname === "/api/mysa/orders" || url.pathname === "/api/mysa/memory" || url.pathname === "/api/mysa/try" || url.pathname === "/api/mysa/report-send" || url.pathname === "/api/mysa/maya") {
       const key = request.headers.get("x-mysa-key") || "";
       if (!env.MYSA_AGENT_KEY || key !== env.MYSA_AGENT_KEY) return new Response("Forbidden", { status: 403 });
+      if (url.pathname === "/api/mysa/maya") {
+        const mode = url.searchParams.get("mode") || "ask";
+        const from = url.searchParams.get("from") || "917319190514";
+        const q = url.searchParams.get("q") || "";
+        const bookKey = "maya:book:" + from.replace(/\D/g, "");
+        if (mode === "reset") {
+          if (env.MYSA_KV) await env.MYSA_KV.delete(bookKey);
+          return new Response(JSON.stringify({ ok: true, reset: bookKey }), { headers: { "Content-Type": "application/json" } });
+        }
+        if (mode === "daily") {
+          const snap = await mayaSalesSnapshot(env);
+          const book = await mayaBookFor(env, from);
+          return new Response(JSON.stringify({ ok: true, from, text: mayaDailySummary(book, snap) }), { headers: { "Content-Type": "application/json" } });
+        }
+        if (mode === "book") {
+          const rawBook = env.MYSA_KV ? await env.MYSA_KV.get(bookKey) : null;
+          return new Response(JSON.stringify({ ok: true, book: rawBook ? JSON.parse(rawBook) : null }), { headers: { "Content-Type": "application/json" } });
+        }
+        const owner = mayaIsOwner(from);
+        const r = owner && /^maya\b/i.test(q.toLowerCase()) ? await mayaHandle(env, from, q.replace(/^\s*maya\b[,\s:\-]*/i, "").trim()) : { reply: null, state: "not-maya" };
+        return new Response(JSON.stringify({ ok: true, from, owner, state: r.state, reply: r.reply }), { headers: { "Content-Type": "application/json" } });
+      }
       try {
         const snap = await mysaSnapshot(env);
         if (url.pathname === "/api/mysa/report-send") {
@@ -4969,6 +5317,12 @@ worker_default = {
     await __mysaPrevScheduled.call(worker_default, event, env, ctx);
     if (event.cron !== "30 3 * * *") return;
     ctx.waitUntil((async () => {
+      try {
+        const m = await mayaMorningRun(env);
+        console.log("MAYA_MORNING", JSON.stringify({ sent: m.sent, path: m.path, code: m.code || null }));
+      } catch (error) {
+        console.error("MAYA_MORNING_FAILURE", String(error && error.message || "unknown").slice(0, 120));
+      }
       try {
         const r = await mysaReportRun(env, { mode: "auto" });
         console.log("MYSA_REPORT", JSON.stringify({ path: r.path, sent: r.sent, code: r.code, windowOpen: r.windowOpen, hasContent: r.hasContent }));
