@@ -4375,6 +4375,150 @@ async function mysaSendText(env, to, body) {
 // Support hours are deliberately absent: they are not published anywhere.
 var MYSA_POLICY_FACTS = "Policy (verified from udecs.store policy pages, effective 08-10-2026): Payment - COD on eligible orders (seller confirms before dispatch; COD has a flat Rs 95 delivery charge), PayU online and direct UPI QR. Every order carries a 3% shopping charge; online orders of Rs 1,000 or more get free shipping. Shipping - India-wide, 5-7 days after dispatch, no guaranteed date. GST - GST is included in the price, every order gets a GST invoice, GSTIN 19AODPH1519N1ZS. Returns - retail: unused product returnable within 7 days; B2B wholesale: no return after dispatch (cancel before dispatch, refund in 5-7 days); refunds are processed 5-7 days after the parcel reaches us. Support - WhatsApp +91 9845485437, udecs.store@gmail.com.";
 
+// ===== MYSA DAILY REPORT v2 (hybrid) - paste-ready block =====
+// Adds: report text per Boss's spec (max 5 lines), 24h-window free-form send,
+// approved-template fallback (max once/day, monthly cap), KV tracking of last owner inbound.
+
+function mysaReportV2(snap) {
+  const dayStart = snap.dayStart;
+  const yStart = dayStart - 86400000;
+  const stamp = (o) => Date.parse(o.data.createdAt || "");
+  const orders = snap.orders ? mysaReal(snap.orders) : null;
+  const stock = mysaStock(snap);
+  const sales = mysaSales(snap);
+  const pend = mysaPending(snap);
+
+  const inWin = (o, a, b) => { const t = stamp(o); return Number.isFinite(t) && t >= a && t < b; };
+  const yOrders = orders ? orders.filter((o) => inWin(o, yStart, dayStart)) : null;
+  const yPaid = yOrders ? yOrders.filter((o) => String(o.data.paymentStatus || "") === "paid") : null;
+  const tOrders = orders ? orders.filter((o) => inWin(o, dayStart, dayStart + 86400000)) : null;
+  const yCount = yOrders ? yOrders.length : null;
+  const yCollected = yPaid ? mysaSum(yPaid, (o) => o.data.totalAmount).total : null;
+  const yRecorded = yOrders ? mysaSum(yOrders, (o) => o.data.totalAmount).total : null;
+  const tCount = tOrders ? tOrders.length : null;
+  const pendTotal = sales ? sales.monthPending.total : null;
+  const pendCount = sales ? sales.monthPending.count : null;
+  const low = stock ? stock.runningLow : null;
+  const out = stock ? stock.out : null;
+  const lowNames = stock && stock.running.length ? stock.running.slice(0, 3).map((r) => r.name + " (" + r.stock + ")").join(", ") : "";
+
+  const d = mysaIstDay(snap.now).split("-");
+  const lines = ["Mysa report - " + d[2] + "-" + d[1] + " (kal ka)"];
+  lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + mysaInr(yCollected) + " collected (recorded " + mysaInr(yRecorded) + ")" : "Kal ki sale: data read nahi hua");
+  lines.push(tOrders ? "Naye orders (aaj ab tak): " + tCount : "Naye orders: data read nahi hua");
+  lines.push(sales ? "Pending payment: " + mysaInr(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
+  lines.push(stock ? "Kam stock: " + low + " low, " + out + " out" + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
+
+  const hasContent = Boolean(
+    (yCount || 0) > 0 || (yCollected || 0) > 0 || (tCount || 0) > 0 ||
+    (pendTotal || 0) > 0 || (low || 0) > 0 || (out || 0) > 0 ||
+    sales === null || stock === null
+  );
+  return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out } };
+}
+
+async function mysaSendTemplate(env, to, name, lang, params) {
+  const token = env.WHATSAPP_ACCESS_TOKEN;
+  if (!token) return { ok: false, code: "NO_TOKEN" };
+  const template = { name, language: { code: lang } };
+  if (params && params.length) template.components = [{ type: "body", parameters: params.map((t) => ({ type: "text", text: String(t).slice(0, 900) })) }];
+  const r = await fetch("https://graph.facebook.com/v23.0/" + PHONE_ID + "/messages", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "template", template }),
+    signal: AbortSignal.timeout(15000)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) return { ok: true, id: j?.messages?.[0]?.id || null };
+  return { ok: false, code: String(j?.error?.code || r.status), detail: String(j?.error?.message || "").slice(0, 200) };
+}
+
+async function mysaReportRun(env, opts) {
+  const out = await mysaReportRunInner(env, opts);
+  try {
+    if (env.MYSA_KV && out.mode !== "dry") {
+      await env.MYSA_KV.put("rep:last", JSON.stringify({ at: out.at, path: out.path, sent: out.sent, code: out.code, windowOpen: out.windowOpen, template: out.template || null, lastInbound: out.lastInbound || null, lastInboundSource: out.lastInboundSource || null }), { expirationTtl: 604800 });
+    }
+  } catch {}
+  return out;
+}
+
+async function mysaReportRunInner(env, opts) {
+  const mode = (opts && opts.mode) || "auto";
+  const out = { mode, at: new Date().toISOString(), path: null, sent: false, code: null, text: null, windowOpen: false, lastInbound: null, hasContent: null };
+  let snap;
+  try {
+    snap = await mysaSnapshot(env);
+  } catch (e) {
+    out.path = "snapshot-failed";
+    out.code = String((e && e.message) || e).slice(0, 120);
+    return out;
+  }
+  const rep = mysaReportV2(snap);
+  out.text = rep.text;
+  out.hasContent = rep.hasContent;
+  out.facts = rep.facts;
+  const to = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
+
+  let last = null, lastSrc = null;
+  try {
+    if (env.MYSA_KV) {
+      last = await env.MYSA_KV.get("wa:lastInbound");
+      if (last) lastSrc = "wa:lastInbound";
+      else { last = await env.MYSA_KV.get("mem:last"); if (last) lastSrc = "mem:last(proxy)"; }
+    }
+  } catch {}
+  out.lastInbound = last || null;
+  out.lastInboundSource = lastSrc;
+  out.windowOpen = Boolean(last && Number.isFinite(Date.parse(last)) && Date.now() - Date.parse(last) < 24 * 3600 * 1000);
+  if (mode === "dry") { out.path = out.windowOpen ? "would-send-freeform" : "would-send-template"; if (!rep.hasContent) out.path = "would-skip-empty"; return out; }
+  if (!rep.hasContent && mode !== "text") { out.path = "skip-empty"; return out; }
+
+  if (mode === "text" || (mode === "auto" && out.windowOpen)) {
+    const r = await mysaSendText(env, to, rep.text);
+    out.path = "freeform";
+    out.sent = r.ok;
+    out.code = r.code || null;
+    out.messageId = r.id || null;
+    if (r.ok) return out;
+  }
+
+  const day = mysaIstDay(Date.now());
+  const month = day.slice(0, 7);
+  let sentDay = null, used = 0;
+  try {
+    if (env.MYSA_KV) {
+      sentDay = await env.MYSA_KV.get("rep:tplDay");
+      used = Number(await env.MYSA_KV.get("rep:tplMonth:" + month) || 0);
+    }
+  } catch {}
+  const cap = Number(env.MYSA_REPORT_TPL_CAP || 31);
+  if (sentDay === day) { out.path = "skip-template-already-today"; return out; }
+  if (used >= cap) { out.path = "skip-template-monthly-cap"; out.code = "cap:" + cap; return out; }
+
+  const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
+  const lang = env.MYSA_REPORT_TEMPLATE_LANG || "en";
+  const r = await mysaSendTemplate(env, to, name, lang, [rep.text]);
+  out.path = "template";
+  out.sent = r.ok;
+  out.code = r.code || null;
+  out.detail = r.detail || null;
+  out.messageId = r.id || null;
+  out.template = name + ":" + lang;
+  try {
+    if (env.MYSA_KV) {
+      if (r.ok) {
+        await env.MYSA_KV.put("rep:tplDay", day, { expirationTtl: 172800 });
+        await env.MYSA_KV.put("rep:tplMonth:" + month, String(used + 1), { expirationTtl: 3456000 });
+      }
+    }
+  } catch {}
+  if (!r.ok) {
+    try { await mysaWrite(env, "mysaOutbox", { ts: new Date().toISOString(), to, body: rep.text, state: "pending", code: String(r.code || "") }); } catch {}
+  }
+  return out;
+}
+
 function mysaFactsLine(snap) {
   const sales = mysaSales(snap);
   const pending = mysaPending(snap);
@@ -4563,7 +4707,14 @@ var MysaAgent = class extends WorkerEntrypoint {
     const raw = message?.text;
     const text = String(typeof raw === "string" ? raw : (raw && raw.body) || "").trim();
     if (!text) return { handoff: true };
-    return await mysaRespond(this.env, text, { source: "whatsapp", from: String(message?.from || "") });
+    const from = String(message?.from || "");
+    // Keeps the 24h customer-service window for the daily report: free-form inside it.
+    try {
+      if (this.env.MYSA_KV && from.replace(/\D/g, "").endsWith(MYSA_OWNER_FALLBACK.slice(-10))) {
+        await this.env.MYSA_KV.put("wa:lastInbound", new Date().toISOString(), { expirationTtl: 172800 });
+      }
+    } catch {}
+    return await mysaRespond(this.env, text, { source: "whatsapp", from });
   }
 };
 
@@ -4573,11 +4724,31 @@ worker_default = {
   ...worker_default,
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/mysa/report" || url.pathname === "/api/mysa/ask" || url.pathname === "/api/mysa/orders" || url.pathname === "/api/mysa/memory" || url.pathname === "/api/mysa/try") {
+    if (url.pathname === "/api/mysa/report" || url.pathname === "/api/mysa/ask" || url.pathname === "/api/mysa/orders" || url.pathname === "/api/mysa/memory" || url.pathname === "/api/mysa/try" || url.pathname === "/api/mysa/report-send") {
       const key = request.headers.get("x-mysa-key") || "";
       if (!env.MYSA_AGENT_KEY || key !== env.MYSA_AGENT_KEY) return new Response("Forbidden", { status: 403 });
       try {
         const snap = await mysaSnapshot(env);
+        if (url.pathname === "/api/mysa/report-send") {
+          const mode = url.searchParams.get("mode") || "dry";
+          if (mode === "state") {
+            const last = env.MYSA_KV ? await env.MYSA_KV.get("rep:last") : null;
+            const inbound = env.MYSA_KV ? await env.MYSA_KV.get("wa:lastInbound") : null;
+            return new Response(JSON.stringify({ ok: true, last: last ? JSON.parse(last) : null, lastInbound: inbound || null }), { headers: { "Content-Type": "application/json" } });
+          }
+          if (mode === "template-state") {
+            const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
+            const waba = env.MYSA_WABA_ID || "1393523580503157";
+            if (!env.WHATSAPP_ACCESS_TOKEN) return new Response(JSON.stringify({ ok: false, error: "no token" }), { headers: { "Content-Type": "application/json" } });
+            const r = await fetch("https://graph.facebook.com/v23.0/" + waba + "/message_templates?name=" + encodeURIComponent(name) + "&fields=name,status,language,components,category", { headers: { Authorization: "Bearer " + env.WHATSAPP_ACCESS_TOKEN }, signal: AbortSignal.timeout(15000) });
+            const j = await r.json().catch(() => ({}));
+            const list = Array.isArray(j?.data) ? j.data : [];
+            const out = list.map((t) => ({ name: t.name, status: t.status, language: t.language, category: t.category, body: (t.components || []).filter((c) => c.type === "BODY").map((c) => String(c.text || "").slice(0, 400)), bodyParams: (t.components || []).filter((c) => c.type === "BODY").map((c) => (String(c.text || "").match(/{{\d+}}/g) || []).length) }));
+            return new Response(JSON.stringify({ ok: r.ok, httpStatus: r.status, templates: out, error: r.ok ? null : String(j?.error?.message || "").slice(0, 200) }), { headers: { "Content-Type": "application/json" } });
+          }
+          const r = await mysaReportRun(env, { mode });
+          return new Response(JSON.stringify({ ok: true, result: r }), { headers: { "Content-Type": "application/json" } });
+        }
         if (url.pathname === "/api/mysa/report") {
           return new Response(JSON.stringify({ ok: true, report: mysaReport(snap) }), { headers: { "Content-Type": "application/json" } });
         }
@@ -4627,14 +4798,8 @@ worker_default = {
     if (event.cron !== "30 3 * * *") return;
     ctx.waitUntil((async () => {
       try {
-        const snap = await mysaSnapshot(env);
-        const report = mysaReport(snap);
-        const to = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
-        const sent = await mysaSendText(env, to, report);
-        if (!sent.ok) {
-          await mysaWrite(env, "mysaOutbox", { ts: new Date().toISOString(), to, body: report, state: "pending", code: String(sent.code || "") });
-        }
-        console.log("MYSA_REPORT", JSON.stringify({ sent: sent.ok, code: sent.code || null }));
+        const r = await mysaReportRun(env, { mode: "auto" });
+        console.log("MYSA_REPORT", JSON.stringify({ path: r.path, sent: r.sent, code: r.code, windowOpen: r.windowOpen, hasContent: r.hasContent }));
       } catch (error) {
         console.error("MYSA_REPORT_FAILURE", String(error?.message || "unknown"));
       }
