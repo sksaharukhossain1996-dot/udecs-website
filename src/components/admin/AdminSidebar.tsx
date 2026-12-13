@@ -22,6 +22,7 @@ import {
   MessageSquare,
   TrendingUp,
   Video,
+  UserPlus,
   Truck, PackagePlus, PackageSearch, RefreshCw, Handshake, ContactRound, CalendarClock, NotebookPen, Bot, Activity, Search, ChevronRight, Menu, X,
 } from 'lucide-react';
 
@@ -47,6 +48,7 @@ export type AdminTab =
   | 'hr'
   | 'collaboration'
   | 'meeting_room'
+  | 'leads'
   | 'notifications'
   | 'gmail'
   | 'ai_agent_hub'
@@ -81,6 +83,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   const navItems: { id: AdminTab; labelBn: string; labelEn: string; icon: any; roleMin?: string }[] = [
     { id: 'overview', labelBn: 'Overview', labelEn: 'Overview', icon: LayoutDashboard },
     { id: 'meeting_room', labelBn: 'Meeting Room', labelEn: 'Meeting Room', icon: Video },
+    { id: 'leads', labelBn: 'Leads (UNICK)', labelEn: 'Leads (UNICK)', icon: UserPlus },
     { id:'erp',labelBn:'ERP - Inventory & Finance',labelEn:'ERP - Inventory & Finance',icon:Boxes,roleMin:'admin'},
     { id: 'crm', labelBn: 'CRM - গ্রাহক সম্পর্ক', labelEn: 'CRM - Customer Relationships', icon: ContactRound },
     { id: 'website_control', labelBn: 'ওয়েবসাইট সেটিংস ও কন্ট্রোল', labelEn: 'Website Settings & Control', icon: Globe },
@@ -109,7 +112,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   if(CUSTOMER_SUPPORT_ENABLED) navItems.push({id:'customers',labelBn:'Customer portal',labelEn:'Customer portal',icon:UserCheck});
   // Owner's 12 Dec 2026 list: these three leave the menu and the routes; their code stays.
   const visibleNavItems = navItems.filter(item => !isManagementTabHidden(item.id));
-  const groups=[{label:'Business',ids:['overview','meeting_room','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','expenses','suppliers','accounts','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','software_health','audit','settings','customers']}];
+  const groups=[{label:'Business',ids:['overview','meeting_room','leads','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','expenses','suppliers','accounts','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','software_health','audit','settings','customers']}];
   const findLoaded=()=>{const q=query.trim().toLowerCase();setMatches(q?Array.from(document.querySelectorAll('#udecs-current-view tr, #udecs-current-view article, .admin-content tr, .admin-content article')).filter((el,i,a)=>a.indexOf(el)===i&&(el.textContent||'').toLowerCase().includes(q)).slice(0,20).map(el=>(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,240)):[]);};
   const select=(tab:AdminTab)=>{setMatches([]);onSelectTab(tab);setMobileOpen(false);};
   return (<>

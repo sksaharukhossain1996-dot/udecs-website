@@ -1,0 +1,69 @@
+/* Leads section - UNICK Digital Solutions (Boss, 13 Dec 23:00).
+   UltraForm design language ke saath: navy + orange, labels upar, mobile par card rows. */
+
+.ld-wrap{padding:16px;color:#12283d;font-family:inherit}
+.ld-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.ld-kicker{margin:0;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#e8860f}
+.ld-head h2{margin:4px 0 0;font-size:20px;letter-spacing:.2px}
+.ld-sub{margin:4px 0 0;font-size:12.5px;color:#5b7691;max-width:560px;line-height:1.5}
+.ld-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ld-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:11px;border:1px solid #d7e2ee;background:#fff;color:#28486a;font-size:13px;font-weight:700;cursor:pointer}
+.ld-btn:hover{background:#f2f7fc}
+.ld-btn:disabled{opacity:.5;cursor:not-allowed}
+.ld-btn-primary{background:linear-gradient(150deg,#ffab45,#e8860f);border-color:transparent;color:#2a1600;box-shadow:0 6px 16px rgba(232,134,15,.24)}
+
+.ld-counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ld-count{background:#fff;border:1px solid #e2ebf4;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.ld-count span{font-size:22px;font-weight:900;letter-spacing:.5px;color:#0f2740}
+.ld-count small{font-size:11px;color:#6b8299;font-weight:600}
+.ld-count-warn{border-color:#f6dfbe;background:#fffaf1}
+.ld-count-warn span{color:#b26b00}
+.ld-count-ok{border-color:#c4e9d3;background:#f3fbf6}
+.ld-count-ok span{color:#12532f}
+
+.ld-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ld-search{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:0;background:#fff;border:1px solid #d7e2ee;border-radius:11px;padding:0 12px;min-height:42px;color:#7a8ba0}
+.ld-search input{flex:1;border:0;outline:none;font-size:13.5px;min-width:0;color:#12283d;font-family:inherit;background:transparent}
+.ld-sel{min-height:42px;border:1px solid #d7e2ee;border-radius:11px;background:#fff;font-size:13px;color:#28486a;padding:0 10px;font-family:inherit;font-weight:600}
+.ld-check{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#47617d;font-weight:600}
+.ld-check input{accent-color:#f59625;width:16px;height:16px}
+
+.ld-tablewrap{background:#fff;border:1px solid #e2ebf4;border-radius:14px;overflow:hidden}
+.ld-table{width:100%;border-collapse:collapse;font-size:12.8px}
+.ld-table thead th{text-align:left;padding:11px 12px;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#7a8ba0;background:#f7fafd;border-bottom:1px solid #e7eef6;white-space:nowrap}
+.ld-table td{padding:11px 12px;border-bottom:1px solid #eef3f9;vertical-align:top;color:#22405f}
+.ld-table tbody tr:last-child td{border-bottom:0}
+.ld-table tbody tr:hover{background:#fbfdff}
+.ld-muted{color:#9aabbf}
+.ld-phone{display:inline-flex;align-items:center;gap:5px;color:#0f2740;font-weight:700;text-decoration:none;white-space:nowrap}
+.ld-phone:hover{color:#e8860f}
+.ld-area{display:inline-flex;align-items:center;gap:5px;color:#47617d;max-width:220px}
+.ld-tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef4fa;color:#28486a;white-space:nowrap}
+.ld-tag-soft{background:#f5f2ea;color:#7a5a1e}
+.ld-status{display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;background:#eef4fa;color:#28486a}
+.ld-status-naya{background:#eaf3ff;color:#1d4ed8}
+.ld-status-message-bheja{background:#fff3e0;color:#b26b00}
+.ld-status-baat-hui{background:#f3ecff;color:#5b21b6}
+.ld-status-client-bana{background:#e9f8ef;color:#12532f}
+.ld-status-nahi-chahiye{background:#f1f3f5;color:#6b7280}
+.ld-due{display:inline-flex;align-items:center;gap:5px;color:#47617d;white-space:nowrap}
+.ld-due-now{color:#c92a2a;font-weight:800}
+.ld-row-actions{white-space:nowrap;text-align:right}
+.ld-row-actions button{width:32px;height:32px;border-radius:9px;border:1px solid #e2ebf4;background:#fff;color:#47617d;cursor:pointer;margin-left:6px;display:inline-grid;place-items:center}
+.ld-row-actions button:hover{background:#f2f7fc;color:#0f2740}
+.ld-empty{margin:14px 0;font-size:13px;color:#6b8299}
+
+@media (max-width:760px){
+  .ld-wrap{padding:12px}
+  .ld-counters{grid-template-columns:1fr 1fr}
+  .ld-actions{width:100%;margin-left:0}
+  .ld-actions .ld-btn{flex:1 1 auto;justify-content:center}
+  .ld-tablewrap{border:0;background:transparent;overflow:visible}
+  .ld-table thead{display:none}
+  .ld-table,.ld-table tbody,.ld-table tr,.ld-table td{display:block;width:100%}
+  .ld-table tr{background:#fff;border:1px solid #e2ebf4;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+  .ld-table td{border:0;padding:4px 0;display:flex;gap:10px;align-items:flex-start;font-size:13px}
+  .ld-table td::before{content:attr(data-label);flex:0 0 96px;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#8fa2b6;font-weight:800;padding-top:3px}
+  .ld-row-actions{justify-content:flex-end;padding-top:8px !important}
+  .ld-row-actions::before{content:'' !important;flex:0 !important}
+}
