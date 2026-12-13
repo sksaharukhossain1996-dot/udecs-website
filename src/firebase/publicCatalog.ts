@@ -21,10 +21,14 @@ export function publicCatalogEnabled(): boolean {
   const flag = (import.meta as any).env?.VITE_PUBLIC_CATALOG;
   if (flag === '1') return true;
   if (flag === '0') return false;
+  // 13 Dec: worker catalog ka data sahi hai (199 products, 0 Firestore reads) par photos
+  // full-size originals hain (1.7 MB each, ~20 MB per page) - mobile par bahut slow.
+  // Image resize/thumbnails ke bina live nahi. Default OFF; preview ke liye
+  // localStorage 'udecs-public-catalog' = '1'.
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('udecs-public-catalog') === '0') return false;
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('udecs-public-catalog') === '1') return true;
   } catch {}
-  return true;
+  return false;
 }
 
 type Card = {
