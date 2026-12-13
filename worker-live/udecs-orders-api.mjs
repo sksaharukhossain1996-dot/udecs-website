@@ -4776,6 +4776,33 @@ worker_default = {
   ...worker_default,
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/internal/review") {
+      const reviewKey = request.headers.get("x-review-key") || "";
+      const mysaKeyHdr = request.headers.get("x-mysa-key") || "";
+      const allowed = (env.INTERNAL_REVIEW_KEY && reviewKey === env.INTERNAL_REVIEW_KEY) || (env.MYSA_AGENT_KEY && mysaKeyHdr === env.MYSA_AGENT_KEY);
+      if (!allowed) return new Response("Forbidden", { status: 403 });
+      if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
+      try {
+        const snap = await mysaSnapshot(env);
+        const section = url.searchParams.get("section") || "summary";
+        const row = (o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: Number(o.data.totalAmount) || 0, customer: String(o.data.customerName || "").slice(0, 40), test: mysaIsTestOrder(o) });
+        const monthOrders = (snap.orders || []).map(row);
+        const openOrders = Array.isArray(snap.pending) ? snap.pending.map(row) : null;
+        const monthUnpaid = monthOrders.filter((o) => o.paymentStatus !== "paid");
+        const sum = (a) => Math.round(a.reduce((n, o) => n + o.amount, 0) * 100) / 100;
+        const body = {
+          ok: true,
+          generatedAt: new Date().toISOString(),
+          monthStart: new Date(snap.monthStart).toISOString(),
+          counts: { monthOrders: monthOrders.length, openOrders: openOrders ? openOrders.length : null, lowStock: snap.lowCount ?? null, outOfStock: snap.outCount ?? null, catalog: snap.catalogCount ?? null },
+          money: { monthRecorded: sum(monthOrders), monthCollected: sum(monthOrders.filter((o) => o.paymentStatus === "paid")), monthPending: sum(monthUnpaid), openPending: openOrders ? sum(openOrders) : null }
+        };
+        if (section === "orders") { body.ordersSinceMonthStart = monthOrders; body.openOrders = openOrders; body.unpaidThisMonth = monthUnpaid; }
+        return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: "Review data could not be loaded" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
     if (url.pathname === "/api/mysa/report" || url.pathname === "/api/mysa/ask" || url.pathname === "/api/mysa/orders" || url.pathname === "/api/mysa/memory" || url.pathname === "/api/mysa/try" || url.pathname === "/api/mysa/report-send") {
       const key = request.headers.get("x-mysa-key") || "";
       if (!env.MYSA_AGENT_KEY || key !== env.MYSA_AGENT_KEY) return new Response("Forbidden", { status: 403 });
