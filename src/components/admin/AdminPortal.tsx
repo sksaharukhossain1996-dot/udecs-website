@@ -34,7 +34,7 @@ const CLASSIC_TAB_LABEL: Record<string, string> = {
   whatsapp_automation: 'WhatsApp Hub', erp: 'ERP — Inventory & Finance', crm: 'CRM — Customers',
   hr: 'HR & Payroll', rfq: 'RFQ Inbox', b2b_quotation: 'B2B Quotation', stock_update: 'Stock Update',
   investors: 'Investors', service_leads: 'Service Leads', collaboration: 'Collaboration', gmail: 'Gmail',
-  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub',
+  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub', meeting_room: 'Meeting Room',
 };
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
@@ -70,7 +70,8 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminERP = React.lazy(() => import('../../business/AdminERP').then((m) => ({ default: (m as any).AdminERP }))),
   AdminCRM = React.lazy(() => import('../../business/AdminCRM').then((m) => ({ default: (m as any).AdminCRM }))),
   CustomerPortalTab = React.lazy(() => import('../../customer-stage/CustomerPortalTab').then((m) => ({ default: (m as any).CustomerPortalTab }))),
-  ServiceLeads = React.lazy(() => import('../../service-leads/ServiceLeads').then((m) => ({ default: (m as any).ServiceLeads })));
+  ServiceLeads = React.lazy(() => import('../../service-leads/ServiceLeads').then((m) => ({ default: (m as any).ServiceLeads }))),
+  MeetingRoom = React.lazy(() => import('./MeetingRoom').then((m) => ({ default: (m as any).MeetingRoom })));
 
 import {OwnerLoginFlow} from './OwnerLoginFlow';
 import { isManagementTabHidden } from '../../admin/managementTabs';
@@ -422,6 +423,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab==='erp' && <AdminERP/>}
             {currentTab === 'crm' && <AdminCRM />}
           {currentTab === 'hr' && <AdminHR />}
+          {showTab('meeting_room') && <MeetingRoom />}
           {showTab('collaboration') && <AdminCollaboration />}
           {currentTab === 'gmail' && <AdminGmailHub />}
           {currentTab === 'notifications' && <AdminNotifications />}
