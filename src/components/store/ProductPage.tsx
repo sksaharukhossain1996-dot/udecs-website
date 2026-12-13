@@ -1,5 +1,6 @@
 import {ORDER_WHATSAPP_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
 import React, { useMemo, useState } from 'react';
+import { publicCatalogEnabled, fetchPublicProduct } from '../../firebase/publicCatalog';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Product } from '../../types';
@@ -22,7 +23,19 @@ interface ProductPageProps {
   listingRoute?: boolean;
 }
 
-export const ProductPage: React.FC<ProductPageProps> = ({ product, reviewsVerified, onBuyNow, onClose, listingRoute }) => {
+export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, reviewsVerified, onBuyNow, onClose, listingRoute }) => {
+  // Worker catalog ke lean card me description/photos nahi hote - detail view par ek hi
+  // request se poora product le aate hain (Firestore read ke bina).
+  const [rich, setRich] = React.useState<Product | null>(null);
+  React.useEffect(() => {
+    setRich(null);
+    if (!publicCatalogEnabled() || !productProp?.id) return;
+    if ((productProp as any).description) return;
+    let alive = true;
+    fetchPublicProduct(productProp.id).then((full) => { if (alive) setRich(full); }).catch(() => {});
+    return () => { alive = false; };
+  }, [productProp?.id]);
+  const product = rich && rich.id === productProp?.id ? rich : productProp;
   const { addToCart, formatPrice } = useStore();
   const displayPrice = listingRoute ? (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(n) : formatPrice;
   const available = wholesaleAvailability(product);
