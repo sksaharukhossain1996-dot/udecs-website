@@ -5,7 +5,9 @@ import type {Product} from '../types';
 import {INDEX_COLLECTION,CHUNK_COUNT,INDEX_VERSION,matchesEntry} from '../../public/catalog-index-core.mjs';
 export type SearchEntry={id:string;name:string;nameBn:string;sku:string;category:string;hsn:string;supplier:string};
 export const CATALOG_PAGE_SIZE=24;
-const CACHE_MS=30*60*1000;
+// Firestore reads free quota se zyada ja rahe the: index cache 30 min se 6 ghante.
+// Naya product aane par INDEX_VERSION badalne se cache khud invalid ho jaata hai.
+const CACHE_MS=6*60*60*1000;
 function cacheGet<T>(key:string):T|null{try{const raw=localStorage.getItem(key);if(!raw)return null;const v=JSON.parse(raw);if(!v||typeof v.t!=='number'||Date.now()-v.t>CACHE_MS||v.t>Date.now()+60000||v.ver!==INDEX_VERSION)return null;return v.d as T;}catch{return null;}}
 function cachePut(key:string,d:unknown){try{localStorage.setItem(key,JSON.stringify({t:Date.now(),ver:INDEX_VERSION,d}));}catch{}}
 export async function readSearchIndex(useCache=false):Promise<SearchEntry[]>{
