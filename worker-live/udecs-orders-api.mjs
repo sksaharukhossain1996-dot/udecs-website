@@ -4139,12 +4139,33 @@ function mysaPending(snap) {
   return { total: open.length, pending: by("pending"), processing: by("processing"), packed: by("packed"), oldest };
 }
 
+// Boss rule: figures inflate na hon. Supplier-managed rows (stockManaged=false) ka local stock 0
+// hota hai par wo sellable hain, isliye low/out counts me unhe nahi ginte.
+async function mysaStockScan(env) {
+  try {
+    const fields = [{ fieldPath: "name" }, { fieldPath: "stock" }, { fieldPath: "sku" }, { fieldPath: "stockManaged" }];
+    let rows = [];
+    for (let offset = 0; offset < 3000; offset += 300) {
+      const page = await mysaRunQuery(env, { from: [{ collectionId: "products" }], select: { fields }, offset, limit: 300 });
+      rows = rows.concat(page);
+      if (page.length < 300) break;
+    }
+    if (!rows.length) return null;
+    const sellable = rows.filter((p) => p.data.stockManaged !== false);
+    const low = sellable.filter((p) => Number(p.data.stock) <= 5);
+    return { rows: low, lowCount: low.length, outCount: low.filter((p) => Number(p.data.stock) <= 0).length, scanned: rows.length };
+  } catch {
+    return null;
+  }
+}
+
 function mysaStock(snap) {
   if (!snap.lowStock) return null;
   const rows = snap.lowStock.map((p) => ({ name: mysaShort(p.data.name || p.id), stock: Number(p.data.stock) || 0, sku: String(p.data.sku || "") }));
   rows.sort((a, b) => a.stock - b.stock);
-  const low = Number.isFinite(snap.lowCount) ? snap.lowCount : rows.length;
-  const out = Number.isFinite(snap.outCount) ? snap.outCount : rows.filter((r) => r.stock <= 0).length;
+  const scan = snap.stockScan;
+  const low = scan ? scan.lowCount : (Number.isFinite(snap.lowCount) ? snap.lowCount : rows.length);
+  const out = scan ? scan.outCount : (Number.isFinite(snap.outCount) ? snap.outCount : rows.filter((r) => r.stock <= 0).length);
   const running = rows.filter((r) => r.stock > 0).slice(0, 5);
   return { low, out, runningLow: Math.max(0, low - out), running, total: snap.catalogCount };
 }
@@ -4423,19 +4444,22 @@ function mysaReportV2(snap) {
   lines.push(yOrders ? "Kal ki sale: " + yCount + " order, " + money(yCollected) + " collected" : "Kal ki sale: data read nahi hua");
   const todayPart = tOrders ? "Aaj: " + tCount + " naya order" : "Aaj: data read nahi hua";
   const openPart = openCount !== null ? " | Open: " + openCount + " (" + money(openPending) + " pending)" : "";
-  lines.push(todayPart + openPart);
-  lines.push(sales ? "Pending payment (is mahine): " + money(pendTotal) + " (" + pendCount + " order)" : "Pending payment: data read nahi hua");
-  // 1,447 of 1,529 products sit at stock 0 because supplier stock is not mirrored, so the raw
-  // out count is noise. Show it only when it is small enough to mean something.
-  const outPart = stock && Number(out) > 0 && Number(out) < 50 ? ", " + out + " out" : "";
+  lines.push(todayPart);
+  lines.push(openCount !== null ? "Saare open orders (paid chhod ke): " + openCount + ", " + money(openPending) + " pending" : "Saare open orders: data read nahi hua");
+  lines.push(sales ? "Is mahine ka unpaid (test orders chhod ke): " + money(pendTotal) + " (" + pendCount + " order)" : "Is mahine ka unpaid: data read nahi hua");
+  // Supplier-managed products sit at stock 0 but are sellable, so only genuinely unmanaged
+  // shelves are counted (mysaStockScan). Raw counts were 1,449 low / 1,447 out - pure noise.
+  const outPart = stock && Number(out) > 0 ? ", " + out + " out" : "";
   lines.push(stock ? "Kam stock: " + low + " low (1-5)" + outPart + (lowNames ? " - " + lowNames : "") : "Kam stock: data read nahi hua");
+  const testCount = Array.isArray(snap.orders) ? snap.orders.filter((o) => mysaIsTestOrder(o)).length : null;
+  if (testCount !== null && testCount > 0) lines.push("Test orders (revenue me nahi): " + testCount);
 
   const hasContent = Boolean(
     (yCount || 0) > 0 || (yCollected || 0) > 0 || (tCount || 0) > 0 ||
     (pendTotal || 0) > 0 || (low || 0) > 0 || (Number(out) > 0 && Number(out) < 50) ||
     sales === null || stock === null
   );
-  return { text: lines.slice(0, 5).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: openCount } };
+  return { text: lines.slice(0, 7).join("\n"), hasContent, facts: { yCount, yCollected, tCount, pendTotal, pendCount, low, out, openOrders: openCount, testOrders: testCount } };
 }
 
 async function mysaSendTemplate(env, to, name, lang, params) {
@@ -4475,6 +4499,7 @@ async function mysaReportRunInner(env, opts) {
     out.code = String((e && e.message) || e).slice(0, 120);
     return out;
   }
+  try { snap.stockScan = await mysaStockScan(env); } catch {}
   const rep = mysaReportV2(snap);
   out.text = rep.text;
   out.hasContent = rep.hasContent;
@@ -4784,20 +4809,41 @@ worker_default = {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
       try {
         const snap = await mysaSnapshot(env);
+        try { snap.stockScan = await mysaStockScan(env); } catch {}
         const section = url.searchParams.get("section") || "summary";
         const row = (o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: Number(o.data.totalAmount) || 0, customer: String(o.data.customerName || "").slice(0, 40), test: mysaIsTestOrder(o) });
-        const monthOrders = (snap.orders || []).map(row);
-        const openOrders = Array.isArray(snap.pending) ? snap.pending.map(row) : null;
-        const monthUnpaid = monthOrders.filter((o) => o.paymentStatus !== "paid");
         const sum = (a) => Math.round(a.reduce((n, o) => n + o.amount, 0) * 100) / 100;
+        const monthAll = (snap.orders || []).map(row);
+        const openAll = Array.isArray(snap.pending) ? snap.pending.map(row) : null;
+        // Boss rule: test orders revenue/pending me count na hon. Cancelled orders bhi nahi.
+        const monthReal = monthAll.filter((o) => !o.test && o.orderStatus !== "cancelled");
+        const monthTest = monthAll.filter((o) => o.test);
+        const openReal = openAll ? openAll.filter((o) => !o.test && o.orderStatus !== "cancelled") : null;
+        const monthUnpaidReal = monthReal.filter((o) => o.paymentStatus !== "paid");
+        const scan = snap.stockScan || null;
         const body = {
           ok: true,
           generatedAt: new Date().toISOString(),
           monthStart: new Date(snap.monthStart).toISOString(),
-          counts: { monthOrders: monthOrders.length, openOrders: openOrders ? openOrders.length : null, lowStock: snap.lowCount ?? null, outOfStock: snap.outCount ?? null, catalog: snap.catalogCount ?? null },
-          money: { monthRecorded: sum(monthOrders), monthCollected: sum(monthOrders.filter((o) => o.paymentStatus === "paid")), monthPending: sum(monthUnpaid), openPending: openOrders ? sum(openOrders) : null }
+          counts: {
+            monthOrdersReal: monthReal.length,
+            monthOrdersTest: monthTest.length,
+            openOrdersReal: openReal ? openReal.length : null,
+            lowStockReal: scan ? scan.lowCount : (snap.lowCount ?? null),
+            outOfStockReal: scan ? scan.outCount : (snap.outCount ?? null),
+            stockScanComplete: Boolean(scan),
+            catalog: snap.catalogCount ?? null
+          },
+          money: {
+            monthRecorded: sum(monthReal),
+            monthCollected: sum(monthReal.filter((o) => o.paymentStatus === "paid")),
+            monthUnpaidThisMonth: sum(monthUnpaidReal),
+            openOrdersPending: openReal ? sum(openReal) : null,
+            testOrdersExcluded: sum(monthTest)
+          }
         };
-        if (section === "orders") { body.ordersSinceMonthStart = monthOrders; body.openOrders = openOrders; body.unpaidThisMonth = monthUnpaid; }
+        if (section === "orders") { body.ordersSinceMonthStart = monthReal; body.testOrders = monthTest; body.openOrders = openReal; body.monthUnpaidThisMonth = monthUnpaidReal; }
+        if (section === "report") { const rep = mysaReportV2(snap); body.reportText = rep.text; body.reportHasContent = rep.hasContent; body.reportFacts = rep.facts; }
         return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
       } catch {
         return new Response(JSON.stringify({ ok: false, error: "Review data could not be loaded" }), { status: 500, headers: { "Content-Type": "application/json" } });
