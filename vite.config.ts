@@ -13,6 +13,7 @@ export default defineConfig(() => {
           main: path.resolve(import.meta.dirname, 'index.html'),
           b2b: path.resolve(import.meta.dirname, 'b2b.html'),
           customerApp: path.resolve(import.meta.dirname, 'customer-app.html'),
+          shopNow: path.resolve(import.meta.dirname, 'shop-now.html'),
           staff: path.resolve(import.meta.dirname, 'staff.html'),
           admin: path.resolve(import.meta.dirname, 'admin-app.html'),
         },

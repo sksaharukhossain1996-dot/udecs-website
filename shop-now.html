@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0F1913" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Shop Now | UDECS STORE</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://udecs.store/shop-now.html" />
+    <meta property="og:url" content="https://udecs.store/shop-now.html" />
+    <meta name="description" content="Shop Now at UDECS STORE — every kitchen, home, sports and tools product on one page, each linking to its own product page. GST bill with every order, COD on eligible orders, 7-day returns on unused retail items." />
+    <meta property="og:title" content="Shop Now | UDECS STORE" />
+    <meta property="og:site_name" content="UDECS STORE" />
+    <meta name="application-name" content="UDECS STORE" />
+    <meta name="apple-mobile-web-app-title" content="UDECS STORE" />
+    <meta property="og:description" content="Shop every product in UDECS STORE. Kitchen, home, sports and tools — each product opens its own page." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#EEF0E7] text-[#1D231C] font-sans antialiased selection:bg-[#CC9A2E]/30 selection:text-[#182620]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+    /* Deploy ke waqt naya HTML purane JS ko maang sakta hai - us beech page khaali
+       na dikhe: 6 second baad khud reload, do koshishon tak, phir Retry button. */
+    (function () {
+      var tries = 0;
+      function note(msg, retry) {
+        var d = document.getElementById('udecs-boot-note');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'udecs-boot-note';
+          d.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;color:#17385b;background:#f7f9fc;z-index:9999;padding:24px;text-align:center';
+          document.body.appendChild(d);
+        }
+        d.textContent = msg;
+        if (retry) {
+          var b = document.createElement('button');
+          b.textContent = 'Reload';
+          b.style.cssText = 'padding:10px 22px;border-radius:8px;border:0;background:#17385b;color:#fff;font:700 14px system-ui,sans-serif';
+          b.onclick = function () { location.reload(); };
+          d.appendChild(b);
+        }
+      }
+      function check() {
+        var root = document.getElementById('root');
+        if (root && root.childElementCount > 0) { var n = document.getElementById('udecs-boot-note'); if (n) n.remove(); return; }
+        tries++;
+        if (tries <= 2) { note('UDECS update ho raha hai, page khud reload ho raha hai...', false); setTimeout(function () { location.reload(); }, 1200); }
+        else { note('Page load nahi hua. Internet check karke Reload dabayein.', true); }
+      }
+      setTimeout(check, 6000);
+      var watch = setInterval(check, 5000);
+      setTimeout(function () { clearInterval(watch); }, 90000);
+    })();
+  </script>
+  </body>
+</html>

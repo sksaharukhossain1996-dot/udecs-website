@@ -102,7 +102,8 @@ export const PvHero: React.FC = () => {
               <h1>{s.title}</h1>
               <p>{s.body}</p>
               <div className="pv-hero-ctas">
-                <a className="pv-hero-cta" href="#products">{s.cta}</a>
+                <a className="pv-hero-cta" href="/customer-app.html">Shop Now</a>
+                <a className="pv-hero-cta ghost" href="#products">{s.cta}</a>
                 <a className="pv-hero-cta ghost" href="#categories">Browse Categories</a>
               </div>
               <div className="pv-ship-strip" role="list" aria-label="Shipping and billing">

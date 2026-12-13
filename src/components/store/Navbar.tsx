@@ -67,17 +67,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [mobileMenuOpen]);
 
   type MenuItem = { label: string; href?: string; action?: () => void; external?: boolean };
+  // In-page anchors only work on the storefront home; other pages (Shop Now,
+  // product pages) send the same links back to the home page section.
+  const onHome = typeof window !== 'undefined' && (window.location.pathname === '/' || window.location.pathname === '/index.html');
+  const homeLink = (hash: string) => (onHome ? hash : `/${hash}`);
   const menuGroups: { title: string; items: MenuItem[] }[] = [
     {
       title: t('menuShop'),
       items: [
         { label: t('menuHome'), href: '/' },
-        { label: t('kitchenNav'), href: '#products?category=kitchen' },
-        { label: t('sportsNav'), href: '#products?category=sports' },
-        { label: t('wholesaleNav'), href: '#products?category=b2b' },
-        { label: t('industrialNav'), href: '#products?category=industrial' },
-        { label: t('menuCatalog'), href: '#products' },
-        { label: t('menuPallets'), href: '#wholesale' },
+        { label: 'Shop Now', href: '/customer-app.html' },
+        { label: t('kitchenNav'), href: homeLink('#products?category=kitchen') },
+        { label: t('sportsNav'), href: homeLink('#products?category=sports') },
+        { label: t('wholesaleNav'), href: homeLink('#products?category=b2b') },
+        { label: t('industrialNav'), href: homeLink('#products?category=industrial') },
+        { label: t('menuCatalog'), href: homeLink('#products') },
+        { label: t('menuPallets'), href: homeLink('#wholesale') },
       ],
     },
     {
@@ -157,51 +162,57 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
           {/* Logo with User's Transparent Logo Emblem */}
           <div className="flex items-center gap-3">
-            <a href="#top" className="flex items-center gap-2 group">
+            <a href={onHome ? '#top' : '/'} className="flex items-center gap-2 group">
               <BrandLogo size="md" />
             </a>
           </div>
 
           {/* Desktop Nav */}
-          <nav className="store-desktop-nav hidden xl:flex items-center gap-1.5 text-[12px] font-medium text-[#565F52]">
+          {/* Desktop Nav: only where there is room for every link on one line. */}
+          <nav className="store-desktop-nav hidden min-[1700px]:flex items-center gap-3 text-[12px] font-medium text-[#565F52]">
             <a
-              href="#products?category=kitchen"
-              className="hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
+              href={homeLink('#products?category=kitchen')}
+              className="whitespace-nowrap hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
             >
               {t('kitchenNav')}
             </a>
             <a
-              href="#products?category=sports"
-              className="hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
+              href={homeLink('#products?category=sports')}
+              className="whitespace-nowrap hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
             >
               {t('sportsNav')}
             </a>
             <a
-              href="#products?category=b2b"
-              className="hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors flex items-center gap-1 text-[#3C6656] font-semibold"
+              href={homeLink('#products?category=b2b')}
+              className="whitespace-nowrap hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors flex items-center gap-1 text-[#3C6656] font-semibold"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#A87C1F]"></span>
               {t('wholesaleNav')}
             </a>
             <a
-              href="#products?category=industrial"
-              className="hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
+              href={homeLink('#products?category=industrial')}
+              className="whitespace-nowrap hover:text-[#0F1913] hover:border-b-2 hover:border-[#CC9A2E] py-1 transition-colors"
             >
               {t('industrialNav')}
             </a>
-            <a href="/?customer-portal=1" className="hover:text-[#0F1913] py-1 whitespace-nowrap text-xs font-semibold">{t('myOrders')}</a>
-            <button onClick={onOpenCart} className="hover:text-[#0F1913] py-1 whitespace-nowrap text-xs font-semibold">{t('myCart')}</button>
-            <button
-              onClick={onOpenTracking}
-              className="hover:text-[#0F1913] py-1 transition-colors flex items-center gap-1.5 text-xs bg-[#FBFAF5] border border-[#CBCFB9] px-2.5 py-1 rounded hover:border-[#9CA48A]"
-            >
-              <Truck className="w-3.5 h-3.5 text-[#A87C1F]" />
-              <span>{t('trackNav')}</span>
-            </button>
+            <a href="/?customer-portal=1" className="whitespace-nowrap hover:text-[#0F1913] py-1 text-xs font-semibold">{t('myOrders')}</a>
           </nav>
 
           {/* Header Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Cart — always reachable, the nav hides below 2xl */}
+            <button
+              onClick={onOpenCart}
+              aria-label={`Open cart, ${cartCount} items`}
+              className="relative p-2 text-[#182620] hover:bg-[#E4E8D9] rounded transition-colors"
+              title="My cart"
+            >
+              <ShoppingBag className="w-4.5 h-4.5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#E8730A] text-white text-[10px] font-bold flex items-center justify-center">{cartCount}</span>
+              )}
+            </button>
+
             {/* Search Trigger */}
             <button
               onClick={onOpenSearch}
@@ -243,6 +254,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               ))}
             </select>
 
+
+            {/* Shop Now — opens the UDECS for You shopping app */}
+            <a
+              href="/customer-app.html"
+              className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold bg-[#E8730A] hover:bg-[#C55E06] text-white px-3 py-1.5 rounded transition-all shadow-xs"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>Shop Now</span>
+            </a>
 
             {/* Customer Login / Sign up (management access lives in the footer) */}
             <a

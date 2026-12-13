@@ -34,6 +34,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenTracking, onOpenVoice }) => {
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-3.5 mb-10">
               <a
+                href="/customer-app.html"
+                className="inline-flex items-center gap-2 bg-[#E8730A] hover:bg-[#C55E06] text-white px-6 py-3.5 rounded text-sm font-semibold transition-all shadow-sm hover:translate-y-[-1px] active:scale-[0.98]"
+              >
+                <span>Shop Now</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <a
                 href="#products"
                 className="inline-flex items-center gap-2 bg-[#0F1913] hover:bg-[#182620] text-white px-6 py-3.5 rounded text-sm font-semibold transition-all shadow-sm hover:translate-y-[-1px] active:scale-[0.98]"
               >

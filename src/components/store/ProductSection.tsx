@@ -95,7 +95,8 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
           </div>
 
           {/* Quick Search inside Section */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            <a href="/shop-now.html" className="text-xs font-semibold text-[#A87C1F] underline whitespace-nowrap">See all products</a>
             <input
               type="text"
               placeholder={t('searchPlaceholder')}

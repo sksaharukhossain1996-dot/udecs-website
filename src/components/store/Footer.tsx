@@ -21,6 +21,9 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) => {
   const { company, siteContent, language } = useStore();
+  // Section anchors live on the storefront home; other pages send them there.
+  const onHome = typeof window !== 'undefined' && (window.location.pathname === '/' || window.location.pathname === '/index.html');
+  const link = (hash: string) => (onHome ? hash : `/${hash}`);
 
   return (
     <>
@@ -106,24 +109,26 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
               Catalogs & Sourcing
             </h4>
             <ul className="space-y-2 text-xs">
+              <li><a href="/shop-now.html" className="hover:text-white font-semibold">Shop Now — all products</a></li>
+              <li><a href="/customer-app.html" className="hover:text-white">UDECS for You shopping app</a></li>
               <li><a href="/?customer-portal" className="hover:text-white">Customer sign up / log in</a></li>
               <li>
-                <a href="#products?category=kitchen" className="hover:text-white transition-colors">
+                <a href={link('#products?category=kitchen')} className="hover:text-white transition-colors">
                   Kitchenware & Home Cookware
                 </a>
               </li>
               <li>
-                <a href="#products?category=sports" className="hover:text-white transition-colors">
+                <a href={link('#products?category=sports')} className="hover:text-white transition-colors">
                   Sports, Weights & Fitness Gear
                 </a>
               </li>
               <li>
-                <a href="#wholesale" className="hover:text-[#CC9A2E] text-[#CC9A2E] font-medium transition-colors flex items-center gap-1">
+                <a href={link('#wholesale')} className="hover:text-[#CC9A2E] text-[#CC9A2E] font-medium transition-colors flex items-center gap-1">
                   <span>Wholesale B2B Cartons & Pallets</span>
                 </a>
               </li>
               <li>
-                <a href="#products?category=industrial" className="hover:text-white transition-colors">
+                <a href={link('#products?category=industrial')} className="hover:text-white transition-colors">
                   Industrial Tools & Maintenance
                 </a>
               </li>

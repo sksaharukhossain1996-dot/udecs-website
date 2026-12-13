@@ -32,10 +32,13 @@ import { LiveVoiceModal } from './components/common/LiveVoiceModal';
 import { Product, Order } from './types';
 import { productPath, routeProductId, legacyProduct } from './lib/productSeo.mjs';
 import { ProductRoute } from './components/store/ProductRoute';
+import { ProductAdBand } from './components/store/ProductAdBand';
+import { ShopNowPage } from './components/store/ShopNowPage';
 
 const StoreContent: React.FC = () => {
   const productRouteId = routeProductId(window.location.pathname);
   const isB2bPage = typeof window !== 'undefined' && window.location.pathname === '/b2b.html';
+  const isShopNowPage = typeof window !== 'undefined' && window.location.pathname === '/shop-now.html';
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isTrackingOpen, setIsTrackingOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -107,7 +110,7 @@ const StoreContent: React.FC = () => {
 
       {/* Main Storefront Body */}
       <main className="flex-1">
-        {productRouteId ? <ProductRoute id={productRouteId} onBuyNow={(product, qty) => handleQuickCheckout(product, qty, false)} /> : <>
+        {isShopNowPage ? <ShopNowPage /> : productRouteId ? <ProductRoute id={productRouteId} onBuyNow={(product, qty) => handleQuickCheckout(product, qty, false)} /> : <>
         {/* Premium preview (?premium=1): the hero slides instead of sitting still */}
         {!isB2bPage && document.documentElement.classList.contains('premium-store') && <PvHero/>}
         {/* Architectural Hero */}
@@ -125,6 +128,9 @@ const StoreContent: React.FC = () => {
             el?.scrollIntoView({ behavior: 'smooth' });
           }}
         />}
+
+        {/* Advertisement band: every product in the catalog, each ad opens its own product page */}
+        {!isB2bPage && <ProductAdBand />}
 
         {/* Product Catalog Section */}
         <ProductSection
