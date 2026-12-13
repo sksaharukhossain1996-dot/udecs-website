@@ -4492,7 +4492,11 @@ async function mysaReportRunInner(env, opts) {
       used = Number(await env.MYSA_KV.get("rep:tplMonth:" + month) || 0);
     }
   } catch {}
-  const cap = Number(env.MYSA_REPORT_TPL_CAP || 31);
+  // Boss approved a Rs 10/month WhatsApp budget (main, 13 Dec 07:12). Free-form inside the 24h
+  // window costs nothing, so the template fallback is deliberately small: 6 sends a month keeps
+  // this report well inside that budget and leaves the rest for catalogue auto-replies. Raise it
+  // only with MYSA_REPORT_TPL_CAP and a matching budget.
+  const cap = Number(env.MYSA_REPORT_TPL_CAP || 6);
   if (sentDay === day) { out.path = "skip-template-already-today"; return out; }
   if (used >= cap) { out.path = "skip-template-monthly-cap"; out.code = "cap:" + cap; return out; }
 
