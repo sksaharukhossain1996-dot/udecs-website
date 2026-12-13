@@ -152,7 +152,7 @@ export const HomeProductGrid: React.FC<HomeProductGridProps> = ({ onOpenProduct,
           </div>
           <a
             href="/shop-now.html"
-            className="inline-flex items-center gap-1.5 text-[12.5px] font-bold sm:text-[14.5px]"
+            className="ml-auto inline-flex items-center gap-1.5 text-[12.5px] font-bold sm:text-[14.5px]"
             style={{ color: ORANGE_TEXT }}
           >
             View all products <ArrowRight className="h-4 w-4" />
