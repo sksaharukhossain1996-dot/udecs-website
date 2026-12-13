@@ -281,12 +281,12 @@ html.premium-store body .visual-store footer .store-footer-contact a:hover{text-
   html.premium-store .visual-store .pv-claimbar{flex-direction:column;align-items:center;gap:3px;padding:7px 10px}
   html.premium-store body .visual-store footer{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px)) !important}
   html.premium-store body .visual-store .mysa-root :is(.launcher,.wa-support){
-    left:auto !important;right:max(10px,env(safe-area-inset-right,0px)) !important;top:auto !important;
+    left:max(10px,env(safe-area-inset-left,0px)) !important;right:auto !important;top:auto !important;
     width:44px;height:44px;min-width:44px;min-height:44px;padding:0;gap:0;justify-content:center;
     font-size:0;line-height:0;text-indent:0;box-shadow:0 4px 12px #12233f26;
   }
   html.premium-store body .visual-store .mysa-root .launcher{bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;background:var(--store-gloss);border-color:var(--store-orange)}
-  html.premium-store body .visual-store .mysa-root .wa-support{bottom:calc(60px + env(safe-area-inset-bottom,0px)) !important;background:var(--store-gloss);border:1px solid #ffffff52}
+  html.premium-store body .visual-store .mysa-root .wa-support{bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important;background:var(--store-gloss);border:1px solid #ffffff52}
   html.premium-store body .visual-store .mysa-root .launcher img{width:30px;height:30px;padding:0;flex:none}
   html.premium-store .visual-store .mysa-root .wa-support span{display:none}
 }
