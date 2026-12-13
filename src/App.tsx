@@ -33,6 +33,7 @@ import { Product, Order } from './types';
 import { productPath, routeProductId, legacyProduct } from './lib/productSeo.mjs';
 import { ProductRoute } from './components/store/ProductRoute';
 import { ProductAdBand } from './components/store/ProductAdBand';
+import { HomeProductGrid } from './components/store/HomeProductGrid';
 import { ShopNowPage } from './components/store/ShopNowPage';
 
 const StoreContent: React.FC = () => {
@@ -113,12 +114,23 @@ const StoreContent: React.FC = () => {
         {isShopNowPage ? <ShopNowPage /> : productRouteId ? <ProductRoute id={productRouteId} onBuyNow={(product, qty) => handleQuickCheckout(product, qty, false)} /> : <>
         {/* Premium preview (?premium=1): the hero slides instead of sitting still */}
         {!isB2bPage && document.documentElement.classList.contains('premium-store') && <PvHero/>}
+        {/* Home product listing: premium store me hero ke turant baad, taaki products pehli screen par dikhein */}
+        {!isB2bPage && document.documentElement.classList.contains('premium-store') && <HomeProductGrid
+          onOpenProduct={(prod) => setSelectedProductModal(prod)}
+          onBuy={(prod) => handleQuickCheckout(prod, 1, false)}
+        />}
         {/* Architectural Hero */}
         {!isB2bPage && <Hero
           onOpenTracking={() => window.location.assign('/track.html')}
           onOpenVoice={() => setIsVoiceOpen(true)}
         />}
         {isB2bPage && <section className="store-b2b-hero p-6 sm:p-12 bg-[#101e34] text-white"><div className="max-w-[1240px] mx-auto"><a href="/" className="text-sm underline">Retail storefront</a><h1 className="text-3xl sm:text-5xl font-black mt-5">UDECS B2B Wholesale</h1><p className="mt-4 max-w-2xl">Wholesale products and quotations for shops, resellers and business buyers. Minimum 100 pieces per product, rounded up to full cartons. GST extra; shipping and availability confirmed before payment.</p><a href="#wholesale" className="inline-block mt-5 rounded-lg bg-[#CC9A2E] text-[#0F1913] px-5 py-3 font-bold">Request a quotation</a></div></section>}
+
+        {/* Home product listing (non-premium layout): hero ke baad */}
+        {!isB2bPage && !document.documentElement.classList.contains('premium-store') && <HomeProductGrid
+          onOpenProduct={(prod) => setSelectedProductModal(prod)}
+          onBuy={(prod) => handleQuickCheckout(prod, 1, false)}
+        />}
 
         {/* Category Mosaic */}
         {!isB2bPage && <CategoryMosaic
