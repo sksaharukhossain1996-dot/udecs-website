@@ -3,6 +3,8 @@ import { auth, db } from '../../firebase/config';
 import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/firestore';
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
+import { AccountForm, emptyAccountDraft, type AccountDraft } from './AccountForm';
+import { UltraToast } from './ultra-form/UltraForm';
 
 // Boss 6:09 PM Round 4: Bank/Accounts module - manual entry only, koi bank API nahi.
 // Accounts + transactions list, balance = opening + credits - debits. Writes sirf worker se.
@@ -110,13 +112,24 @@ export function AdminAccounts() {
     return d as any;
   }
 
-  async function saveAccount() {
-    if (!accountForm) return;
+  async function saveAccount(draft: AccountDraft) {
     setMsg(''); setSaveBusy(true);
     try {
-      const id = accountForm.id || ('ACC-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6));
-      await ownerPost('/api/owner/account-save', { ...accountForm, id, openingBalance: Number(accountForm.openingBalance || 0) });
-      setMsg('Account saved and confirmed on the server.');
+      const id = draft.id || ('ACC-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6));
+      await ownerPost('/api/owner/account-save', {
+        id,
+        name: draft.name,
+        holder: draft.holder,
+        accountNumber: draft.accountNumber,
+        type: draft.type,
+        ifsc: draft.ifsc,
+        branch: draft.branch,
+        openingBalance: Number(draft.openingBalance || 0),
+        note: draft.note,
+        active: draft.active !== false,
+        openingDate: draft.openingDate || '',
+      });
+      setMsg(draft.id ? 'Account updated - server par save ho gaya.' : 'Account saved - server par confirm ho gaya.');
       setAccountForm(null);
       await load();
     } catch (e: any) { setMsg(String(e?.message || e)); } finally { setSaveBusy(false); }
@@ -195,6 +208,7 @@ export function AdminAccounts() {
 
       {error && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '10px 12px', borderRadius: 8, fontSize: 13, marginBottom: 10 }}>{error}</div>}
       {msg && <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', padding: '10px 12px', borderRadius: 8, fontSize: 13, marginBottom: 10 }}>{msg}</div>}
+      {msg && !/fail|could not|error|expired|required|denied|nahi/i.test(msg) ? <UltraToast key={msg} message={msg} /> : null}
 
       {view === 'accounts' && (
         <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0' }}>
@@ -212,7 +226,7 @@ export function AdminAccounts() {
                   <td style={td}>{money(a.openingBalance)}</td>
                   <td style={{ ...td, fontWeight: 600 }}>{money(balances[a.id])}</td>
                   <td style={td}>
-                    <button type="button" onClick={() => { setMsg(''); setAccountForm({ ...emptyAccount(), ...a, openingBalance: a.openingBalance == null ? '' : String(a.openingBalance), active: a.active !== false }); }} style={{ ...btn, padding: '5px 9px', fontSize: 12, marginRight: 6 }}>Edit</button>
+                    <button type="button" onClick={() => { setMsg(''); setAccountForm({ ...emptyAccount(), ...a, openingBalance: a.openingBalance == null ? '' : String(a.openingBalance), openingDate: String((a as any).openingDate || new Date().toISOString().slice(0, 10)), active: a.active !== false }); }} style={{ ...btn, padding: '5px 9px', fontSize: 12, marginRight: 6 }}>Edit</button>
                     <button type="button" onClick={() => { setMsg(''); setDelAccount(a); }} style={{ ...btn, padding: '5px 9px', fontSize: 12, color: '#b91c1c', border: '1px solid #fecaca' }}>Delete</button>
                   </td>
                 </tr>
@@ -261,26 +275,14 @@ export function AdminAccounts() {
       )}
 
       {accountForm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 20, overflowY: 'auto', zIndex: 60 }}>
-          <div style={{ background: '#fff', borderRadius: 12, padding: 18, width: '100%', maxWidth: 620 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: 16 }}>{accountForm.id ? 'Edit account' : 'Add account'}</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ gridColumn: '1 / -1' }}><label style={label}>Bank / account name *</label><input style={input} value={accountForm.name} onChange={(e) => setAccountForm({ ...accountForm, name: e.target.value })} placeholder="e.g. HDFC Current" /></div>
-              <div><label style={label}>Account holder</label><input style={input} value={accountForm.holder} onChange={(e) => setAccountForm({ ...accountForm, holder: e.target.value })} /></div>
-              <div><label style={label}>Account number</label><input style={input} value={accountForm.accountNumber} onChange={(e) => setAccountForm({ ...accountForm, accountNumber: e.target.value })} /></div>
-              <div><label style={label}>Type</label><select style={input} value={accountForm.type} onChange={(e) => setAccountForm({ ...accountForm, type: e.target.value })}>{ACCOUNT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
-              <div><label style={label}>Opening balance (Rs)</label><input style={input} value={accountForm.openingBalance} onChange={(e) => setAccountForm({ ...accountForm, openingBalance: e.target.value })} /></div>
-              <div><label style={label}>IFSC</label><input style={input} value={accountForm.ifsc} onChange={(e) => setAccountForm({ ...accountForm, ifsc: e.target.value })} /></div>
-              <div><label style={label}>Branch</label><input style={input} value={accountForm.branch} onChange={(e) => setAccountForm({ ...accountForm, branch: e.target.value })} /></div>
-              <div style={{ gridColumn: '1 / -1' }}><label style={label}>Note</label><input style={input} value={accountForm.note} onChange={(e) => setAccountForm({ ...accountForm, note: e.target.value })} /></div>
-              <div style={{ gridColumn: '1 / -1' }}><label style={{ ...label, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={accountForm.active !== false} onChange={(e) => setAccountForm({ ...accountForm, active: e.target.checked })} /> Active account</label></div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
-              <button type="button" onClick={() => setAccountForm(null)} style={btn}>Cancel</button>
-              <button type="button" disabled={saveBusy} onClick={() => void saveAccount()} style={btnPri}>{saveBusy ? 'Saving...' : 'Save account'}</button>
-            </div>
-          </div>
-        </div>
+        <AccountForm
+          initial={{ ...emptyAccountDraft(), ...accountForm }}
+          existing={accounts.map((a) => ({ id: a.id, name: a.name, accountNumber: a.accountNumber, ifsc: a.ifsc }))}
+          saving={saveBusy}
+          saveError={msg && /fail|could not|error|expired|required|denied/i.test(msg) ? msg : ''}
+          onClose={() => setAccountForm(null)}
+          onSubmit={(draft) => void saveAccount(draft)}
+        />
       )}
 
       {txnForm && (
