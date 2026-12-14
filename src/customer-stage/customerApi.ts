@@ -27,7 +27,7 @@ export async function customerWrite<T>(path:string,body:unknown):Promise<T|null>
     if(mode==='unknown')return null;
     throw new Error('Could not reach the server. Check your internet and try again.');
   }
-  if(res.status===404||res.status===501){mode='direct';return null;}
+  if(res.status===404||res.status===501||res.status===503){mode='direct';return null;}
   const data:any=await res.json().catch(()=>null);
   if(!res.ok){
     if(res.status===403&&mode==='unknown')return null;
