@@ -15,7 +15,8 @@ export function CustomerAccountExtras({c,uid,onSaved}:{c:CustomerContact|null;ui
  const savePrefs=async()=>{if(!c)return;setBusy(true);setMsg('');try{const s=await saveCustomerContact(c.name,c.phone,c.gender,c.address,ex);onSaved({...c,...s,extra:ex});setMsg('Saved.');}catch(e){setMsg(e instanceof Error?e.message:'Could not save. Try again.');}finally{setBusy(false)}};
  const download=()=>{if(!c)return;const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),profile:{name:c.name,phone:c.phone,email:c.email,gender:c.gender,address:c.address,...c.extra},wishlist:wish},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='udecs-my-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
  const del=async()=>{const u=customerAuth.currentUser;if(!u||u.uid!==uid||confirm!=='DELETE')return;setBusy(true);setMsg('');
-  try{const viaWorker=await customerWrite('/api/customer/account-delete',{});
+  try{try{await u.reload();await u.getIdToken(true);}catch{}
+   const viaWorker=await customerWrite('/api/customer/account-delete',{});
    if(!viaWorker){try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
    await deleteDoc(doc(customerDb,'customers',uid));}
    try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{}
@@ -41,6 +42,6 @@ export function CustomerAccountExtras({c,uid,onSaved}:{c:CustomerContact|null;ui
   <p className="udash-muted">{EXTRA_LIVE?'Download a copy of your saved details, or delete your account. Past orders are kept as business records (GST and legal), but your profile, addresses and wishlist are removed.':'Download a copy of your saved details as a file.'}</p>
   <div className="udash-row"><button type="button" className="udash-btn udash-ghost2" disabled={!c} onClick={download}>Download my data</button>{EXTRA_LIVE&&<button type="button" className="udash-btn udash-danger" onClick={()=>setOpen(o=>!o)}>Delete my account</button>}</div>
   {open&&<div className="udash-confirm"><label>Type DELETE to confirm<input value={confirm} onChange={e=>setConfirm(e.target.value)} autoComplete="off"/></label><button type="button" className="udash-btn udash-danger" disabled={busy||confirm!=='DELETE'||!EXTRA_LIVE} onClick={()=>void del()}>Delete everything now</button>{!EXTRA_LIVE&&<p className="udash-muted">Preview only: account deletion switches on when UDECS enables it.</p>}</div>}
-  {!open&&msg&&<p role="status" className="udash-muted">{msg}</p>}</section>
+  {msg&&<p role="status" className="udash-muted">{msg}</p>}</section>
  </>;
 }

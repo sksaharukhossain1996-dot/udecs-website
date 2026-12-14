@@ -11,7 +11,7 @@ let mode:Mode='unknown';
 
 async function freshToken():Promise<string|null>{
   const u=customerAuth.currentUser;
-  if(!u||!u.emailVerified)return null;
+  if(!u)return null;
   try{return await u.getIdToken();}catch{return null;}
 }
 
