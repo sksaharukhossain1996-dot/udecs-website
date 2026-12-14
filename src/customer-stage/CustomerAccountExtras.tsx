@@ -17,8 +17,10 @@ export function CustomerAccountExtras({c,uid,onSaved}:{c:CustomerContact|null;ui
  const del=async()=>{const u=customerAuth.currentUser;if(!u||u.uid!==uid||confirm!=='DELETE')return;setBusy(true);setMsg('');
   try{try{await u.reload();await u.getIdToken(true);}catch{}
    const viaWorker=await customerWrite('/api/customer/account-delete',{});
+   const workerDeletedAuth=!!(viaWorker&&(viaWorker as any).authDeleted);
    if(!viaWorker){try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
    await deleteDoc(doc(customerDb,'customers',uid));}
+   if(workerDeletedAuth){try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{};await customerSignOut().catch(()=>{});setMsg('Your account is deleted. All your details and the sign-in itself are removed.');return;}
    try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{}
    try{await deleteUser(u);}catch(e:any){if(e?.code==='auth/requires-recent-login'){setMsg('Your saved details are deleted. To remove the sign-in itself, log in again and press delete once more.');setBusy(false);return;}throw e;}
    await customerSignOut().catch(()=>{});
