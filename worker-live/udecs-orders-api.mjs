@@ -849,6 +849,10 @@ function restDb(project, token, fetcher = fetch) {
       const row = (Array.isArray(out) ? out : [out])[0];
       return row && row.found ? document(row.found) : { id, exists: false, data: () => void 0 };
     },
+    async salesLeads(limit = 600) {
+      const out = await call(":runQuery", { structuredQuery: { from: [{ collectionId: "salesLeads" }], orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }], limit } });
+      return (Array.isArray(out) ? out : [out]).filter((x) => x.document).map((x) => ({ id: x.document.name.split("/").at(-1), ...document(x.document).data() })).filter((x) => !x.deleted);
+    },
     async serviceLeads(limit = 201) {
       const out = await call(":runQuery", { structuredQuery: { from: [{ collectionId: "serviceLeads" }], orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }], limit } });
       return (Array.isArray(out) ? out : [out]).filter((x) => x.document).map((x) => ({ id: x.document.name.split("/").at(-1), ...document(x.document).data() })).filter((x) => !x.deletedAt);
@@ -2401,7 +2405,7 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
     try {
       const token = request.headers.get("Authorization")?.match(/^Bearer (.+)$/)?.[1], user = await verify(token, env, fetcher);
       const path = new URL(request.url).pathname;
-      if (!["/api/orders/create", "/api/orders/mine", "/api/orders/recover", "/api/orders/cancel", "/api/orders/payment", "/api/orders/payment-status", "/api/orders/verification-product", "/api/orders/invoice-number", "/api/orders/pay-link", "/api/owner/order-archive", "/api/owner/service-leads", "/api/owner/service-leads/add", "/api/owner/service-leads/delete", "/api/owner/service-leads/status", "/api/owner/service-leads/publish", "/api/owner/stock-adjust", "/api/owner/product-patch", "/api/owner/customer-save", "/api/owner/customer-delete", "/api/owner/product-archive", "/api/owner/product-create", "/api/owner/order-update", "/api/owner/employee-save", "/api/owner/employee-delete", "/api/owner/expense-save", "/api/owner/expense-delete", "/api/owner/supplier-save", "/api/owner/supplier-delete", "/api/owner/account-save", "/api/owner/account-delete", "/api/owner/account-txn-save", "/api/owner/account-txn-delete", "/api/owner/product-history", "/api/owner/investor-save", "/api/owner/investor-archive", "/api/owner/contact-save", "/api/owner/contact-archive", "/api/owner/gst-draft-save", "/api/owner/gst-draft-archive", "/api/owner/site-content-save", "/api/owner/company-save", "/api/owner/audit-log-save", "/api/owner/followup-save", "/api/customer/profile-save", "/api/customer/shopping-save", "/api/customer/b2b-save", "/api/customer/b2b-close", "/api/customer/account-delete"].includes(path)) return reply(404, { error: "Not found" });
+      if (!["/api/orders/create", "/api/orders/mine", "/api/orders/recover", "/api/orders/cancel", "/api/orders/payment", "/api/orders/payment-status", "/api/orders/verification-product", "/api/orders/invoice-number", "/api/orders/pay-link", "/api/owner/order-archive", "/api/owner/service-leads", "/api/owner/service-leads/add", "/api/owner/service-leads/delete", "/api/owner/service-leads/status", "/api/owner/service-leads/publish", "/api/owner/stock-adjust", "/api/owner/product-patch", "/api/owner/customer-save", "/api/owner/customer-delete", "/api/owner/product-archive", "/api/owner/product-create", "/api/owner/order-update", "/api/owner/employee-save", "/api/owner/employee-delete", "/api/owner/expense-save", "/api/owner/expense-delete", "/api/owner/supplier-save", "/api/owner/supplier-delete", "/api/owner/account-save", "/api/owner/account-delete", "/api/owner/leads", "/api/owner/leads-save", "/api/owner/leads-delete", "/api/owner/account-txn-save", "/api/owner/account-txn-delete", "/api/owner/product-history", "/api/owner/investor-save", "/api/owner/investor-archive", "/api/owner/contact-save", "/api/owner/contact-archive", "/api/owner/gst-draft-save", "/api/owner/gst-draft-archive", "/api/owner/site-content-save", "/api/owner/company-save", "/api/owner/audit-log-save", "/api/owner/followup-save", "/api/customer/profile-save", "/api/customer/shopping-save", "/api/customer/b2b-save", "/api/customer/b2b-close", "/api/customer/account-delete"].includes(path)) return reply(404, { error: "Not found" });
       const rate = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(user.uid));
       const allowed = await rate.fetch("https://limit/consume", { method: "POST" });
       if (!allowed.ok) return reply(429, { error: "Too many requests. Wait before retrying." });
@@ -3022,7 +3026,7 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
           const aname = String(abody && abody.name || "").trim().slice(0, 120);
           if (aname.length < 2) return reply(400, { error: "Enter the bank / account name." });
           const aopen = Number(abody && abody.openingBalance || 0);
-          arecord = { name: aname, holder: String(abody && abody.holder || "").trim().slice(0, 120), accountNumber: String(abody && abody.accountNumber || "").replace(/\s+/g, "").slice(0, 34), type: String(abody && abody.type || "Current").trim().slice(0, 20), ifsc: String(abody && abody.ifsc || "").trim().toUpperCase().slice(0, 15), branch: String(abody && abody.branch || "").trim().slice(0, 80), openingBalance: Number.isFinite(aopen) ? aopen : 0, note: String(abody && abody.note || "").trim().slice(0, 300), active: !(abody && abody.active === false), updatedAt: anow, updatedBy: user.uid };
+          arecord = { name: aname, holder: String(abody && abody.holder || "").trim().slice(0, 120), accountNumber: String(abody && abody.accountNumber || "").replace(/\s+/g, "").slice(0, 34), type: String(abody && abody.type || "Current").trim().slice(0, 20), ifsc: String(abody && abody.ifsc || "").trim().toUpperCase().slice(0, 15), branch: String(abody && abody.branch || "").trim().slice(0, 80), openingBalance: Number.isFinite(aopen) ? aopen : 0, openingDate: /^\d{4}-\d{2}-\d{2}$/.test(String(abody && abody.openingDate || "")) ? String(abody.openingDate) : "", note: String(abody && abody.note || "").trim().slice(0, 300), active: !(abody && abody.active === false), updatedAt: anow, updatedBy: user.uid };
         }
         try {
           await db.runTransaction(async (tx) => {
@@ -3041,6 +3045,77 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
         }
         const aback = await aref.get().catch(() => null);
         return reply(200, { ok: true, id: aid, record: aback && aback.exists ? aback.data() : arecord });
+      }
+      if (path === "/api/owner/leads" || path === "/api/owner/leads-save" || path === "/api/owner/leads-delete") {
+        // Boss 13 Dec 22:59: UNICK Digital Solutions ka Leads section - owner-only, sirf manual entry.
+        const owners = ["sksaharukhossain1996@gmail.com", "ecommerceunickdigital@gmail.com"];
+        if (!owners.includes(String(user.email || "").toLowerCase()) || user.emailVerified !== true) return reply(403, { error: "Verified owner required" });
+        if (path === "/api/owner/leads" && request.method === "GET") {
+          try {
+            const rows = await db.salesLeads(600);
+            return reply(200, { ok: true, leads: rows, count: rows.length, scope: "owner-read" });
+          } catch {
+            return reply(503, { error: "Lead list could not be loaded. Try again." });
+          }
+        }
+        if (request.method !== "POST") return reply(405, { error: "Method not allowed" });
+        const lbody = await request.json().catch(() => null);
+        const lid = String(lbody && lbody.id || "").trim();
+        if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(lid)) return reply(400, { error: "Record id required." });
+        const lref = db.collection("salesLeads").doc(lid);
+        const lnow = new Date().toISOString();
+        const laudit = db.collection("salesLeadAudit").doc("SLA-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
+        if (path === "/api/owner/leads-delete") {
+          try {
+            await db.runTransaction(async (tx) => {
+              const cur = await tx.get(lref);
+              if (!cur.exists) throw Error("NOT_FOUND");
+              tx.update(lref, { deleted: true, updatedAt: lnow, updatedBy: user.uid });
+              tx.create(laudit, { recordId: lid, action: "delete", before: cur.data() || {}, actorUid: user.uid, actorEmail: user.email, at: lnow });
+            });
+          } catch (e) {
+            if (String(e && e.message) === "NOT_FOUND") return reply(404, { error: "Lead not found." });
+            return reply(503, { error: "Could not delete on the server. Try again." });
+          }
+          return reply(200, { ok: true, id: lid, deleted: true });
+        }
+        const txt = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+        const lbusiness = txt(lbody.business, 140);
+        if (lbusiness.length < 2) return reply(400, { error: "Business / dukaan ka naam likhiye." });
+        const lphone = String(lbody.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+        if (!/^\d{10}$/.test(lphone)) return reply(400, { error: "Phone number 10 ank ka hona chahiye." });
+        const lrecord = {
+          business: lbusiness,
+          contact: txt(lbody.contact, 120),
+          phone: lphone,
+          area: txt(lbody.area, 160),
+          state: txt(lbody.state, 60) || "West Bengal",
+          country: txt(lbody.country, 60) || "India",
+          businessType: txt(lbody.businessType, 60),
+          source: txt(lbody.source, 60),
+          status: txt(lbody.status, 40) || "naya",
+          nextFollowUp: /^\d{4}-\d{2}-\d{2}$/.test(String(lbody.nextFollowUp || "")) ? String(lbody.nextFollowUp) : "",
+          note: txt(lbody.note, 600),
+          updatedAt: lnow,
+          updatedBy: user.uid
+        };
+        try {
+          await db.runTransaction(async (tx) => {
+            const cur = await tx.get(lref);
+            if (cur.exists) {
+              tx.update(lref, lrecord);
+              tx.create(laudit, { recordId: lid, action: "update", before: cur.data() || {}, after: lrecord, actorUid: user.uid, actorEmail: user.email, at: lnow });
+            } else {
+              tx.create(lref, { ...lrecord, createdAt: lnow, createdBy: user.uid, deleted: false });
+              tx.create(laudit, { recordId: lid, action: "create", after: lrecord, actorUid: user.uid, actorEmail: user.email, at: lnow });
+            }
+          });
+        } catch (e) {
+          console.error("LEAD_SAVE_FAILURE", String(e && e.message || e).slice(0, 200));
+          return reply(503, { error: "Could not save on the server. Try again." });
+        }
+        const lback = await lref.get().catch(() => null);
+        return reply(200, { ok: true, id: lid, record: lback && lback.exists ? lback.data() : lrecord });
       }
       if (path === "/api/owner/supplier-save" || path === "/api/owner/supplier-delete") {
         // Boss 6:09 PM Round 3: Suppliers module - owner-only writes + audit.
@@ -5061,6 +5136,64 @@ async function mayaBookFor(env, from) {
 
 // Window band hone par approved template: din me EK, mahine me MYSA_REPORT_TPL_CAP (default 6)
 // - Boss ke Rs 10/mahine WhatsApp budget ke andar. Counter wahi rep:tplDay / rep:tplMonth.
+// WABA se template verify (naam/status/language/BODY params). WABA id env se, warna KV se.
+// Result 6 ghante cache - har send par Meta ko call nahi.
+async function mysaTemplateInfo(env, name, lang) {
+  const out = { name, lang, ok: false, status: null, languages: [], bodyParams: null, waba: null, at: new Date().toISOString(), code: null, detail: null, cached: false };
+  try {
+    if (env.MYSA_KV) {
+      const c = await env.MYSA_KV.get("rep:tplCheck");
+      if (c) {
+        const j = JSON.parse(c);
+        if (j && j.name === name && Number.isFinite(Date.parse(j.at)) && Date.now() - Date.parse(j.at) < 6 * 3600 * 1000) return { ...j, cached: true };
+      }
+    }
+  } catch {}
+  const token = env.WHATSAPP_ACCESS_TOKEN;
+  if (!token) { out.code = "no_token"; return out; }
+  let waba = env.MYSA_WABA_ID || null;
+  if (!waba && env.MYSA_KV) {
+    try { const c = await env.MYSA_KV.get("wa:wabaId"); if (c && /^[0-9]{6,25}$/.test(c)) waba = c; } catch {}
+  }
+  if (!waba) { out.code = "no_waba_id"; return out; }
+  try {
+    const r = await fetch("https://graph.facebook.com/v23.0/" + waba + "/message_templates?name=" + encodeURIComponent(name) + "&fields=name,status,language,components,category", { headers: { Authorization: "Bearer " + token }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { out.code = "graph:" + String(j && j.error && j.error.code || r.status); out.detail = String(j && j.error && j.error.message || "").slice(0, 160); return out; }
+    const list = Array.isArray(j && j.data) ? j.data : [];
+    out.languages = list.map((t) => t.language);
+    const pick = list.find((t) => String(t.language || "").toLowerCase() === String(lang).toLowerCase()) || list[0] || null;
+    if (!pick) { out.code = "template_missing"; return out; }
+    out.status = pick.status || null;
+    out.lang = pick.language || lang;
+    out.bodyParams = (pick.components || []).filter((c) => c.type === "BODY").map((c) => (String(c.text || "").match(/\{\{\d+\}\}/g) || []).length)[0] || 0;
+    out.waba = waba;
+    out.ok = out.status === "APPROVED" && out.bodyParams >= 1;
+    if (!out.ok) out.code = out.status !== "APPROVED" ? "status:" + String(out.status || "unknown") : "params:0";
+  } catch (e) {
+    out.code = "fetch:" + String(e && e.message || e).slice(0, 60);
+    return out;
+  }
+  try { if (env.MYSA_KV) await env.MYSA_KV.put("rep:tplCheck", JSON.stringify(out), { expirationTtl: 21600 }); } catch {}
+  return out;
+}
+
+// Window band hone par report outbox me: agla cron isi text ko template se bhejne ki koshish karega.
+async function mysaOutboxPut(env, day, text, code) {
+  try {
+    if (!env.MYSA_KV) return;
+    const prev = await mysaOutboxGet(env);
+    const attempts = prev && prev.day === day ? Number(prev.attempts || 0) + 1 : 1;
+    await env.MYSA_KV.put("rep:outbox", JSON.stringify({ day, text, code: code || null, at: new Date().toISOString(), attempts }), { expirationTtl: 604800 });
+  } catch {}
+}
+async function mysaOutboxGet(env) {
+  try { if (!env.MYSA_KV) return null; const r = await env.MYSA_KV.get("rep:outbox"); return r ? JSON.parse(r) : null; } catch { return null; }
+}
+async function mysaOutboxClear(env) {
+  try { if (env.MYSA_KV) await env.MYSA_KV.delete("rep:outbox"); } catch {}
+}
+
 async function mysaMorningTemplateSend(env, to, text) {
   const day = mysaIstDay(Date.now());
   const month = day.slice(0, 7);
@@ -5076,7 +5209,12 @@ async function mysaMorningTemplateSend(env, to, text) {
   if (used >= cap) return { sent: false, path: "skip-template-monthly-cap", code: "cap:" + cap };
   const name = env.MYSA_REPORT_TEMPLATE || "update_ready";
   const lang = env.MYSA_REPORT_TEMPLATE_LANG || "en";
-  const r = await mysaSendTemplate(env, to, name, lang, [text]);
+  // Send se pehle WABA se verify: APPROVED + wahi language + BODY me kam se kam 1 param.
+  const info = await mysaTemplateInfo(env, name, lang);
+  if (!info.ok) {
+    return { sent: false, path: "template-unverified", code: info.code || "unverified", template: name + ":" + lang, check: { status: info.status, languages: info.languages, bodyParams: info.bodyParams, waba: info.waba, detail: info.detail } };
+  }
+  const r = await mysaSendTemplate(env, to, name, info.lang || lang, [text]);
   if (r.ok) {
     try {
       if (env.MYSA_KV) {
@@ -5085,7 +5223,7 @@ async function mysaMorningTemplateSend(env, to, text) {
       }
     } catch {}
   }
-  return { sent: Boolean(r.ok), path: "template", code: r.code || null, detail: r.detail || null, template: name + ":" + lang };
+  return { sent: Boolean(r.ok), path: "template", code: r.code || null, detail: r.detail || null, template: name + ":" + (info.lang || lang), check: { status: info.status, bodyParams: info.bodyParams } };
 }
 
 // 9 baje IST cron: Boss ko EK hi message - sirf Maya ki 5 line (Boss: "5 line se zyada nahi").
@@ -5103,16 +5241,24 @@ async function morningRunCombined(env) {
         windowOpen = Boolean(last && Number.isFinite(Date.parse(last)) && Date.now() - Date.parse(last) < 24 * 3600 * 1000);
       }
     } catch {}
+    const todayIst = mysaIstDay(Date.now());
     let out;
     if (windowOpen) {
       const r = await mysaSendText(env, to, text);
       out = { sent: Boolean(r && r.ok), path: "combined-freeform", code: r && r.code || null, text, messages: r && r.ok ? 1 : 0 };
+      if (r && r.ok) await mysaOutboxClear(env); // aaj ka report chala gaya, purana pending bekaar
     } else {
-      const t = await mysaMorningTemplateSend(env, to, text);
-      out = { sent: Boolean(t.sent), path: t.path, code: t.code || null, detail: t.detail || null, template: t.template || null, text, messages: t.sent ? 1 : 0 };
+      // Pehle pending (aaj ka) outbox item - pichhle run me template fail hua tha to wahi jaayega.
+      const pending = await mysaOutboxGet(env);
+      const pendingToday = pending && pending.day === todayIst ? pending : null;
+      const t = await mysaMorningTemplateSend(env, to, pendingToday ? pendingToday.text : text);
+      out = { sent: Boolean(t.sent), path: pendingToday && t.sent ? "outbox-template" : t.path, code: t.code || null, detail: t.detail || null, template: t.template || null, check: t.check || null, text: pendingToday ? pendingToday.text : text, messages: t.sent ? 1 : 0 };
+      if (t.sent) await mysaOutboxClear(env);
+      else await mysaOutboxPut(env, todayIst, out.text, out.code);
+      out.outbox = t.sent ? null : (await mysaOutboxGet(env));
     }
     try {
-      if (env.MYSA_KV) await env.MYSA_KV.put("rep:last", JSON.stringify({ at: new Date().toISOString(), path: out.path, sent: out.sent, code: out.code || null, combined: true, template: out.template || null }), { expirationTtl: 604800 });
+      if (env.MYSA_KV) await env.MYSA_KV.put("rep:last", JSON.stringify({ at: new Date().toISOString(), path: out.path, sent: out.sent, code: out.code || null, combined: true, template: out.template || null, check: out.check || null, outbox: out.outbox || null }), { expirationTtl: 604800 });
     } catch {}
     return out;
   } catch (e) {
@@ -5182,8 +5328,8 @@ var MysaAgent = class extends WorkerEntrypoint {
     const from = String(message?.from || "");
     // Maya prefix route: sirf Boss ke do numbers, text "maya" se shuru ho to Maya handler.
     // Baaki sab kuch Mysa flow jaisa hi rehta hai; Maya messages Mysa memory me nahi jaate.
-    if (mayaIsOwner(from) && /^maya\b/i.test(text.toLowerCase())) {
-      const body = text.replace(/^\s*maya\b[,\s:\-]*/i, "").trim();
+    if (mayaIsOwner(from) && /^\s*(maya|maaya|mya|may)\b/i.test(text)) {
+      const body = text.replace(/^\s*(maya|maaya|mya|may)\b[,\s:\-]*/i, "").trim();
       if (!body) return { reply: mayaWelcome, state: "maya" };
       return await mayaHandle(this.env, from, body);
     }
@@ -5246,6 +5392,15 @@ worker_default = {
         };
         if (section === "orders") { body.ordersSinceMonthStart = monthReal; body.testOrders = monthTest; body.openOrders = openReal; body.monthUnpaidThisMonth = monthUnpaidReal; }
         if (section === "report") { const rep = mysaReportV2(snap); body.reportText = rep.text; body.reportHasContent = rep.hasContent; body.reportFacts = rep.facts; }
+        if (section === "template") {
+          const tname = env.MYSA_REPORT_TEMPLATE || "update_ready";
+          const tlang = env.MYSA_REPORT_TEMPLATE_LANG || "en";
+          const info = await mysaTemplateInfo(env, tname, tlang);
+          body.template = info;
+          body.env = { name: tname, lang: tlang, cap: Number(env.MYSA_REPORT_TPL_CAP || 6), wabaEnv: env.MYSA_WABA_ID || null };
+          body.outbox = await mysaOutboxGet(env);
+          return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+        }
         if (section === "morning") {
           // 9:00 IST cron ka exact text (bhejta nahi) - readback ke liye. Ek hi message, 5 line.
           const book = await mayaBookFor(env, "917319190514");
@@ -5402,7 +5557,7 @@ worker_default = {
     ctx.waitUntil((async () => {
       try {
         const m = await morningRunCombined(env);
-        console.log("MORNING_MESSAGE", JSON.stringify({ sent: m.sent, path: m.path, code: m.code || null, messages: m.messages }));
+        console.log("MORNING_MESSAGE", JSON.stringify({ sent: m.sent, path: m.path, code: m.code || null, messages: m.messages, template: m.template || null, check: m.check || null, outbox: m.outbox ? { day: m.outbox.day, attempts: m.outbox.attempts } : null }));
         if (m.path === "window-closed" || m.path === "error") return;
       } catch (error) {
         console.error("MORNING_MESSAGE_FAILURE", String(error && error.message || "unknown").slice(0, 120));
