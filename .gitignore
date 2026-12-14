@@ -16,3 +16,4 @@ __pycache__/
 # Generated build output - never commit (repo cleanup, 13 Dec 2026)
 .prev-login/
 .prev-out/
+!.env.production
