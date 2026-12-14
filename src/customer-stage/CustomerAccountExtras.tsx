@@ -16,14 +16,13 @@ export function CustomerAccountExtras({c,uid,onSaved}:{c:CustomerContact|null;ui
  const download=()=>{if(!c)return;const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),profile:{name:c.name,phone:c.phone,email:c.email,gender:c.gender,address:c.address,...c.extra},wishlist:wish},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='udecs-my-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
  const del=async()=>{const u=customerAuth.currentUser;if(!u||u.uid!==uid||confirm!=='DELETE')return;setBusy(true);setMsg('');
   try{try{await u.reload();await u.getIdToken(true);}catch{}
+   try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
+   await deleteDoc(doc(customerDb,'customers',uid));
    const viaWorker=await customerWrite('/api/customer/account-delete',{});
-   const workerDeletedAuth=!!(viaWorker&&(viaWorker as any).authDeleted);
-   if(!viaWorker){try{const snap=await getDocs(collection(customerDb,'customers',uid,'wishlist'));await Promise.all(snap.docs.map(d=>deleteDoc(d.ref)));}catch{}
-   await deleteDoc(doc(customerDb,'customers',uid));}
-   if(workerDeletedAuth){try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{};await customerSignOut().catch(()=>{});setMsg('Your account is deleted. All your details and the sign-in itself are removed.');return;}
+   if(!(viaWorker&&(viaWorker as any).authDeleted)){try{await deleteUser(u);}catch(e:any){if(e?.code==='auth/requires-recent-login'){setMsg('Your details are deleted. To remove the sign-in itself, log in again and press delete once more.');setBusy(false);return;}if(e?.code!=='auth/user-not-found')throw e;}}
    try{localStorage.removeItem('udecs-wishlist-v1');localStorage.removeItem('udecs-avatar-'+uid);}catch{}
-   try{await deleteUser(u);}catch(e:any){if(e?.code==='auth/requires-recent-login'){setMsg('Your saved details are deleted. To remove the sign-in itself, log in again and press delete once more.');setBusy(false);return;}throw e;}
    await customerSignOut().catch(()=>{});
+   setMsg('Your account is deleted. All your details and the sign-in itself are removed.');
   }catch(e){setMsg(e instanceof Error?e.message:'Could not delete. Nothing else was changed.');}finally{setBusy(false)}};
  const tog=(k:'whatsapp'|'sms'|'email')=>setEx(o=>({...o,notify:{...o.notify,[k]:!o.notify[k]}}));
  return <>
