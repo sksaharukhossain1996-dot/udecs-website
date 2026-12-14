@@ -2,7 +2,6 @@ import {PageExport,PAGE_EXPORT_TABS} from '../../lib/PageExport';
 import {ListImport} from '../../import-stage/ListImport';
 import "../../import-stage/import.css";
 import "./classic-elite.css";
-import "./classic-a.css";
 
 /* Classic Elite Ultra (Boss picked Variant A on 12 Dec): menu bar shortcuts and
    the title-bar label. These only open tabs that already exist and are visible. */
