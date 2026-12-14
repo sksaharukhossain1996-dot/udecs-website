@@ -1,5 +1,9 @@
 // Extra profile fields. Saved only when the Firestore rules allow these keys (VITE_EXTRA_FIELDS=1 at build).
-export const EXTRA_LIVE=(import.meta as any).env?.VITE_EXTRA_FIELDS==='1';
+// Unset means ON, which is how production has shipped since the flag lived in
+// .env.production. Set VITE_EXTRA_FIELDS to anything other than '1' to turn the
+// extra fields off in a build.
+const EXTRA_FLAG=(import.meta as any).env?.VITE_EXTRA_FIELDS;
+export const EXTRA_LIVE=EXTRA_FLAG===undefined||EXTRA_FLAG==='1';
 export const LANGUAGES:[string,string][]=[['english','English'],['hindi','Hindi'],['bengali','Bengali'],['marathi','Marathi'],['telugu','Telugu'],['tamil','Tamil'],['gujarati','Gujarati'],['urdu','Urdu'],['kannada','Kannada'],['odia','Odia'],['malayalam','Malayalam'],['punjabi','Punjabi'],['assamese','Assamese']];
 export const PAY_OPTIONS:[string,string][]=[['payu','PayU online (card, UPI, net banking)'],['upi','UPI direct (QR)'],['cod','Cash on Delivery']];
 export type Notify={whatsapp:boolean;sms:boolean;email:boolean};

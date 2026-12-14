@@ -19,13 +19,6 @@ export default defineConfig(() => {
         },
       },
     },
-    // Extra customer profile fields (DOB, alt phone, landmark, GSTIN, language,
-    // payment pref) plus account deletion stay on unless a build explicitly turns
-    // them off. This used to come from .env.production, which is no longer tracked;
-    // keeping the default here means CI and local builds behave the same as before.
-    define: {
-      'import.meta.env.VITE_EXTRA_FIELDS': JSON.stringify(process.env.VITE_EXTRA_FIELDS ?? '1'),
-    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
