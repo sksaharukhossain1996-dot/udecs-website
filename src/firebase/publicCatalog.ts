@@ -51,12 +51,23 @@ export function cardToProduct(c: Card): Product {
   };
 }
 
+// Ek page load par kai callers (grid, search index, count) ek hi catalog maangte hain.
+// Pehle 4 alag requests ja rahi thin (har ek ~600 KB); ab in-flight promise share hota hai.
+let catalogInflight: Promise<Product[]> | null = null;
 export async function fetchPublicCatalog(): Promise<Product[]> {
-  const res = await fetch(PUBLIC_CATALOG_API + '/api/public/catalog', { credentials: 'omit' });
-  if (!res.ok) throw new Error('Catalog is unavailable right now (' + res.status + ').');
-  const data: any = await res.json();
-  if (!Array.isArray(data?.products)) throw new Error('Catalog response was not understood.');
-  return data.products.map(cardToProduct);
+  if (catalogInflight) return catalogInflight;
+  catalogInflight = (async () => {
+    const res = await fetch(PUBLIC_CATALOG_API + '/api/public/catalog', { credentials: 'omit' });
+    if (!res.ok) throw new Error('Catalog is unavailable right now (' + res.status + ').');
+    const data: any = await res.json();
+    if (!Array.isArray(data?.products)) throw new Error('Catalog response was not understood.');
+    return data.products.map(cardToProduct);
+  })();
+  try {
+    return await catalogInflight;
+  } finally {
+    catalogInflight = null;
+  }
 }
 
 export async function fetchPublicProduct(id: string): Promise<Product> {

@@ -2,28 +2,76 @@
   "name": "udecs-orders-api",
   "main": "mysa-orders.mjs",
   "compatibility_date": "2026-10-02",
-  "compatibility_flags": ["global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
   "account_id": "bfa14054934d0f067511f26979c971d4",
   "workers_dev": true,
   "keep_vars": true,
-  "ai": { "binding": "AI" },
-  "kv_namespaces": [{ "binding": "MYSA_KV", "id": "75aef1c5d4f042cb8e9a4f950345be71" }],
-  "services": [{ "binding": "WA_TEMPLATE_SENDER", "service": "udecs-api", "entrypoint": "WhatsAppTemplateSender" }],
+  "vars": {
+    "MYSA_REPORT_TEMPLATE": "udecs_mysa_daily_summary",
+    "MYSA_REPORT_TEMPLATE_LANG": "en",
+    "MYSA_REPORT_TPL_CAP": "6",
+    "MYSA_WABA_ID": "1559073082603783"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MYSA_KV",
+      "id": "75aef1c5d4f042cb8e9a4f950345be71"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WA_TEMPLATE_SENDER",
+      "service": "udecs-api",
+      "entrypoint": "WhatsAppTemplateSender"
+    }
+  ],
   "durable_objects": {
     "bindings": [
-      { "name": "RATE_LIMITER", "class_name": "CustomerRateLimit" },
-      { "name": "RATE_LIMITER_PUBLIC", "class_name": "PublicRateLimit" }
+      {
+        "name": "RATE_LIMITER",
+        "class_name": "CustomerRateLimit"
+      },
+      {
+        "name": "RATE_LIMITER_PUBLIC",
+        "class_name": "PublicRateLimit"
+      }
     ]
   },
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["CustomerRateLimit"] },
-    { "tag": "v2", "new_sqlite_classes": ["PublicRateLimit"] }
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "CustomerRateLimit"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "PublicRateLimit"
+      ]
+    }
   ],
-  "triggers": { "crons": ["*/2 * * * *", "17 * * * *", "30 3 * * *"] },
+  "triggers": {
+    "crons": [
+      "*/2 * * * *",
+      "17 * * * *",
+      "30 3 * * *"
+    ]
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
-    "logs": { "enabled": true, "invocation_logs": false },
-    "traces": { "enabled": false }
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    },
+    "traces": {
+      "enabled": false
+    }
   }
 }

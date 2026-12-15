@@ -2013,6 +2013,37 @@ async function buildPublicCatalog(env, dbFactory, fetcher) {
   const products = rows.map(publicCard).filter(Boolean);
   return publicJson(200, { version: 1, count: products.length, generatedAt: (/* @__PURE__ */ new Date()).toISOString(), products }, 60);
 }
+// KV layer for the public catalog (core system, 15 Dec): ek build Firestore se ~1500 docs
+// padhta hai. Edge cache har colo ka apna hai, isliye build KV me 30 min rakhte hain -
+// tab Firestore reads sirf har 30 min me ek baar hote hain, har cache-miss par nahi.
+const PUBLIC_CATALOG_KV_KEY = "pub:catalog:v1";
+const PUBLIC_CATALOG_KV_TTL = 1800;
+async function buildPublicCatalogCached(env, dbFactory, fetcher) {
+  try {
+    if (env.MYSA_KV) {
+      const hit = await env.MYSA_KV.get(PUBLIC_CATALOG_KV_KEY);
+      if (hit) {
+        return new Response(hit, { status: 200, headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "public, max-age=60, stale-while-revalidate=240",
+          "X-Catalog-Source": "kv"
+        } });
+      }
+    }
+  } catch {}
+  const res = await buildPublicCatalog(env, dbFactory, fetcher);
+  if (res.status === 200) {
+    try { res.headers.set("X-Catalog-Source", "built"); } catch {}
+    try {
+      if (env.MYSA_KV) {
+        const body = await res.clone().text();
+        await env.MYSA_KV.put(PUBLIC_CATALOG_KV_KEY, body, { expirationTtl: PUBLIC_CATALOG_KV_TTL });
+      }
+    } catch {}
+  }
+  return res;
+}
 async function buildPublicProduct(env, dbFactory, fetcher, id) {
   if (!/^[A-Za-z0-9_.:@-]{1,160}$/.test(id)) return publicJson(400, { error: "Invalid product" });
   const db = await publicDb(env, dbFactory, fetcher);
@@ -2393,7 +2424,7 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
           return publicJson(existing ? 200 : 201, { ok: true, id, existing });
         }
         if (request.method !== "GET" && request.method !== "HEAD") return publicJson(405, { error: "Method not allowed" });
-        if (pubPath === "/api/public/catalog") return await cachedPublic(request, 60, () => buildPublicCatalog(env, dbFactory, fetcher));
+        if (pubPath === "/api/public/catalog") return await cachedPublic(request, 60, () => buildPublicCatalogCached(env, dbFactory, fetcher));
         if (pubPath === "/api/public/product") return await cachedPublic(request, 60, () => buildPublicProduct(env, dbFactory, fetcher, String(pubUrl.searchParams.get("id") || "")));
         if (pubPath === "/api/public/product-image") return await cachedPublic(request, 86400, () => buildPublicProductImage(env, dbFactory, fetcher, pubUrl));
         return publicJson(404, { error: "Not found" });
@@ -2633,13 +2664,17 @@ function router({ fetcher = fetch, dbFactory = restDb, verify = principal } = {}
             return reply(200, { ok: true });
           }
           if (path === "/api/customer/account-delete") {
-            const subs = await db.subDocs("customers/" + user.uid, "wishlist", 200);
-            if (subs.length) await db.deleteDocs(subs);
-            await db.runTransaction(async (tx) => {
-              const cur = await tx.get(customerRef);
-              if (cur.exists) tx.remove(customerRef);
-            });
-            return reply(200, { ok: true });
+            let authDeleted = false;
+            try {
+              const key = JSON.parse(env.ORDER_SERVICE_ACCOUNT);
+              const adminToken = await waAdminToken(key, fetcher);
+              const del = await fetcher(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:delete`, { method: "POST", headers: { Authorization: "Bearer " + adminToken, "Content-Type": "application/json" }, body: JSON.stringify({ localId: user.uid }) });
+              authDeleted = del.ok;
+              if (!del.ok) console.error("ACCOUNT_DELETE_AUTH", String(del.status));
+            } catch (e) {
+              console.error("ACCOUNT_DELETE_AUTH", String(e && e.message || e).slice(0, 140));
+            }
+            return reply(200, { ok: true, authDeleted });
           }
         } catch (e) {
           if (String(e && e.message) === "INVALID") return reply(400, { error: "Please check the details you entered." });
@@ -5503,6 +5538,34 @@ worker_default = {
             const openRows = Array.isArray(snap.pending) ? snap.pending.map((o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: o.data.totalAmount || null, test: mysaIsTestOrder(o) })) : null;
             const monthUnpaid = (snap.orders || []).filter((o) => String(o.data.paymentStatus || "") !== "paid");
             return new Response(JSON.stringify({ ok: true, monthStart: new Date(snap.monthStart).toISOString(), ordersSinceMonthStart: rows, openOrders: openRows, unpaidThisMonth: monthUnpaid.map((o) => ({ id: o.id, createdAt: o.data.createdAt || null, orderStatus: o.data.orderStatus || null, paymentStatus: o.data.paymentStatus || null, amount: o.data.totalAmount || null })) }), { headers: { "Content-Type": "application/json" } });
+          }
+          // outbox = sirf padho (koi send nahi). resend = pending outbox item hi bhejo.
+          if (mode === "outbox") {
+            const ob = await mysaOutboxGet(env);
+            return new Response(JSON.stringify({ ok: true, mode: "outbox", sent: false, outbox: ob }), { headers: { "Content-Type": "application/json" } });
+          }
+          if (mode === "resend") {
+            const ob = await mysaOutboxGet(env);
+            if (!ob || !ob.text) return new Response(JSON.stringify({ ok: true, mode: "resend", sent: false, error: "outbox-empty" }), { headers: { "Content-Type": "application/json" } });
+            const toR = env.MYSA_OWNER_PHONE || MYSA_OWNER_FALLBACK;
+            let windowOpenR = false;
+            try {
+              if (env.MYSA_KV) {
+                const lastR = (await env.MYSA_KV.get("wa:lastInbound")) || (await env.MYSA_KV.get("mem:last"));
+                windowOpenR = Boolean(lastR && Number.isFinite(Date.parse(lastR)) && Date.now() - Date.parse(lastR) < 24 * 3600 * 1000);
+              }
+            } catch {}
+            let resend;
+            if (windowOpenR) {
+              const fr = await mysaSendText(env, toR, ob.text);
+              resend = { sent: Boolean(fr && fr.ok), path: "resend-freeform", code: (fr && fr.code) || null, detail: (fr && fr.detail) || null, template: null };
+            } else {
+              const tr = await mysaMorningTemplateSend(env, toR, ob.text);
+              resend = { sent: Boolean(tr.sent), path: "resend-" + String(tr.path || "template"), code: tr.code || null, detail: tr.detail || null, template: tr.template || null, check: tr.check || null };
+            }
+            if (resend.sent) await mysaOutboxClear(env);
+            else await mysaOutboxPut(env, ob.day, ob.text, resend.code || null);
+            return new Response(JSON.stringify({ ok: true, mode: "resend", day: ob.day, attempts: Number(ob.attempts || 0), sent: resend.sent, path: resend.path, code: resend.code || null, detail: resend.detail || null, template: resend.template || null, check: resend.check || null, outbox: resend.sent ? null : await mysaOutboxGet(env) }), { headers: { "Content-Type": "application/json" } });
           }
           const r = await mysaReportRun(env, { mode });
           return new Response(JSON.stringify({ ok: true, result: r }), { headers: { "Content-Type": "application/json" } });
