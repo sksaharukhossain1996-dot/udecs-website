@@ -841,6 +841,11 @@ function restDb(project, token, fetcher = fetch) {
       const out = await call(":runQuery", { structuredQuery: query });
       return (Array.isArray(out) ? out : [out]).filter((x) => x.document).map((x) => x.document.name.split("/").at(-1)).slice(0, limit);
     },
+    async reservedOrders(limit = 100) {
+      const query = { from: [{ collectionId: "orders" }], where: { fieldFilter: { field: { fieldPath: "reservationState" }, op: "EQUAL", value: { stringValue: "reserved" } } }, limit };
+      const out = await call(":runQuery", { structuredQuery: query });
+      return (Array.isArray(out) ? out : [out]).filter((x) => x.document).map((x) => ({ id: x.document.name.split("/").at(-1), ...document(x.document).data() }));
+    },
     async deleteDocs(paths) {
       await call(":commit", { writes: paths.map((p) => ({ delete: `${root}/${p}` })) });
     },
@@ -1022,6 +1027,38 @@ function orderService(db) {
   };
 }
 __name(orderService, "orderService");
+// Stock reservations must not outlive the chance to pay. A UDECS Pay / UPI order
+// whose link expired (or which was abandoned) keeps its reservation until someone
+// cancels it by hand, which quietly locks stock out of sale. The hourly cron sweeps
+// these and cancels them through the normal cancel path, which returns the stock.
+var RESERVATION_GRACE_MS = 6 * 60 * 60 * 1e3;
+var RESERVATION_ABANDON_MS = 24 * 60 * 60 * 1e3;
+async function releaseStaleReservations(db, nowMs = Date.now()) {
+  const released = [], skipped = [];
+  let candidates = [];
+  try {
+    candidates = await db.reservedOrders(100);
+  } catch (error) {
+    return { released, skipped, error: String(error && error.message || "query-failed").slice(0, 80) };
+  }
+  for (const o of candidates) {
+    if (o.orderStatus !== "pending" || o.paymentStatus !== "pending") { skipped.push({ id: o.id, why: "not-unpaid-pending" }); continue; }
+    if (!["udecspay", "upi"].includes(o.paymentMethod)) { skipped.push({ id: o.id, why: "other-method" }); continue; }
+    if (o.trackingNumber) { skipped.push({ id: o.id, why: "has-tracking" }); continue; }
+    const exp = o.udecsPayExpiresAt ? Date.parse(o.udecsPayExpiresAt) : NaN;
+    const created = o.createdAt ? Date.parse(o.createdAt) : NaN;
+    const stale = Number.isFinite(exp) ? nowMs - exp > RESERVATION_GRACE_MS : Number.isFinite(created) && nowMs - created > RESERVATION_ABANDON_MS;
+    if (!stale) { skipped.push({ id: o.id, why: "within-grace" }); continue; }
+    try {
+      await orderService(db).cancel(o.id, "system:auto-release");
+      released.push(o.id);
+    } catch (error) {
+      skipped.push({ id: o.id, why: String(error && error.message || "cancel-failed").slice(0, 80) });
+    }
+  }
+  return { released, skipped };
+}
+__name(releaseStaleReservations, "releaseStaleReservations");
 var publicOrder = /* @__PURE__ */ __name((o) => {
   const { stockReservations, reservationState, cancelledBy, ...result } = o;
   return result;
@@ -3913,6 +3950,9 @@ var worker_default = { ...router(), async scheduled(event, env, ctx) {
       const db = restDb(env.FIREBASE_PROJECT_ID, token);
       const result = await runAlerts(env, { db });
       console.log("ORDER_ALERTS_RESULT", JSON.stringify(result));
+      stage = "reservation_sweep";
+      const swept = await releaseStaleReservations(db);
+      console.log("RESERVATION_SWEEP", JSON.stringify(swept));
     } catch (error) {
       console.error("ORDER_ALERTS_FAILURE", JSON.stringify(alertDiagnostic(error, stage)));
       throw Error("Order alert sender failed; inspect safe stage/code log");
