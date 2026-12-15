@@ -75,7 +75,7 @@ export function AuthGate({children}:{children:React.ReactNode}){
  const back=()=>setStep('welcome');
  const done=()=>setStep('app');
 
- return <div className="customer-app auth-app">
+ return <div className="customer-app auth-app auth-elite">
   {step==='welcome'&&<Welcome onCreate={()=>setStep('signup')} onLogin={()=>setStep('login')} onBrowse={()=>{setGuest(true);done()}} onGoogle={async()=>{try{await customerSignIn();writeSession('google');done()}catch{}}}/>}
   {step==='signup'&&<SignUp onBack={back} onCode={()=>setStep('code')}/>}
   {step==='code'&&<CodeStep onBack={()=>setStep('signup')} onVerified={(next)=>setStep(next)}/>}
@@ -103,6 +103,10 @@ function Welcome({onCreate,onLogin,onBrowse,onGoogle}:{onCreate:()=>void;onLogin
    <button className="app-btn outline" onClick={onLogin}>Log in</button>
    <button className="app-btn outline" onClick={onGoogle}>Continue with Google</button>
    <button className="auth-link" onClick={onBrowse}>Browse the shop without an account</button>
+  </div>
+  <div className="auth-trust"><span>Genuine stock</span><span>Cash on delivery</span><span>Order alerts in 1-2 min</span></div>
+  <div className="auth-premier" aria-hidden="true">
+   <div className="band"><span className="rule"/><span className="corner tl"/><span className="corner tr"/><span className="corner bl"/><span className="corner br"/><span className="inner"><span className="line1">UDECS <b>Ultra</b> · Since 2021</span><span className="line2"><em>WhatsApp orders</em> +91 86605 80564</span></span></div>
   </div>
  </div>;
 }
