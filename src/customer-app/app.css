@@ -1105,3 +1105,25 @@ html body .premium-preview .customer-app .pv-hero-cta{background:#E8730A !import
 .auth-premier .corner.tr{right:14px;top:14px;border-left:0;border-bottom:0}
 .auth-premier .corner.bl{left:14px;bottom:14px;border-right:0;border-top:0}
 .auth-premier .corner.br{right:14px;bottom:14px;border-left:0;border-top:0}
+
+/* ===== hero: rotating in-stock product showcase (transparent cut-outs) ===== */
+.app-hero .hero-orbit{position:relative;width:100%;height:122px;margin-top:4px;pointer-events:none;z-index:1}
+.app-hero .hero-orbit:before{content:"";position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;
+ background:radial-gradient(circle,#ffffff3d 0%,#ffffff14 46%,transparent 72%)}
+.app-hero .hero-orbit .orbit{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid #ffce9455;transform:translate(-50%,-50%) rotateX(72deg)}
+.app-hero .hero-orbit .orbit.b{border-color:#ffce9438}
+.app-hero .hero-orbit .stage{position:absolute;left:50%;top:50%;width:0;height:0}
+.app-hero .hero-orbit .orb{position:absolute;left:0;top:0;will-change:transform}
+.app-hero .hero-orbit .orb:before{content:"";position:absolute;inset:-14%;border-radius:50%;
+ background:radial-gradient(circle,#ffffff2e 0%,#ffffff0d 52%,transparent 72%)}
+.customer-app .app-hero .hero-orbit .orb img{position:static!important;right:auto!important;bottom:auto!important;transform:none!important;opacity:1!important;border-radius:0!important;width:100%;height:100%;object-fit:contain;display:block;
+ filter:drop-shadow(0 10px 14px rgba(3,12,26,.42)) drop-shadow(0 0 14px rgba(164,211,255,.16))}
+.customer-app .app-hero .hero-orbit .orb img.plate{opacity:1!important;transform:none!important;background:#fff;border-radius:14px;padding:6px;box-sizing:border-box;filter:drop-shadow(0 8px 12px rgba(3,12,26,.35))}
+.app-hero h2,.app-hero p,.app-hero span{position:relative;z-index:2;max-width:100%}
+@media(min-width:650px){
+ .app-hero{min-height:228px}
+ .app-hero .hero-orbit{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:360px;height:226px;margin:0}
+ .app-hero .hero-orbit:before{width:250px;height:250px;margin:-125px 0 0 -125px}
+ .app-hero h2,.app-hero p,.app-hero span{max-width:58%}
+}
+@media(prefers-reduced-motion:reduce){.app-hero .hero-orbit .orb{transition:none}}
