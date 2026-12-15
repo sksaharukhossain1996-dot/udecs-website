@@ -28,8 +28,29 @@ import {
   sendAutomatedWhatsAppApi,
 } from '../../services/whatsappService';
 import { getApiUrl } from '../../services/api';
+import { fetchWhatsAppReplyLanguage, saveWhatsAppReplyLanguage, type WhatsAppReplyLanguage } from '../../firebase/firestoreService';
 
 export const AdminWhatsAppAutomation: React.FC = () => {
+  const [replyLanguage, setReplyLanguage] = useState<WhatsAppReplyLanguage>('en');
+  const [savingLang, setSavingLang] = useState(false);
+  const [langSaved, setLangSaved] = useState(false);
+  const [langError, setLangError] = useState('');
+  useEffect(() => {
+    let alive = true;
+    fetchWhatsAppReplyLanguage().then((m) => { if (alive) setReplyLanguage(m); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const handleSaveReplyLanguage = async () => {
+    setSavingLang(true); setLangError(''); setLangSaved(false);
+    try {
+      await saveWhatsAppReplyLanguage(replyLanguage);
+      setLangSaved(true);
+      addAuditLog({ action: 'WHATSAPP_REPLY_LANGUAGE_UPDATED', module: 'WHATSAPP_AUTOMATION', details: 'Customer reply language set to ' + replyLanguage });
+      showToast('Reply language saved.');
+    } catch (e: any) {
+      setLangError(e?.message || 'Could not save the reply language.');
+    } finally { setSavingLang(false); }
+  };
   const {
     company,
     whatsappConfig,
@@ -215,6 +236,27 @@ Order a new batch from the factory promptly.`;
 
   return (
     <div className="p-6 sm:p-8 space-y-6 max-w-7xl mx-auto">
+      <section className="bg-white border border-[#CBCFB9] rounded-xl p-5" aria-label="Customer reply language">
+        <div className="flex items-start gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center text-[#25D366]"><Sliders className="w-5 h-5" /></div>
+          <div className="flex-1">
+            <h2 className="text-sm font-bold text-[#182620]">Customer reply language</h2>
+            <p className="text-xs text-gray-600 mt-1">Every WhatsApp reply to a customer follows this setting. Default is English. Auto matches the language the customer writes in.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-3">
+              <label className="text-xs font-semibold text-[#182620]" htmlFor="wa-reply-language">Language</label>
+              <select id="wa-reply-language" value={replyLanguage} onChange={(e) => { setReplyLanguage(e.target.value as WhatsAppReplyLanguage); setLangSaved(false); }} className="border border-[#CBCFB9] rounded-lg px-3 py-2 text-sm bg-white min-w-[260px]">
+                <option value="auto">Auto - match the customer's language</option>
+                <option value="en">English (default)</option>
+                <option value="hinglish">Hinglish - Hindi in Roman script</option>
+                <option value="hi">Hindi - Devanagari</option>
+              </select>
+              <button type="button" onClick={() => void handleSaveReplyLanguage()} disabled={savingLang} className="border border-[#25D366] text-[#128C4A] rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50">{savingLang ? 'Saving...' : 'Save'}</button>
+              {langSaved && <span className="text-xs text-[#128C4A] font-semibold">Saved - the bot uses it within a minute</span>}
+              {langError && <span className="text-xs text-red-600 font-semibold" role="alert">{langError}</span>}
+            </div>
+          </div>
+        </div>
+      </section>
       <style>{`.wa-paused-heading{color:#fff!important}`}</style>
       {sendReviewOpen && <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"><section role="dialog" aria-modal="true" aria-label="Review WhatsApp send" className="bg-white rounded-xl p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto space-y-4"><h2 className="text-xl font-bold">Review WhatsApp send</h2><p>From: UDECS Orders, +91 86605 80564</p><p>To: +91 {simPhone}</p><p>{selectedTemplate === 'custom' ? 'Custom message' : 'SAMPLE message, not a real order'}</p><pre className="whitespace-pre-wrap break-words border rounded p-3 text-sm font-sans">{previewMessage}</pre>{selectedTemplate !== 'custom' && <label className="flex gap-2 text-sm"><input type="checkbox" checked={sampleReviewed} onChange={e => setSampleReviewed(e.target.checked)} />I reviewed this sample. Its order/customer/stock details are demonstration content and must not be represented as a real order.</label>}<p className="text-xs">Send only with a valid customer-service window or other permitted Meta message type. No automatic retry. Acceptance is not delivery.</p><div className="flex gap-3"><button type="button" className="border rounded p-3" onClick={() => setSendReviewOpen(false)}>Cancel</button><button type="button" disabled={isSending || (selectedTemplate !== 'custom' && !sampleReviewed)} className="border rounded p-3 disabled:opacity-50" onClick={() => void handleSendTest()}>Confirm one send</button></div></section></div>}
       {/* Toast Notification */}

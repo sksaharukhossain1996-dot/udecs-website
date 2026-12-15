@@ -288,6 +288,24 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContent | nul
   }
 }
 
+export type WhatsAppReplyLanguage = 'auto' | 'en' | 'hinglish' | 'hi';
+
+/** Store-wide language for every WhatsApp reply to a customer (Boss 15 Dec). Default English. */
+export async function fetchWhatsAppReplyLanguage(): Promise<WhatsAppReplyLanguage> {
+  try {
+    const res = await fetch(ORDER_SERVICE_ORIGIN + '/api/public/whatsapp-language');
+    const data = await res.json().catch(() => ({}));
+    const stored = String((data && (data as any).languageMode) || 'en');
+    return (['auto', 'en', 'hinglish', 'hi'] as string[]).includes(stored) ? (stored as WhatsAppReplyLanguage) : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+export async function saveWhatsAppReplyLanguage(mode: WhatsAppReplyLanguage): Promise<void> {
+  await ownerWrite('/api/owner/whatsapp-language', { languageMode: mode });
+}
+
 export async function saveSiteContentToFirestore(content: SiteContent): Promise<void> {
   await ownerWrite('/api/owner/site-content-save', { data: content });
 }
