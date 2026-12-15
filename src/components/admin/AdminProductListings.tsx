@@ -7,6 +7,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {useStore} from '../../context/StoreContext';
 import {buildListing,type ListingInput} from '../../lib/productListing';
 import {requireListingOwner,subscribeServerListings} from '../../firebase/productListingService';
+import {auth} from '../../firebase/config';
+import {ORDER_SERVICE_ORIGIN} from '../../customer-stage/orderRuntime';
 import type {Product} from '../../types';
 const empty:ListingInput={sku:'',name:'',description:'',price:'',stock:'',category:'kitchen',hsn:'',gstRate:'',photos:[],listingType:'retail',minimumOrderQty:'2',wholesalePrice:''};
 async function preparePhoto(file:File){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error('Use JPG, PNG or WebP photos, up to10MB each.');const bitmap=await createImageBitmap(file);const canvas=document.createElement('canvas'),scale=Math.min(1,800/Math.max(bitmap.width,bitmap.height));canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d')!;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();for(const quality of [.8,.65,.5,.35]){const data=canvas.toDataURL('image/jpeg',quality);if(data.length<=110000)return data;}throw Error('Photo is too detailed. Choose a smaller photo.');}
