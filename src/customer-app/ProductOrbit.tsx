@@ -48,11 +48,12 @@ export function ProductOrbit({ids,plates=false,period=26}:{ids:string[];plates?:
  const key=ids.join(',')+'|'+plates+'|'+tick;
  useEffect(()=>{
   const stage=host.current;if(!stage||!ids.length)return;
+  const list=[...new Set(ids)];
   const items:Item[]=[];
-  const plateList=plates?PRODUCT_PLATE_IDS.filter(id=>!ids.includes(id)):[];
-  const n=Math.max(ids.length,plateList.length);
+  const plateList=plates?PRODUCT_PLATE_IDS.filter(id=>!list.includes(id)):[];
+  const n=Math.max(list.length,plateList.length);
   for(let i=0;i<n;i++){
-   if(ids[i])items.push({id:ids[i],plate:false});
+   if(list[i])items.push({id:list[i],plate:false});
    if(plateList[i])items.push({id:plateList[i],plate:true});
   }
   if(!items.length)return;
