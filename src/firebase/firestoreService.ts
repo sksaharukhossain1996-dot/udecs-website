@@ -122,20 +122,29 @@ export function subscribeToProductsFull(
   onError?: (err: any) => void
 ) {
   const path = 'products';
-  return onSnapshot(
-    collection(db, path),
-    (snapshot) => {
+  let stopped = false;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const load = async () => {
+    if (stopped) return;
+    try {
+      const snapshot = await getDocs(collection(db, path));
+      if (stopped) return;
       const items: Product[] = [];
       snapshot.forEach((docSnap) => {
         items.push({ id: docSnap.id, ...(docSnap.data() as Omit<Product, 'id'>) });
       });
       onUpdate(items);
-    },
-    (error) => {
+    } catch (error) {
+      if (stopped) return;
       if (onError) onError(error);
       handleFirestoreError(error, OperationType.LIST, path);
     }
-  );
+  };
+  void load();
+  // Bounded fallback only: one read, then a slow refresh. A collection-wide listener here
+  // multiplied Firestore reads across every open tab and device.
+  timer = setInterval(() => { void load(); }, 5 * 60 * 1000);
+  return () => { stopped = true; if (timer) clearInterval(timer); };
 }
 
 
