@@ -54,6 +54,7 @@ export type AdminTab =
   | 'ai_agent_hub'
   | 'software_health'
   | 'audit'
+  | 'export_desk'
   | 'settings';
 
 interface AdminSidebarProps {
@@ -91,6 +92,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     {id:'b2b_quotation',labelBn:'B2B Customer Quotation',labelEn:'B2B Customer Quotation',icon:FileEdit},
     { id: 'rfq', labelBn: 'B2B Wholesale Inquiry', labelEn: 'B2B Wholesale Inquiry', icon: Handshake },
     { id: 'orders', labelBn: 'অর্ডার ও লজিস্টিকস শিপিং', labelEn: 'Orders & Logistics', icon: Truck },
+    { id: 'export_desk', labelBn: 'Export Desk (Export-Import)', labelEn: 'Export Desk (Export-Import)', icon: Globe },
     { id: 'product_listing', labelBn: 'প্রোডাক্ট যোগ / ডিলিট', labelEn: 'Product listing', icon: PackagePlus },
     { id: 'stock_update', labelBn: 'স্টক আপডেট', labelEn: 'Stock Update', icon: RefreshCw },
     { id: 'inventory', labelBn: 'অটোমেটেড ইনভেন্টরি', labelEn: 'Automated Inventory', icon: PackageSearch },
@@ -112,7 +114,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   if(CUSTOMER_SUPPORT_ENABLED) navItems.push({id:'customers',labelBn:'Customer portal',labelEn:'Customer portal',icon:UserCheck});
   // Owner's 12 Dec 2026 list: these three leave the menu and the routes; their code stays.
   const visibleNavItems = navItems.filter(item => !isManagementTabHidden(item.id));
-  const groups=[{label:'Business',ids:['overview','meeting_room','leads','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','expenses','suppliers','accounts','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','software_health','audit','settings','customers']}];
+  const groups=[{label:'Business',ids:['overview','meeting_room','leads','erp','crm','service_leads']},{label:'Commerce',ids:['website_control','whatsapp_automation','rfq','b2b_quotation','orders','export_desk','product_listing','stock_update','inventory']},{label:'Finance & Team',ids:['gst','expenses','suppliers','accounts','investors','hr','collaboration']},{label:'Workspace & System',ids:['gmail','notifications','software_health','audit','settings','customers']}];
   const findLoaded=()=>{const q=query.trim().toLowerCase();setMatches(q?Array.from(document.querySelectorAll('#udecs-current-view tr, #udecs-current-view article, .admin-content tr, .admin-content article')).filter((el,i,a)=>a.indexOf(el)===i&&(el.textContent||'').toLowerCase().includes(q)).slice(0,20).map(el=>(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,240)):[]);};
   const select=(tab:AdminTab)=>{setMatches([]);onSelectTab(tab);setMobileOpen(false);};
   return (<>

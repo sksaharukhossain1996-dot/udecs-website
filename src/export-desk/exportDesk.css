@@ -1,0 +1,74 @@
+/* Export desk styling - Classic Elite window look: navy header, gold accent,
+   light cards, tables (never cards) for every list. */
+.ed-root{font-family:Arial,Helvetica,sans-serif;color:#183758;padding:14px 18px 30px;background:#f7fafd;min-height:100%}
+.ed-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;background:linear-gradient(135deg,#1e3f63,#0f2a45 70%);color:#eef5ff;border-radius:12px;padding:14px 16px;border:1px solid #14324f}
+.ed-head h1{margin:0;font-size:19px;letter-spacing:.2px}
+.ed-head p{margin:5px 0 0;font-size:12px;color:#c3d6ea;max-width:640px;line-height:1.5}
+.ed-head-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ed-chip{font-size:10.5px;background:#ffffff1a;border:1px solid #ffffff33;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.ed-sync{font-size:10.5px;border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.ed-sync-synced{background:#123f2b;color:#8ff0bb;border:1px solid #2e7d55}
+.ed-sync-connecting{background:#3d3410;color:#ffe08a;border:1px solid #8a7420}
+.ed-sync-local{background:#4a2418;color:#ffc39b;border:1px solid #8d4526}
+.ed-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.ed-tabs button{border:1px solid #cfdbe9;background:#fff;color:#1f3f60;border-radius:8px 8px 0 0;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid #cfdbe9}
+.ed-tabs button.on{background:#1e3f63;color:#fff;border-color:#1e3f63;border-bottom:2px solid #e98b22}
+.ed-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ed-search{flex:1;min-width:190px;border:1px solid #cfdbe9;border-radius:8px;padding:8px 10px;font-size:12.5px;background:#fff}
+.ed-btn{border:1px solid #c3d2e2;background:#fff;color:#1f3f60;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.ed-btn:hover{background:#eef4fb}
+.ed-btn:disabled{opacity:.55;cursor:not-allowed}
+.ed-primary{background:#1e3f63;border-color:#1e3f63;color:#fff}
+.ed-primary:hover{background:#16324f}
+.ed-count{font-size:11.5px;color:#5d7793}
+.ed-msg{margin:6px 0;font-size:12px;background:#eaf4ff;border:1px solid #bcd7f2;color:#1b3f63;padding:7px 10px;border-radius:8px}
+.ed-hint{margin:6px 0 10px;font-size:11px;color:#6a819a;line-height:1.5}
+.ed-table-wrap{background:#fff;border:1px solid #d6e0ec;border-radius:10px;overflow:auto;max-height:62vh}
+.ed-table{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+.ed-table th{position:sticky;top:0;background:#eaf1f9;color:#1b3a5b;text-align:left;padding:8px 9px;border-bottom:1px solid #cfdbe9;font-size:11px;text-transform:uppercase;letter-spacing:.3px;z-index:1}
+.ed-table td{padding:7px 9px;border-bottom:1px solid #eef2f7;vertical-align:top}
+.ed-table tr:nth-child(even) td{background:#fbfdff}
+.ed-table .ed-empty{text-align:center;color:#7b90a8;padding:22px}
+.ed-num{text-align:right;white-space:nowrap}
+.ed-actions{white-space:nowrap}
+.ed-mini{border:1px solid #c3d2e2;background:#fff;color:#1f3f60;border-radius:6px;padding:3px 7px;font-size:10.5px;font-weight:600;cursor:pointer;margin-right:4px}
+.ed-mini:hover{background:#eef4fb}
+.ed-danger{color:#a4372c;border-color:#e3c3bd}
+.ed-open{background:#1e3f63;color:#fff;border-color:#1e3f63}
+.ed-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;background:#eef3f9;color:#33506e}
+.ed-badge-draft{background:#f1f3f6;color:#5b6c7f}
+.ed-badge-shipped{background:#e4f4ea;color:#1e6b40}
+.ed-badge-realised{background:#e6f0ff;color:#1d4f8c}
+.ed-badge-accepted{background:#fff4e2;color:#8a5a12}
+.ed-modal{position:fixed;inset:0;background:#08131fbb;display:grid;place-items:center;z-index:120;padding:14px}
+.ed-modal-box{background:#fff;border-radius:12px;max-width:820px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 18px 50px #04101f66}
+.ed-modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #e2eaf3;background:#f4f8fc;font-size:13px;position:sticky;top:0}
+.ed-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid #e2eaf3;position:sticky;bottom:0;background:#f8fbfe}
+.ed-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:12px 14px}
+.ed-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#4f6883}
+.ed-field span{font-weight:700;color:#26486c}
+.ed-field input,.ed-field select,.ed-field textarea{border:1px solid #cfdbe9;border-radius:7px;padding:7px 8px;font-size:12.5px;color:#183758;background:#fff;font-family:inherit}
+.ed-field small{color:#7b90a8;font-size:10px}
+.ed-wide{grid-column:1/-1}
+.ed-cell{width:100%;border:1px solid #dbe4ee;border-radius:6px;padding:4px 6px;font-size:11.5px;font-family:inherit;color:#183758}
+.ed-dash{display:flex;flex-direction:column;gap:12px}
+.ed-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ed-kpi{background:#fff;border:1px solid #d6e0ec;border-left:3px solid #e98b22;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ed-kpi span{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:#6a819a}
+.ed-kpi strong{font-size:19px;color:#16324f}
+.ed-kpi small{font-size:11px;color:#7b90a8}
+.ed-panel{background:#fff;border:1px solid #d6e0ec;border-radius:10px;padding:13px 15px}
+.ed-panel h2{margin:0 0 8px;font-size:13px;color:#16324f}
+.ed-panel ol{margin:0;padding-left:18px;font-size:12px;line-height:1.85;color:#33506e}
+.ed-link{border:0;background:none;color:#1d5aa8;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.ed-panel p{margin:0;font-size:12px;line-height:1.6;color:#33506e}
+.ed-doc{display:flex;flex-direction:column;gap:8px}
+@media(max-width:760px){
+ .ed-root{padding:10px 10px 24px}
+ .ed-head h1{font-size:16px}
+ .ed-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+ .ed-tabs button{white-space:nowrap}
+ .ed-table{min-width:640px}
+ .ed-form{grid-template-columns:1fr}
+ .ed-kpis{grid-template-columns:1fr 1fr}
+}

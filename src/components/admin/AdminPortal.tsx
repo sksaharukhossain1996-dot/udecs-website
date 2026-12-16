@@ -34,7 +34,7 @@ const CLASSIC_TAB_LABEL: Record<string, string> = {
   whatsapp_automation: 'WhatsApp Hub', erp: 'ERP — Inventory & Finance', crm: 'CRM — Customers',
   hr: 'HR & Payroll', rfq: 'RFQ Inbox', b2b_quotation: 'B2B Quotation', stock_update: 'Stock Update',
   investors: 'Investors', service_leads: 'Service Leads', collaboration: 'Collaboration', gmail: 'Gmail',
-  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub', meeting_room: 'Meeting Room', leads: 'Leads (UNICK)',
+  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub', meeting_room: 'Meeting Room', leads: 'Leads (UNICK)', export_desk: 'Export Desk',
 };
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
@@ -57,6 +57,7 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminExpenses = React.lazy(() => import('./AdminExpenses').then((m) => ({ default: (m as any).AdminExpenses }))),
   AdminSuppliers = React.lazy(() => import('./AdminSuppliers').then((m) => ({ default: (m as any).AdminSuppliers }))),
   AdminAccounts = React.lazy(() => import('./AdminAccounts').then((m) => ({ default: (m as any).AdminAccounts }))),
+  AdminExportDesk = React.lazy(() => import('./AdminExportDesk').then((m) => ({ default: (m as any).AdminExportDesk }))),
   AdminInvestors = React.lazy(() => import('./AdminInvestors').then((m) => ({ default: (m as any).AdminInvestors }))),
   AdminHR = React.lazy(() => import('./AdminHR').then((m) => ({ default: (m as any).AdminHR }))),
   AdminCollaboration = React.lazy(() => import('./AdminCollaboration').then((m) => ({ default: (m as any).AdminCollaboration }))),
@@ -419,6 +420,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'expenses' && <AdminExpenses />}
           {currentTab === 'suppliers' && <AdminSuppliers />}
           {currentTab === 'accounts' && <AdminAccounts />}
+          {currentTab === 'export_desk' && <AdminExportDesk />}
           {currentTab === 'investors' && <AdminInvestors />}
           {currentTab === 'service_leads' && <ServiceLeads />}
           {currentTab==='erp' && <AdminERP/>}

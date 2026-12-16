@@ -139,6 +139,12 @@ service cloud.firestore {
     }
 
     // Audit Trail
+    // Export desk (owner only): buyers, product/HS master, proforma, invoices,
+    // packing lists, shipping bill data, licences, documents, realisation.
+    match /exportDesk/{listId} {
+      allow read, write: if isAdmin() && isValidId(listId) && listId.size() <= 40;
+    }
+
     match /auditLogs/{logId} {
       allow create: if isValidId(logId) && isValidAuditLog(incoming());
       allow read: if isAdmin();
