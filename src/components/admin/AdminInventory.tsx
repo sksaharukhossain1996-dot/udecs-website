@@ -373,8 +373,8 @@ export const AdminInventory: React.FC = () => {
 
       {/* Inventory Table */}
       <div className="bg-white rounded-lg border border-[#CBCFB9] overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="inv-table-scroll overflow-x-auto">
+          <table className="inv-table w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#EEF0E7] text-[#0F1913] font-heading font-bold uppercase text-[11px] border-b border-[#CBCFB9]">
                 <th className="p-3 w-8">

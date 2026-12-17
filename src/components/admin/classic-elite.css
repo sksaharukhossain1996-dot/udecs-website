@@ -886,3 +886,25 @@ body:has(.premium-admin) footer{display:none !important}
   .premium-admin .classic-win button.btn-sm:not(.btn-link){min-height:36px !important}
   .premium-admin .classic-win button.btn-link{min-height:0 !important}
 }
+
+/* ---------- 19. phone: Inventory row actions stay on screen ----------
+   Boss 17 Dec: on a phone the Inventory table cut off on the right, so Edit
+   and Delete sat off-screen. Fix: the action column pins to the right edge of
+   the scrolling table and its buttons wrap inside it. Presentation only. */
+@media (max-width:640px){
+  .premium-admin .inv-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .premium-admin .inv-table th:last-child,
+  .premium-admin .inv-table td:last-child{
+    position:sticky;right:0;z-index:2;background:#FFFFFF;
+    width:186px;min-width:186px;max-width:186px;
+    box-shadow:-8px 0 10px -8px rgba(9,30,54,.35);
+  }
+  .premium-admin .inv-table th:last-child{background:#EEF0E7}
+  .premium-admin .inv-table td:last-child > div{
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+    border:0 !important;background:transparent !important;padding:0 !important;
+  }
+  .premium-admin .inv-table td:last-child button{
+    flex:0 0 auto;min-height:28px !important;font-size:12px !important;padding:0 9px !important;border-radius:5px !important;
+  }
+}
