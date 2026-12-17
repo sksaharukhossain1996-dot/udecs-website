@@ -1,4 +1,5 @@
 import {useLocalBack} from '../../navigation/ManagementBack';
+import{SkuField,type SkuMode}from './SkuField';
 import React,{useEffect,useState}from 'react';
 import type{Product}from '../../types';
 import {auth} from '../../firebase/config';
@@ -14,7 +15,7 @@ const friendly=(msg:string)=>{
  return m||'Could not save. Try again.';
 };
 
-export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onClose:()=>void;onSaved:()=>void}){
+export function ProductEditDialog({product,onClose,onSaved,takenSkus}:{product:Product;onClose:()=>void;onSaved:()=>void;takenSkus?:string[]}){
  const[input,setInput]=useState({
   name:product.name,
   description:product.description||'',
@@ -31,6 +32,7 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
  const[busy,setBusy]=useState(false),[attempted,setAttempted]=useState(false),[error,setError]=useState('');
  // Boss 6:08 PM: SKU change history - owner-only worker se padhta hai.
  const[skuHistory,setSkuHistory]=useState<Array<{at:string;from:string;to:string;by?:string}>|null>(null);
+ const[skuMode,setSkuMode]=useState<SkuMode>('manual');
  useEffect(()=>{
   let live=true;
   void(async()=>{
@@ -100,7 +102,16 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    <h3 className="text-xl font-bold">Edit product</h3>
    <p>SKU: {product.sku}. Available stock: {product.stock}. Stock, SKU, supplier, photos, order history and minimum order remain unchanged. Stock changes use Stock Update.</p>
    {field('Product name','name')}
-   {field('SKU','sku')}
+   <SkuField
+    value={input.sku}
+    mode={skuMode}
+    onMode={setSkuMode}
+    onChange={(v)=>{setError('');setAttempted(false);setInput({...input,sku:v});}}
+    taken={(takenSkus||[]).filter((x)=>x!==product.sku)}
+    category={(input as any).category}
+    disabled={busy}
+    inputClass="block border p-2 w-full rounded-lg"
+   />
    <p className="text-xs text-[#475569]">Old orders keep their original SKU. The previous SKU stays saved on this product as an alias.</p>
    {(() => {
     const prev = Array.isArray((product as any).previousSkus) ? (product as any).previousSkus.filter((x: any) => typeof x === 'string') : [];
