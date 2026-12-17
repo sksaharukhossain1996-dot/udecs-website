@@ -2,10 +2,8 @@ import React from 'react';
 
 // Boss 5:25 PM: har list me har row par saaf "Edit" aur "Delete".
 // Desktop par text buttons, mobile par tap-friendly (44px min height), labels English.
-const editCls =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-[#CBCFB9] bg-white px-3 py-2 min-h-[40px] text-sm font-semibold text-[#17385b] disabled:opacity-40 disabled:cursor-not-allowed';
-const delCls =
-  'inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-2 min-h-[40px] text-sm font-semibold text-red-700 disabled:opacity-40 disabled:cursor-not-allowed';
+const editCls = 'btn btn-secondary btn-sm';
+const delCls = 'btn btn-danger btn-sm';
 
 export function RowActions({
   onEdit,
@@ -68,10 +66,10 @@ export function ConfirmDialog({
         <h3 className="text-xl font-bold text-[#17385b]">{title}</h3>
         <div className="text-sm text-[#33413a] break-words space-y-2">{message}</div>
         <div className="flex flex-wrap gap-3 justify-end">
-          <button type="button" onClick={onCancel} disabled={busy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">
+          <button type="button" onClick={onCancel} disabled={busy} className="btn btn-secondary">
             Cancel
           </button>
-          <button type="button" onClick={onConfirm} disabled={busy} className="bg-red-700 text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold">
+          <button type="button" onClick={onConfirm} disabled={busy} className="btn btn-danger">
             {busy ? 'Working...' : confirmLabel}
           </button>
         </div>

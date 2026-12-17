@@ -188,7 +188,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
         <div className="bg-[#FBFAF5] border border-[#CBCFB9] rounded-xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-[#E4E8D9] text-[#565F52]"
+            className="btn btn-secondary absolute top-4 right-4 p-1.5 rounded-full hover:bg-[#E4E8D9] text-[#565F52]"
             aria-label="Close login portal"
           >
             ✕
@@ -284,7 +284,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       </div>
       {/* Classic toolbar row - each button opens the tab that owns that work */}
       <div className="classic-toolbar" role="toolbar" aria-label="Quick tools">
-        <button type="button" className="tb-primary" onClick={() => setCurrentTab('orders')}><span className="tb-plus" aria-hidden="true">+</span> New order</button>
+        <button type="button" className="btn btn-secondary tb-primary" onClick={() => setCurrentTab('orders')}><span className="tb-plus" aria-hidden="true">+</span> New order</button>
         <button type="button" onClick={() => setCurrentTab('product_listing')}>Add product</button>
         <button type="button" onClick={() => setCurrentTab('gst')}>GST report</button>
         <button type="button" onClick={() => setCurrentTab('gst')}>Export CSV</button>
@@ -394,7 +394,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
             </button>
             <button
               onClick={closeView}
-              className="text-[#565F52] hover:text-[#0F1913] p-1.5 rounded hover:bg-slate-100 flex items-center"
+              className="btn btn-secondary text-[#565F52] hover:text-[#0F1913] p-1.5 rounded hover:bg-slate-100 flex items-center"
               title="Close this view" aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -444,7 +444,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
             <div className="classic-modal-title" id="logout-title">Log out?</div>
             <div className="classic-modal-body">Aap Management software se bahar ja rahe hain. Log out karne par dobara sign in karna hoga.</div>
             <div className="classic-modal-actions">
-              <button type="button" className="cm-primary" onClick={doLogout}>Log out</button>
+              <button type="button" className="btn btn-danger cm-primary" onClick={doLogout}>Log out</button>
               <button type="button" onClick={() => setLogoutAsk(false)}>Cancel</button>
             </div>
           </div>

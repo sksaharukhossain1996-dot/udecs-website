@@ -110,11 +110,11 @@ export const MeetingRoom: React.FC = () => {
       </div>
 
       <div className="mr-tabs" role="tablist" aria-label="Meeting Room">
-        <button type="button" role="tab" className="mr-tab" aria-selected={stage === 'ai'}
+        <button type="button" role="tab" className="btn btn-secondary mr-tab" aria-selected={stage === 'ai'}
           onClick={() => setStage('ai')}>
           <MessagesSquare size={17} /> AI team se baat
         </button>
-        <button type="button" role="tab" className="mr-tab" aria-selected={stage === 'video'}
+        <button type="button" role="tab" className="btn btn-secondary mr-tab" aria-selected={stage === 'video'}
           onClick={() => setStage('video')}>
           <Video size={17} /> Video call
         </button>

@@ -159,7 +159,7 @@ export const AdminSettings: React.FC = () => {
             </p>
             <button
               disabled aria-disabled="true" title="Disabled: this would delete browser-only records"
-              className="w-full bg-[#FBFAF5] hover:bg-[#E4E8D9] text-red-800 border border-[#CBCFB9] py-2 rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              className="btn btn-secondary w-full bg-[#FBFAF5] hover:bg-[#E4E8D9] text-red-800 border border-[#CBCFB9] py-2 rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Reset disabled - protects browser-only data</span>

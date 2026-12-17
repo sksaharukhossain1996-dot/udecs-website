@@ -259,7 +259,7 @@ export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; open
               }}
               idPrefix="DOC"
               renderRowActions={(row) => (
-                <button className="ed-mini ed-open" onClick={() => setOpenDoc({ kind: section === 'proforma' ? 'PROFORMA INVOICE' : 'COMMERCIAL INVOICE', doc: row })}>Open</button>
+                <button className="btn btn-secondary ed-mini ed-open" onClick={() => setOpenDoc({ kind: section === 'proforma' ? 'PROFORMA INVOICE' : 'COMMERCIAL INVOICE', doc: row })}>Open</button>
               )}
             />
           )}
@@ -291,7 +291,7 @@ export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; open
           makeEmpty={() => ({ id: newId('PL'), number: nextNumber('PL', packing.rows.map((r) => r.number)), date: isoToday(), invoiceNo: '', buyerId: '', portOfLoading: 'INCCU - Kolkata Sea', portOfDischarge: '', containerNo: '', items: [], note: '' })}
           idPrefix="PL"
           renderRowActions={(row) => (
-            <button className="ed-mini ed-open" onClick={async () => {
+            <button className="btn btn-secondary ed-mini ed-open" onClick={async () => {
               try {
                 const buyer = buyers.rows.find((b) => b.id === row.buyerId);
                 const pdf = await buildPackingListPdf({ letterhead, list: row, buyer });
@@ -330,7 +330,7 @@ export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; open
           idPrefix="SB"
           importHint="This sheet is what the CHA types into ICEGATE. Nothing here is filed automatically - no GSP licence is used."
           renderRowActions={(row) => (
-            <button className="ed-mini ed-open" onClick={async () => {
+            <button className="btn btn-secondary ed-mini ed-open" onClick={async () => {
               try {
                 const invoice = invoices.rows.find((i) => i.number === row.invoiceNo);
                 const buyer = buyers.rows.find((b) => b.id === (invoice?.buyerId || row.buyerId));
@@ -440,10 +440,10 @@ function Dashboard(props: { buyers: Buyer[]; master: ProductMaster[]; invoices: 
       <div className="ed-panel">
         <h2>Start here</h2>
         <ol>
-          <li><button className="ed-link" onClick={() => void props.onImport()}>Import the {props.storeCount} store products into the export master</button> - HS codes are suggested, you confirm them.</li>
-          <li><button className="ed-link" onClick={() => props.onGo('buyers')}>Add the first buyer</button> - country, currency, Incoterm and payment terms.</li>
-          <li><button className="ed-link" onClick={() => props.onGo('proforma')}>Make a proforma invoice</button> - it prints on the UDECS letterhead with the IEC + GSTIN line.</li>
-          <li><button className="ed-link" onClick={() => props.onGo('invoice')}>Turn it into a commercial invoice</button> - PDF, e-Sanchit copy and packing list follow.</li>
+          <li><button className="btn btn-secondary ed-link" onClick={() => void props.onImport()}>Import the {props.storeCount} store products into the export master</button> - HS codes are suggested, you confirm them.</li>
+          <li><button className="btn btn-secondary ed-link" onClick={() => props.onGo('buyers')}>Add the first buyer</button> - country, currency, Incoterm and payment terms.</li>
+          <li><button className="btn btn-secondary ed-link" onClick={() => props.onGo('proforma')}>Make a proforma invoice</button> - it prints on the UDECS letterhead with the IEC + GSTIN line.</li>
+          <li><button className="btn btn-secondary ed-link" onClick={() => props.onGo('invoice')}>Turn it into a commercial invoice</button> - PDF, e-Sanchit copy and packing list follow.</li>
         </ol>
       </div>
       <div className="ed-panel">

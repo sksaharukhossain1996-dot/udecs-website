@@ -108,7 +108,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
         <div className="xl:col-span-2 bg-white rounded-lg border border-[#CBCFB9] shadow-xs overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
             <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Recent orders</h3>
-            <button onClick={()=>onNavigate('orders')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Open Orders →</button>
+            <button onClick={()=>onNavigate('orders')} className="btn btn-link">Open Orders →</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-[11px] table-fixed">
@@ -143,7 +143,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
         <div className="bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
           <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
             <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Stock alerts</h3>
-            <button onClick={()=>onNavigate('inventory')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Inventory →</button>
+            <button onClick={()=>onNavigate('inventory')} className="btn btn-link">Inventory →</button>
           </div>
           <div className="p-3 space-y-2">
             {lowStockSorted.length===0&&<p className="text-xs text-[#565F52] px-1 py-3">Koi item alert level par nahi hai.</p>}
@@ -190,7 +190,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
       <div className="bg-white rounded-lg border border-[#CBCFB9] shadow-xs">
         <div className="flex items-center justify-between px-4 py-3 border-b border-[#CBCFB9]">
           <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Latest activity</h3>
-          <button onClick={()=>onNavigate('audit')} className="text-xs font-semibold text-[#A87C1F] hover:underline">Full audit trail →</button>
+          <button onClick={()=>onNavigate('audit')} className="btn btn-link">Full audit trail →</button>
         </div>
         <div className="divide-y divide-[#CBCFB9]/60">
           {latestActivity.length===0&&<p className="px-4 py-5 text-xs text-[#565F52]">Is browser me abhi koi activity record nahi hui.</p>}
@@ -360,7 +360,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             </h3>
             <button
               onClick={() => onNavigate('orders')}
-              className="text-xs font-semibold text-[#A87C1F] hover:underline"
+              className="btn btn-link"
             >
               View All Orders →
             </button>
@@ -412,7 +412,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             </h3>
             <button
               onClick={() => onNavigate('audit')}
-              className="text-xs font-semibold text-[#A87C1F] hover:underline"
+              className="btn btn-link"
             >
               Loaded recorded log ({recordedAuditLogs.length}) →
             </button>

@@ -144,12 +144,12 @@ export function ProductEditDialog({product,onClose,onSaved}:{product:Product;onC
    </label>
    {error&&<div role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm space-y-2">
     <p>{error}</p>
-    <button type="button" className="border border-red-300 rounded px-3 py-1 text-xs font-semibold" onClick={()=>{setError('');setAttempted(false);}}>Retry</button>
+    <button type="button" className="btn btn-secondary border border-red-300 rounded px-3 py-1 text-xs font-semibold" onClick={()=>{setError('');setAttempted(false);}}>Retry</button>
    </div>}
    <p>Saving publishes these metadata changes to udecs.store. If the product changed since opening, save stops.</p>
    <div className="flex gap-2">
     <button disabled={busy} className="border p-2 rounded">{busy?'Saving...':'Save reviewed edit'}</button>
-    <button type="button" disabled={busy} className="border p-2 rounded" onClick={back}>← Back</button>
+    <button type="button" disabled={busy} className="btn btn-secondary border p-2 rounded" onClick={back}>← Back</button>
    </div>
   </form>
  </div>;

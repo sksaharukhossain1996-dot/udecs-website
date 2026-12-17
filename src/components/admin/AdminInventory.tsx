@@ -742,7 +742,7 @@ export const AdminInventory: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#0F1913] text-white rounded font-bold hover:bg-[#182620]"
+                  className="btn btn-primary px-5 py-2 bg-[#0F1913] text-white rounded font-bold hover:bg-[#182620]"
                 >
                   Save Product to Inventory
                 </button>

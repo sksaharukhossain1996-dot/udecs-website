@@ -13,6 +13,7 @@ import { AdminInventory } from '../components/admin/AdminInventory';
 import { AdminOrders } from '../components/admin/AdminOrders';
 import { AdminSettings } from '../components/admin/AdminSettings';
 import { AdminProductListings } from '../components/admin/AdminProductListings';
+import { AdminExportDesk } from '../components/admin/AdminExportDesk';
 import { Footer } from '../components/store/Footer';
 
 const now = new Date().toISOString();
@@ -67,7 +68,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 function Preview() {
   return (
     <StoreContext.Provider value={fake}>
-      <div className="pv-wrap">
+      <div className="pv-wrap premium-admin"><div className="classic-win">
         <Block title="Sidebar and navigation">
           <div className="pv-sidebar-host classic-shell"><AdminSidebar currentTab="overview" onSelectTab={noop} onExitAdmin={noop} onCloseMenu={noop} /></div>
         </Block>
@@ -76,8 +77,9 @@ function Preview() {
         <Block title="Products and stock form"><AdminInventory /></Block>
         <Block title="Product listing form"><AdminProductListings /></Block>
         <Block title="Business profile with IEC"><AdminSettings /></Block>
+        <Block title="Export desk"><AdminExportDesk /></Block>
         <Block title="Storefront footer with IEC"><Footer /></Block>
-      </div>
+      </div></div>
     </StoreContext.Provider>
   );
 }

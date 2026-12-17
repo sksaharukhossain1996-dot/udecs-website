@@ -347,7 +347,7 @@ export const AdminGmailHub: React.FC = () => {
 
               <button
                 onClick={handleDisconnect}
-                className="text-xs text-red-600 hover:text-red-700 font-semibold px-2 py-1"
+                className="btn btn-secondary text-xs text-red-600 hover:text-red-700 font-semibold px-2 py-1"
               >
                 Disconnect
               </button>
@@ -738,7 +738,7 @@ export const AdminGmailHub: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSending}
-                  className="bg-[#0F1913] hover:bg-[#182620] text-white px-5 py-2 rounded text-xs font-bold flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
+                  className="btn btn-secondary bg-[#0F1913] hover:bg-[#182620] text-white px-5 py-2 rounded text-xs font-bold flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5 text-[#CC9A2E]" />
                   <span>Review &amp; Send</span>
@@ -849,7 +849,7 @@ export const AdminGmailHub: React.FC = () => {
               <button
                 type="button"
                 onClick={executeTrashEmail}
-                className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-[0.98]"
+                className="btn btn-primary bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded text-xs font-bold flex items-center gap-2 transition-all shadow-md active:scale-[0.98]"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Confirm Move to Trash</span>

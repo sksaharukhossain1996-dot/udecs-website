@@ -143,7 +143,7 @@ export const AdminNotifications: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full bg-[#0F1913] hover:bg-[#182620] text-white py-2.5 rounded font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+              className="btn btn-secondary w-full bg-[#0F1913] hover:bg-[#182620] text-white py-2.5 rounded font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
             >
               <Send className="w-3.5 h-3.5 text-[#CC9A2E]" />
               <span>

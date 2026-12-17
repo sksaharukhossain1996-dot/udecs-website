@@ -209,7 +209,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
   <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
    <div className="flex items-center justify-between gap-3">
-    <button type="button" onClick={onClose} className="text-xs underline text-[#17385b] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
+    <button type="button" onClick={onClose} className="btn btn-secondary text-xs underline text-[#17385b] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
     <span className="text-[11px] font-semibold uppercase tracking-wide text-[#33587A]">{stepLine}</span>
    </div>
    <div className="text-center select-none">

@@ -136,7 +136,7 @@ export const AdminCollaboration: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="bg-[#0F1913] hover:bg-[#182620] text-white px-3.5 py-2 rounded font-bold flex items-center gap-1 shrink-0"
+                  className="btn btn-primary bg-[#0F1913] hover:bg-[#182620] text-white px-3.5 py-2 rounded font-bold flex items-center gap-1 shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#CC9A2E]" />
                   <span>Add Task</span>

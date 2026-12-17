@@ -21,7 +21,7 @@ export const UltraModal: React.FC<{
           <h3>{title}</h3>
           {subtitle ? <p>{subtitle}</p> : null}
         </div>
-        <button type="button" className="uf-x" onClick={onClose} aria-label="Close"><X size={17} /></button>
+        <button type="button" className="btn btn-secondary uf-x" onClick={onClose} aria-label="Close"><X size={17} /></button>
       </div>
       <div className="uf-body">{children}</div>
       {footer ? <div className="uf-foot">{footer}</div> : null}

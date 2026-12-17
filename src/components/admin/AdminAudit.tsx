@@ -69,7 +69,7 @@ export const AdminAudit: React.FC = () => {
 
         <button
           onClick={exportAuditCsv}
-          className="inline-flex items-center gap-2 bg-[#182620] hover:bg-[#0F1913] text-white px-3.5 py-2 rounded text-xs font-semibold shadow-xs"
+          className="btn btn-primary inline-flex items-center gap-2 bg-[#182620] hover:bg-[#0F1913] text-white px-3.5 py-2 rounded text-xs font-semibold shadow-xs"
         >
           <Download className="w-3.5 h-3.5 text-[#CC9A2E]" />
           <span>Export Audit Log (CSV)</span>

@@ -850,7 +850,7 @@ export const AdminWebsiteControl: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="w-full bg-[#0F1913] hover:bg-[#182620] text-white py-2.5 rounded font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-xs"
+                  className="btn btn-secondary w-full bg-[#0F1913] hover:bg-[#182620] text-white py-2.5 rounded font-bold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-xs"
                 >
                   <Lock className="w-3.5 h-3.5 text-[#CC9A2E]" />
                   <span>Authenticate & Verify Session</span>
@@ -1102,7 +1102,7 @@ export const AdminWebsiteControl: React.FC = () => {
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full bg-[#182620] hover:bg-[#0F1913] text-white py-3 rounded font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+                    className="btn btn-primary w-full bg-[#182620] hover:bg-[#0F1913] text-white py-3 rounded font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
                   >
                     <Plus className="w-4 h-4 text-[#CC9A2E]" />
                     <span>Publish & Start Selling on Website Now</span>
@@ -1480,7 +1480,7 @@ export const AdminWebsiteControl: React.FC = () => {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="bg-[#182620] hover:bg-[#0F1913] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
+              className="btn btn-primary bg-[#182620] hover:bg-[#0F1913] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
             >
               <Save className="w-4 h-4 text-[#CC9A2E]" />
               <span>Save & Publish Website Texts</span>
@@ -1655,7 +1655,7 @@ export const AdminWebsiteControl: React.FC = () => {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="bg-[#182620] hover:bg-[#0F1913] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
+              className="btn btn-primary bg-[#182620] hover:bg-[#0F1913] text-white px-6 py-3 rounded font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
             >
               <Save className="w-4 h-4 text-[#CC9A2E]" />
               <span>Save & Update Contact Details</span>

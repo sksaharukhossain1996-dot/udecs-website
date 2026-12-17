@@ -597,3 +597,292 @@ body:has(.premium-admin) footer{display:none !important}
   .premium-admin{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px)) !important}
   .premium-admin::after{height:calc(30px + env(safe-area-inset-bottom,0px)) !important}
 }
+
+/* ==========================================================================
+   18. BUTTON SYSTEM — one premium button style for the whole management
+   portal. Boss asked (17 Dec): "pura software button aisa classes hona
+   chahiye" while pointing at the classic blue window. Presentation only: no
+   behaviour, wording, permission or API change.
+
+   Use the classes in new markup:
+     <button class="btn btn-primary">Save</button>
+     <button class="btn btn-secondary">Cancel</button>
+     <button class="btn btn-danger">Delete</button>
+     <button class="btn btn-icon" aria-label="Close">x</button>
+     <button class="btn btn-primary is-loading" aria-busy="true">Saving...</button>
+     <button class="btn btn-primary btn-sm">Small</button>
+
+   Older markup that still carries colour utilities is mapped onto the same
+   system by section 18b, so every tab looks the same without a rewrite.
+   Colours come from the variables below, so a palette change (for example the
+   green store sweep) re-maps here and every button follows.
+   ========================================================================== */
+.premium-admin{
+  --btn-h:34px;
+  --btn-h-sm:28px;
+  --btn-radius:6px;
+  --btn-font:13px;
+  --btn-gap:6px;
+  --btn-pad:14px;
+
+  --btn-primary-1:#2E5C8A;
+  --btn-primary-2:#1B3A5B;
+  --btn-primary-line:#0B2A4A;
+  --btn-primary-ink:#FFFFFF;
+  --btn-primary-hover-1:#35699B;
+  --btn-primary-hover-2:#20456A;
+
+  --btn-secondary-1:#FFFFFF;
+  --btn-secondary-2:#DCE4EE;
+  --btn-secondary-line:#8FA2B8;
+  --btn-secondary-ink:#17334F;
+  --btn-secondary-hover-2:#E7EEF7;
+
+  --btn-danger-1:#B5342F;
+  --btn-danger-2:#8E211D;
+  --btn-danger-line:#6E1512;
+  --btn-danger-ink:#FFFFFF;
+  --btn-danger-hover-1:#C24540;
+
+  --btn-focus:#C8952F;
+}
+
+.premium-admin .btn,
+.premium-admin button.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
+  min-height:var(--btn-h);height:auto;padding:0 var(--btn-pad);
+  font-family:'Archivo',system-ui,sans-serif;font-size:var(--btn-font);font-weight:600;
+  line-height:1.2;letter-spacing:.01em;white-space:nowrap;
+  border:1px solid transparent;border-radius:var(--btn-radius);
+  cursor:pointer;text-decoration:none;vertical-align:middle;
+  transition:background 120ms ease,box-shadow 120ms ease,border-color 120ms ease,color 120ms ease,transform 60ms ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.premium-admin .btn svg{width:15px;height:15px;flex:none}
+
+/* primary: Save, Publish, Add, Export, Confirm */
+.premium-admin .btn-primary{
+  background:linear-gradient(180deg,var(--btn-primary-1),var(--btn-primary-2));
+  border-color:var(--btn-primary-line);color:var(--btn-primary-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(9,30,54,.18);
+}
+.premium-admin .btn-primary:hover:not(:disabled){
+  background:linear-gradient(180deg,var(--btn-primary-hover-1),var(--btn-primary-hover-2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 2px 6px rgba(9,30,54,.22);
+}
+/* secondary: Cancel, Back, Edit, filters, toolbar actions */
+.premium-admin .btn-secondary{
+  background:linear-gradient(180deg,var(--btn-secondary-1),var(--btn-secondary-2));
+  border-color:var(--btn-secondary-line);color:var(--btn-secondary-ink);
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(9,30,54,.10);
+}
+.premium-admin .btn-secondary:hover:not(:disabled){
+  background:linear-gradient(180deg,#FFFFFF,var(--btn-secondary-hover-2));
+  box-shadow:inset 0 1px 0 #FFFFFF,0 2px 5px rgba(9,30,54,.14);
+}
+/* danger: Delete, Archive, Sign out of a device */
+.premium-admin .btn-danger{
+  background:linear-gradient(180deg,var(--btn-danger-1),var(--btn-danger-2));
+  border-color:var(--btn-danger-line);color:var(--btn-danger-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(60,10,8,.20);
+}
+.premium-admin .btn-danger:hover:not(:disabled){
+  background:linear-gradient(180deg,var(--btn-danger-hover-1),var(--btn-danger-2));
+}
+/* ghost: low-emphasis actions inside a card or a row */
+.premium-admin .btn-ghost{
+  background:transparent;border-color:transparent;color:var(--btn-secondary-ink);
+  box-shadow:none;
+}
+.premium-admin .btn-ghost:hover:not(:disabled){background:#E3EAF3;border-color:#C6D2E0}
+
+/* icon-only: square, same height, always labelled with aria-label */
+.premium-admin .btn-icon{
+  width:var(--btn-h);min-width:var(--btn-h);padding:0;
+  background:linear-gradient(180deg,var(--btn-secondary-1),var(--btn-secondary-2));
+  border-color:var(--btn-secondary-line);color:var(--btn-secondary-ink);
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(9,30,54,.10);
+}
+.premium-admin .btn-icon:hover:not(:disabled){background:linear-gradient(180deg,#FFFFFF,var(--btn-secondary-hover-2))}
+.premium-admin .btn-icon.btn-danger{background:linear-gradient(180deg,var(--btn-danger-1),var(--btn-danger-2));border-color:var(--btn-danger-line);color:#fff}
+
+/* size + layout helpers */
+.premium-admin .btn-sm{min-height:var(--btn-h-sm);font-size:12px;padding:0 10px;--btn-radius:5px}
+.premium-admin .btn-sm.btn-icon{width:var(--btn-h-sm);min-width:var(--btn-h-sm);padding:0}
+.premium-admin .btn-block{width:100%}
+.premium-admin .btn-group{display:inline-flex;flex-wrap:wrap;gap:8px}
+
+/* pressed */
+.premium-admin .btn:active:not(:disabled){transform:translateY(1px);box-shadow:inset 1px 2px 4px rgba(9,30,54,.28)}
+
+/* keyboard focus stays visible on every button */
+.premium-admin .btn:focus-visible{
+  outline:2px solid var(--btn-focus);outline-offset:2px;
+  box-shadow:0 0 0 1px #FFFFFF inset;
+}
+
+/* disabled */
+.premium-admin .btn:disabled,
+.premium-admin .btn[aria-disabled="true"]{
+  opacity:.55;cursor:not-allowed;transform:none;
+  filter:saturate(.7);
+}
+
+/* loading: keep the label, add a spinner, block repeat clicks */
+.premium-admin .btn.is-loading,
+.premium-admin .btn[aria-busy="true"]{position:relative;color:transparent !important;pointer-events:none}
+.premium-admin .btn.is-loading::after,
+.premium-admin .btn[aria-busy="true"]::after{
+  content:"";position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  border:2px solid rgba(255,255,255,.45);border-top-color:#FFFFFF;border-radius:50%;
+  animation:ce-btn-spin .7s linear infinite;
+}
+.premium-admin .btn-secondary.is-loading::after,
+.premium-admin .btn-secondary[aria-busy="true"]::after,
+.premium-admin .btn-icon.is-loading::after,
+.premium-admin .btn-icon[aria-busy="true"]::after{
+  border-color:rgba(23,51,79,.28);border-top-color:#17334F;
+}
+@keyframes ce-btn-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .premium-admin .btn{transition:none}
+  .premium-admin .btn.is-loading::after,.premium-admin .btn[aria-busy="true"]::after{animation-duration:2s}
+}
+
+/* ---------- 18b. map older colour-utility buttons onto the system ---------- */
+/* primary family */
+.premium-admin button[class*="bg-[#183758]"],
+.premium-admin button[class*="bg-[#233f66]"],
+.premium-admin button[class*="bg-[#0F1913]"],
+.premium-admin button[class*="bg-[#182620]"],
+.premium-admin button[class*="bg-[#183C2F]"],
+.premium-admin button[class*="bg-[#CC9A2E]"],
+.premium-admin button[class*="bg-blue-950"],
+.premium-admin button[class*="bg-emerald-700"],
+.premium-admin button[class*="bg-emerald-600"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
+  min-height:var(--btn-h);padding:0 var(--btn-pad);
+  background:linear-gradient(180deg,var(--btn-primary-1),var(--btn-primary-2));
+  border:1px solid var(--btn-primary-line);border-radius:var(--btn-radius);
+  color:var(--btn-primary-ink);font-size:var(--btn-font);font-weight:600;line-height:1.2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(9,30,54,.18);
+  transition:background 120ms ease,box-shadow 120ms ease,transform 60ms ease;
+}
+.premium-admin button[class*="bg-[#183758]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#233f66]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#0F1913]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#182620]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#183C2F]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#CC9A2E]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-blue-950"]:hover:not(:disabled),
+.premium-admin button[class*="bg-emerald-700"]:hover:not(:disabled),
+.premium-admin button[class*="bg-emerald-600"]:hover:not(:disabled){
+  background:linear-gradient(180deg,var(--btn-primary-hover-1),var(--btn-primary-hover-2));
+}
+/* danger family */
+.premium-admin button[class*="bg-red-700"],
+.premium-admin button[class*="bg-red-600"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
+  min-height:var(--btn-h);padding:0 var(--btn-pad);
+  background:linear-gradient(180deg,var(--btn-danger-1),var(--btn-danger-2));
+  border:1px solid var(--btn-danger-line);border-radius:var(--btn-radius);
+  color:var(--btn-danger-ink);font-size:var(--btn-font);font-weight:600;line-height:1.2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(60,10,8,.20);
+  transition:background 120ms ease,box-shadow 120ms ease,transform 60ms ease;
+}
+.premium-admin button[class*="bg-red-700"]:hover:not(:disabled),
+.premium-admin button[class*="bg-red-600"]:hover:not(:disabled){
+  background:linear-gradient(180deg,var(--btn-danger-hover-1),var(--btn-danger-2));
+}
+/* neutral family: white/cream panels and outlined buttons */
+.premium-admin button[class*="bg-white"],
+.premium-admin button[class*="bg-[#FBFAF5]"],
+.premium-admin button[class*="border-[#CBCFB9]"],
+.premium-admin button[class*="border-slate-300"],
+.premium-admin button[class*="border-slate-200"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
+  min-height:var(--btn-h);padding:0 var(--btn-pad);
+  background:linear-gradient(180deg,var(--btn-secondary-1),var(--btn-secondary-2));
+  border:1px solid var(--btn-secondary-line);border-radius:var(--btn-radius);
+  color:var(--btn-secondary-ink);font-size:var(--btn-font);font-weight:600;line-height:1.2;
+  box-shadow:inset 0 1px 0 #FFFFFF,0 1px 2px rgba(9,30,54,.10);
+  transition:background 120ms ease,box-shadow 120ms ease,transform 60ms ease;
+}
+.premium-admin button[class*="bg-white"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#FBFAF5]"]:hover:not(:disabled),
+.premium-admin button[class*="border-[#CBCFB9]"]:hover:not(:disabled),
+.premium-admin button[class*="border-slate-300"]:hover:not(:disabled),
+.premium-admin button[class*="border-slate-200"]:hover:not(:disabled){
+  background:linear-gradient(180deg,#FFFFFF,var(--btn-secondary-hover-2));
+}
+/* shared pressed + focus + disabled for the mapped buttons */
+.premium-admin button[class*="bg-[#183758]"]:focus-visible,
+.premium-admin button[class*="bg-[#233f66]"]:focus-visible,
+.premium-admin button[class*="bg-[#0F1913]"]:focus-visible,
+.premium-admin button[class*="bg-[#182620]"]:focus-visible,
+.premium-admin button[class*="bg-[#183C2F]"]:focus-visible,
+.premium-admin button[class*="bg-[#CC9A2E]"]:focus-visible,
+.premium-admin button[class*="bg-blue-950"]:focus-visible,
+.premium-admin button[class*="bg-emerald-700"]:focus-visible,
+.premium-admin button[class*="bg-red-700"]:focus-visible,
+.premium-admin button[class*="bg-red-600"]:focus-visible,
+.premium-admin button[class*="bg-white"]:focus-visible,
+.premium-admin button[class*="bg-[#FBFAF5]"]:focus-visible,
+.premium-admin button[class*="border-[#CBCFB9]"]:focus-visible,
+.premium-admin button[class*="border-slate-300"]:focus-visible,
+.premium-admin button[class*="border-slate-200"]:focus-visible{
+  outline:2px solid var(--btn-focus);outline-offset:2px;
+}
+.premium-admin button[class*="bg-[#183758]"]:disabled,
+.premium-admin button[class*="bg-[#233f66]"]:disabled,
+.premium-admin button[class*="bg-[#0F1913]"]:disabled,
+.premium-admin button[class*="bg-[#182620]"]:disabled,
+.premium-admin button[class*="bg-[#183C2F]"]:disabled,
+.premium-admin button[class*="bg-[#CC9A2E]"]:disabled,
+.premium-admin button[class*="bg-blue-950"]:disabled,
+.premium-admin button[class*="bg-emerald-700"]:disabled,
+.premium-admin button[class*="bg-red-700"]:disabled,
+.premium-admin button[class*="bg-red-600"]:disabled,
+.premium-admin button[class*="bg-white"]:disabled,
+.premium-admin button[class*="bg-[#FBFAF5]"]:disabled,
+.premium-admin button[class*="border-[#CBCFB9]"]:disabled,
+.premium-admin button[class*="border-slate-300"]:disabled,
+.premium-admin button[class*="border-slate-200"]:disabled{
+  opacity:.55;cursor:not-allowed;transform:none;filter:saturate(.7);
+}
+
+/* ---------- 18c. geometry catch-all: every action button in the window
+   shares one height, radius, font and spacing, whatever markup it came from.
+   Colours still come from .btn-* or the mapping in 18b. Link-style actions
+   (.btn-link) and icon buttons keep their own shape. ---------- */
+.premium-admin .classic-win button:not(.classic-titlebar button):not(.classic-menubar button):not(.classic-tabs button):not(.classic-toolbar button):not(.udecs-workspace nav button):not(.classic-statusbar button):not(.btn-link){
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
+  min-height:var(--btn-h) !important;height:auto !important;
+  padding:0 var(--btn-pad) !important;
+  font-family:'Archivo',system-ui,sans-serif;font-size:var(--btn-font) !important;font-weight:600;line-height:1.2;
+  border-radius:var(--btn-radius) !important;
+  transition:background 120ms ease,box-shadow 120ms ease,border-color 120ms ease,color 120ms ease,transform 60ms ease;
+}
+.premium-admin .classic-win button.btn-sm:not(.btn-link){min-height:var(--btn-h-sm) !important;padding:0 10px !important;font-size:12px !important;border-radius:5px !important}
+.premium-admin .classic-win button.btn-icon{width:var(--btn-h);min-width:var(--btn-h);padding:0 !important}
+.premium-admin .classic-win button.btn-icon.btn-sm{width:var(--btn-h-sm);min-width:var(--btn-h-sm)}
+
+/* text-link actions inside cards: same font and colour everywhere, no chrome */
+.premium-admin .classic-win button.btn-link{
+  display:inline-flex;align-items:center;gap:4px;
+  background:transparent !important;border:0 !important;box-shadow:none !important;
+  padding:0 !important;min-height:0 !important;height:auto !important;
+  color:#1B4A7C !important;font-size:12.5px !important;font-weight:600;
+  text-decoration:none;border-radius:0 !important;cursor:pointer;
+}
+.premium-admin .classic-win button.btn-link:hover{color:#0B2A4A !important;text-decoration:underline}
+.premium-admin .classic-win button.btn-link:focus-visible{outline:2px solid var(--btn-focus);outline-offset:2px;border-radius:3px !important}
+
+@media (max-width:640px){
+  /* phones: 40px touch targets, still one height everywhere */
+  .premium-admin .classic-win button:not(.classic-titlebar button):not(.classic-menubar button):not(.classic-tabs button):not(.classic-toolbar button):not(.udecs-workspace nav button):not(.classic-statusbar button):not(.btn-link){
+    min-height:40px !important;
+  }
+  .premium-admin .classic-win button.btn-sm:not(.btn-link){min-height:36px !important}
+  .premium-admin .classic-win button.btn-link{min-height:0 !important}
+}

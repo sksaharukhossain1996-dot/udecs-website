@@ -50,7 +50,7 @@ export const AdminInvestors: React.FC = () => {
         <h2 className="text-xl font-bold text-[#0F1913] flex items-center gap-2">
           <TrendingUp size={22} /> Investor Leads
         </h2>
-        <button onClick={load} className="flex items-center gap-2 px-3 py-2 bg-[#0F1913] text-white rounded-lg text-sm">
+        <button onClick={load} className="btn btn-primary flex items-center gap-2 px-3 py-2 bg-[#0F1913] text-white rounded-lg text-sm">
           <RefreshCw size={14} /> Refresh
         </button>
       </div>
@@ -74,7 +74,7 @@ export const AdminInvestors: React.FC = () => {
                   {lead.message && <p className="text-sm mt-1 italic">"{lead.message}"</p>}
                 </div>
               </div>
-              {lead.archived?<p className="text-sm mt-3">Archived (details retained)</p>:<button disabled={busy} className="mt-3 border border-red-300 rounded px-3 py-2 text-sm text-red-700" onClick={()=>{setRemove(lead);setTyped('');}}>Delete Lead</button>}
+              {lead.archived?<p className="text-sm mt-3">Archived (details retained)</p>:<button disabled={busy} className="btn btn-secondary mt-3 border border-red-300 rounded px-3 py-2 text-sm text-red-700" onClick={()=>{setRemove(lead);setTyped('');}}>Delete Lead</button>}
             </div>
           ))}
         </div>
