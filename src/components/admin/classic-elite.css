@@ -940,3 +940,17 @@ body:has(.premium-admin) footer{display:none !important}
   .premium-admin .ed-list .ed-toolbar{flex-wrap:wrap;gap:8px}
   .premium-admin .ed-list .ed-toolbar .ed-search{flex:1 1 100%}
 }
+
+/* ---------- 21. dedicated Export Import app (export.html) ----------
+   Boss 17 Dec: the separate export app must not show management chrome.
+   The route already opens only the Export Desk tab; this hides the management
+   menu bar, the quick-tool toolbar and the executive top bar so the window is
+   export-import only. staff.html is unaffected (the class is only added on the
+   export entry). ---------- */
+.premium-admin.export-only .classic-menubar,
+.premium-admin.export-only .classic-toolbar,
+.premium-admin.export-only .admin-topbar{display:none !important}
+.premium-admin.export-only .classic-tabs{padding-top:6px}
+
+/* the export app never offers a way back to the shop */
+.export-entry .desktop-login button[aria-label="Back to storefront"]{display:none !important}

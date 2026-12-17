@@ -31,8 +31,8 @@ export function DesktopOwnerLogin({onBack}:{onBack:()=>void}){
         <BackButton onClick={onBack} label="Back to management entry"/>
         <div className="text-center">
           <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
-          <h1 className="text-2xl font-bold">UDECS Management</h1>
-          <p className="text-sm mt-2">Laptop Management · owner sign-in</p>
+          <h1 className="text-2xl font-bold">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'UDECS Export Import' : 'UDECS Management'}</h1>
+          <p className="text-sm mt-2">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'Export Import · owner sign-in' : 'Laptop Management · owner sign-in'}</p>
         </div>
         <p className="text-sm">Your app password is separate from Gmail. Cloud records stay in Firebase. Internet is required.</p>
         {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm">{err}</p>}
@@ -44,7 +44,7 @@ export function DesktopOwnerLogin({onBack}:{onBack:()=>void}){
           <input className="biz-input mt-1" type="email" autoComplete="username" required value={email} readOnly placeholder="Your owner email"/></label>
         <label className="block text-sm">App password
           <input className="biz-input mt-1" type="password" autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
-        <button className="biz-btn w-full" disabled={busy}>{busy?'Signing in...':'Sign in to Management'}</button>
+        <button className="biz-btn w-full" disabled={busy}>{busy?'Signing in...':((typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true)?'Sign in to Export Import':'Sign in to Management')}</button>
       </form>
     </div>
   );

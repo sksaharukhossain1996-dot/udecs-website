@@ -203,7 +203,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
               <Lock className="w-6 h-6" />
             </div>
             <h2 className="text-xl font-bold font-heading text-[#0F1913]">
-              UNICK DIGITAL ERP Portal
+              {exportOnly ? 'UDECS Export Import' : 'UNICK DIGITAL ERP Portal'}
             </h2>
             <p className="text-xs text-[#565F52] mt-1 font-mono">
               {company.domain} · GST: {company.gstin}
@@ -267,11 +267,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
   // Logged-in full ERP View
   return (
-    <ManagementBackContext.Provider value={registerBack}><div className={`premium-admin fixed inset-0 z-50 flex overflow-hidden animate-fadeIn${winMin ? ' admin-min' : ''}`}>
+    <ManagementBackContext.Provider value={registerBack}><div className={`premium-admin fixed inset-0 z-50 flex overflow-hidden animate-fadeIn${winMin ? ' admin-min' : ''}${exportOnly ? ' export-only' : ''}`}>
       <div className="classic-win">
       {/* Classic Elite Ultra title bar */}
       <div className="classic-titlebar">
-        <div className="ct"><img src="/app-logo.png" alt="" />UDECS Management — {CLASSIC_TAB_LABEL[currentTab] || 'Dashboard'}</div>
+        <div className="ct"><img src="/app-logo.png" alt="" />{exportOnly ? 'UDECS Export Import' : ('UDECS Management — ' + (CLASSIC_TAB_LABEL[currentTab] || 'Dashboard'))}</div>
         <div className="cb">
           <button type="button" title="Minimise sidebar" aria-label="Minimise sidebar" onClick={() => setWinMin(v => !v)}>—</button>
           <button type="button" title={isFull ? 'Exit full screen' : 'Full screen'} aria-label={isFull ? 'Exit full screen' : 'Full screen'} onClick={toggleFull}>{isFull ? '❐' : '□'}</button>

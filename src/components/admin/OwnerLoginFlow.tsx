@@ -214,8 +214,8 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
    </div>
    <div className="text-center select-none">
     <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
-    <h1 className="text-2xl font-bold">UDECS Management</h1>
-    <p className="text-sm mt-2">Laptop Management · Owner sign-in</p>
+    <h1 className="text-2xl font-bold">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'UDECS Export Import' : 'UDECS Management'}</h1>
+    <p className="text-sm mt-2">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'Export Import · Owner sign-in' : 'Laptop Management · Owner sign-in'}</p>
    </div>
    {step==='login'&&<p className="text-sm">Your password is separate from Gmail. Records are stored in the cloud. Internet required.</p>}
    {err&&<p role="alert" className="p-3 rounded bg-red-50 text-red-800 text-sm break-words">{err}</p>}
@@ -234,7 +234,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
      <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Show password</label>
      <button type="button" onClick={()=>void sendResetMail()} disabled={busy||mailBusy} className="text-xs font-semibold underline text-[#17385b] bg-transparent">{mailBusy?'Sending...':'Set / Forgot password'}</button>
     </div>
-    <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':'Sign in to Management'}</button>
+    <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':((typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true)?'Sign in to Export Import':'Sign in to Management')}</button>
    </>}
    {step==='pin'&&<>
     <p className="text-sm">Set your 4-digit PIN for next time. Your PIN is stored hashed. 5 wrong attempts lock it for 15 minutes.</p>
