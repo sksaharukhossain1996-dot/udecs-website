@@ -118,6 +118,8 @@ export function ExportTable(props: {
   extraHeader?: React.ReactNode;
   renderRowActions?: (row: any) => React.ReactNode;
   importHint?: string;
+  /** Bulk import: one write for the whole file. Returns true when the server accepted it. */
+  onImportMany?: (rows: any[]) => Promise<boolean>;
 }) {
   const { title, columns, fields, rows, company, onSave, onDelete, makeEmpty, idPrefix } = props;
   const [search, setSearch] = useState('');
@@ -163,20 +165,37 @@ export function ExportTable(props: {
         grid = parseCsv(await file.text());
       }
       if (grid.length < 2) throw new Error('No data rows found in the file.');
-      const header = grid[0].map((h) => h.trim().toLowerCase());
-      const map = fields.map((f) => header.findIndex((h) => h === f.label.toLowerCase() || h === f.key.toLowerCase()));
-      if (!map.some((i) => i >= 0)) throw new Error('Header row does not match this list. Export the list first and keep the same column names.');
-      let added = 0;
+      // Column matching ignores case, spaces, underscores and punctuation, so
+      // "Buyer Name", "buyer_name" and "BuyerName" all find the same column.
+      const norm = (v: any) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const header = grid[0].map((h) => norm(h));
+      const map = fields.map((f) => {
+        const want = [norm(f.label), norm(f.key)];
+        return header.findIndex((h) => h && want.includes(h));
+      });
+      if (!map.some((i) => i >= 0)) {
+        throw new Error('Header row does not match this list. Expected columns: ' + fields.slice(0, 6).map((f) => f.label).join(', ') + (fields.length > 6 ? ', ...' : '') + '. Export this list first and keep the same column names.');
+      }
+      const incoming: any[] = [];
       for (const line of grid.slice(1)) {
         const row: any = { ...makeEmpty(), id: idPrefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+        let filled = false;
         fields.forEach((f, i) => {
           if (map[i] < 0) return;
           const raw = String(line[map[i]] ?? '').trim();
+          if (raw) filled = true;
           row[f.key] = f.type === 'number' ? Number(raw.replace(/[^\d.-]/g, '') || 0) : raw;
         });
-        if (fields.some((f) => String(row[f.key] ?? '').trim())) { await onSave(row); added += 1; }
+        if (filled) incoming.push(row);
       }
-      setMsg(added + ' rows imported into ' + title);
+      if (!incoming.length) throw new Error('Every row in the file was blank.');
+      let savedToServer = true;
+      if (props.onImportMany) {
+        savedToServer = await props.onImportMany(incoming);
+      } else {
+        for (const row of incoming) await onSave(row);
+      }
+      setMsg(incoming.length + ' row' + (incoming.length === 1 ? '' : 's') + ' imported into ' + title + (savedToServer ? '' : ' - saved on this device only, server sync pending'));
     } catch (e) {
       setMsg((e as Error).message);
     } finally {

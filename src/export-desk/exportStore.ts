@@ -67,6 +67,14 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
   const [state, setState] = useState<SyncState>('connecting');
   const remote = useRef(false);
   const skipEcho = useRef(false);
+  // Latest rows, always in sync with the render. The old code closed over the
+  // `rows` of the render that created the callback, so a loop of saves (CSV
+  // import) kept writing the same starting list and only the last row survived.
+  const rowsRef = useRef<T[]>(rows);
+  rowsRef.current = rows;
+  // True when the last server write failed. While true, incoming snapshots must
+  // not overwrite what this device already saved.
+  const localOnly = useRef(false);
 
   useEffect(() => {
     let stop = () => {};
@@ -74,6 +82,7 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
       stop = onSnapshot(
         doc(db, 'exportDesk', key),
         (snap) => {
+          if (localOnly.current) return;
           const data = snap.data() as { rows?: T[] } | undefined;
           if (!snap.exists()) {
             setState('synced');
@@ -106,15 +115,20 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
 
   const save = useCallback(
     async (next: T[]) => {
+      rowsRef.current = next;
       setRows(next);
       localSet(key, next);
       channel?.postMessage({ key, rows: next });
       if (skipEcho.current) skipEcho.current = false;
       try {
         await setDoc(doc(db, 'exportDesk', key), { rows: next, updatedAt: new Date().toISOString() });
+        localOnly.current = false;
         setState('synced');
+        return true;
       } catch {
+        localOnly.current = true;
         setState('local');
+        return false;
       }
     },
     [key],
@@ -122,17 +136,30 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
 
   const upsert = useCallback(
     async (row: T) => {
-      const exists = rows.some((r) => r.id === row.id);
-      await save(exists ? rows.map((r) => (r.id === row.id ? row : r)) : [row, ...rows]);
+      const cur = rowsRef.current;
+      const exists = cur.some((r) => r.id === row.id);
+      return save(exists ? cur.map((r) => (r.id === row.id ? row : r)) : [row, ...cur]);
     },
-    [rows, save],
+    [save],
+  );
+
+  // One write for a whole import: new rows first, existing rows kept, no
+  // duplicate ids. Returns true when the server accepted the write.
+  const upsertMany = useCallback(
+    async (list: T[]) => {
+      const cur = rowsRef.current;
+      const incoming = new Map(list.map((r) => [r.id, r]));
+      const merged = [...list, ...cur.filter((r) => !incoming.has(r.id))];
+      return save(merged);
+    },
+    [save],
   );
 
   const remove = useCallback(async (id: string) => {
-    await save(rows.filter((r) => r.id !== id));
-  }, [rows, save]);
+    return save(rowsRef.current.filter((r) => r.id !== id));
+  }, [save]);
 
-  return { rows, save, upsert, remove, state };
+  return { rows, save, upsert, upsertMany, remove, state };
 }
 
 export const syncLabel = (state: SyncState) =>

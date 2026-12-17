@@ -194,6 +194,7 @@ export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; open
           rows={buyers.rows}
           company={letterhead.legalName}
           onSave={(row) => buyers.upsert({ ...emptyBuyer(newId('BUY')), ...row })}
+          onImportMany={(rows) => buyers.upsertMany(rows.map((row) => ({ ...emptyBuyer(newId('BUY')), ...row })))}
           onDelete={buyers.remove}
           makeEmpty={() => emptyBuyer(newId('BUY'))}
           idPrefix="BUY"
@@ -214,6 +215,7 @@ export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; open
             rows={master.rows}
             company={letterhead.legalName}
             onSave={(row) => master.upsert({ ...row, hsCode: row.hsCode || suggestHs(row.name).hs })}
+            onImportMany={(rows) => master.upsertMany(rows.map((row) => ({ ...row, hsCode: row.hsCode || suggestHs(row.name).hs })))}
             onDelete={master.remove}
             makeEmpty={() => ({ id: newId('PM'), productId: '', name: '', sku: '', hsn: '', hsCode: '', description: '', unit: 'PCS', netKg: 0, grossKg: 0, fobUSD: 0, category: '' })}
             idPrefix="PM"
