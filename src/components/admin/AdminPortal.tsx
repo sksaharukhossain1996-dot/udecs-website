@@ -105,11 +105,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     signInWithGoogleAuth,
     signOutFirebaseAuth,
   } = useStore();
-  const [navigation, setNavigation] = useState({current: 'overview' as AdminTab, history: [] as AdminTab[]});
+  // Dedicated Export Import app (export.html): opens straight on the export
+  // desk and shows only that section. Same login, same data, same rules.
+  const exportOnly = typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true;
+  const [navigation, setNavigation] = useState({current: (exportOnly ? 'export_desk' : 'overview') as AdminTab, history: [] as AdminTab[]});
   const currentTab = navigation.current;
   // A hidden tab (deep link, restored history) lands on the dashboard instead.
   const showTab = (tab: AdminTab) => currentTab === tab && !isManagementTabHidden(tab);
-  useEffect(() => { if (isManagementTabHidden(currentTab)) setNavigation({ current: 'overview', history: [] }); }, [currentTab]);
+  useEffect(() => { if (isManagementTabHidden(currentTab)) setNavigation({ current: exportOnly ? 'export_desk' : 'overview', history: [] }); }, [currentTab]);
   const [legacyOverviewOpen,setLegacyOverviewOpen]=useState(false);
   const [quotationSeed,setQuotationSeed]=useState<any>(null);
   const [localBack, setLocalBack] = useState<LocalBack[]>([]);
@@ -310,17 +313,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       </div>
       {/* Classic beveled tab strip */}
       <div className="classic-tabs" role="tablist" aria-label="Sections">
-        {CLASSIC_MENU.filter(item => !isManagementTabHidden(item.tab)).map(item => (
+        {CLASSIC_MENU.filter(item => (exportOnly ? item.tab === 'export_desk' : !isManagementTabHidden(item.tab))).map(item => (
           <button key={item.tab} type="button" role="tab" aria-selected={currentTab === item.tab} className={currentTab === item.tab ? 'on' : ''} onClick={() => setCurrentTab(item.tab)}>{item.label}</button>
         ))}
       </div>
       <div className="classic-shell">
       {/* Sidebar */}
-      <AdminSidebar
+      {!exportOnly && <AdminSidebar
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         onExitAdmin={() => requestExit()}
-      />
+      />}
 
       {/* Main Content Area with Executive Top Bar */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">

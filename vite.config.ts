@@ -16,6 +16,7 @@ export default defineConfig(() => {
           customerApp: path.resolve(import.meta.dirname, 'customer-app.html'),
           shopNow: path.resolve(import.meta.dirname, 'shop-now.html'),
           staff: path.resolve(import.meta.dirname, 'staff.html'),
+          exportApp: path.resolve(import.meta.dirname, 'export.html'),
           admin: path.resolve(import.meta.dirname, 'admin-app.html'),
         },
       },

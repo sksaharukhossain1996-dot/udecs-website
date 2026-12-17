@@ -1,0 +1,18 @@
+{
+  "name": "UDECS Export Import",
+  "short_name": "UDECS Export",
+  "description": "Export and import work for UDECS: buyers, products and HS codes, proforma and commercial invoices, packing list, shipping bill data, IEC and licences, document vault and realisation. Auto syncs with the management software.",
+  "start_url": "/export.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B2A4A",
+  "theme_color": "#173E68",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/app-logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -908,3 +908,35 @@ body:has(.premium-admin) footer{display:none !important}
     flex:0 0 auto;min-height:28px !important;font-size:12px !important;padding:0 9px !important;border-radius:5px !important;
   }
 }
+
+/* ---------- 20. Export Desk lists on a phone: the action column stays on
+   screen (Boss 17 Dec: in IEC & Licences the Delete button was cut off at the
+   right edge). Same treatment as the Inventory list. Presentation only. ---------- */
+@media (max-width:640px){
+  .premium-admin .ed-list .ed-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .premium-admin .ed-list .ed-table th:last-child,
+  .premium-admin .ed-list .ed-table td:last-child{
+    position:sticky;right:0;z-index:2;background:#FFFFFF;
+    box-shadow:-8px 0 10px -8px rgba(9,30,54,.35);
+  }
+  .premium-admin .ed-list .ed-table th:last-child{background:#EEF0E7}
+  .premium-admin .ed-list .ed-table td:last-child > div{
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+  }
+  .premium-admin .ed-list .ed-table td:last-child button{
+    flex:0 0 auto;min-height:34px !important;font-size:12px !important;padding:0 9px !important;border-radius:5px !important;
+  }
+}
+@media (max-width:640px){
+  /* the Export Desk action cell is a plain td with buttons inside */
+  .premium-admin .ed-list .ed-table td.ed-actions{
+    display:flex !important;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;
+    min-width:150px;
+  }
+  .premium-admin .ed-list .ed-table td.ed-actions .ed-mini{flex:0 0 auto}
+}
+@media (max-width:640px){
+  /* phone: the export list toolbar wraps instead of running off the screen */
+  .premium-admin .ed-list .ed-toolbar{flex-wrap:wrap;gap:8px}
+  .premium-admin .ed-list .ed-toolbar .ed-search{flex:1 1 100%}
+}

@@ -82,18 +82,23 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
       stop = onSnapshot(
         doc(db, 'exportDesk', key),
         (snap) => {
-          if (localOnly.current) return;
           const data = snap.data() as { rows?: T[] } | undefined;
           if (!snap.exists()) {
             setState('synced');
             return;
           }
-          const next = Array.isArray(data?.rows) ? (data!.rows as T[]) : [];
+          const serverRows = Array.isArray(data?.rows) ? (data!.rows as T[]) : [];
           remote.current = true;
           skipEcho.current = true;
+          let next = serverRows;
+          if (localOnly.current) {
+            const seen = new Set(serverRows.map((r) => r.id));
+            const unsaved = rowsRef.current.filter((r) => !seen.has(r.id));
+            if (unsaved.length) next = [...unsaved, ...serverRows];
+          }
           setRows(next);
           localSet(key, next);
-          setState('synced');
+          setState(localOnly.current ? 'local' : 'synced');
         },
         () => setState('local'),
       );
