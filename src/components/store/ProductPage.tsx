@@ -53,7 +53,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
 
   const images = useMemo(() => {
     const list = [product.imageUrl, ...((product.photos as string[] | undefined) || [])].filter(Boolean) as string[];
-    return list.length ? list : [];
+    return list.filter((v, i) => list.indexOf(v) === i);
   }, [product]);
 
   const price = Number(product.price) || 0;

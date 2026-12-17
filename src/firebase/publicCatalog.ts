@@ -37,6 +37,7 @@ type Card = {
   quantityStep: number; minimumOrderQty: number; weightKg: number; supplierInStock: boolean;
   rating: number; reviewsCount: number; updatedAt: string; gstRate: number; gstExtra: boolean;
   image: string;
+  thumbUrl?: string;
 };
 
 // Card -> Product shape the storefront components already understand. Description and the extra
@@ -44,11 +45,13 @@ type Card = {
 export function cardToProduct(c: Card): Product {
   // Cards 400px WebP thumbnail use karte hain (repo me public/thumbs/<id>.webp, ~12 KB),
   // worker ka original 1.7 MB photo sirf detail page par (fetchPublicProduct) aata hai.
-  const thumb = c.image && THUMB_IDS.has(c.id) ? '/thumbs/' + c.id + '.webp' : '';
+  const kvThumb = c.thumbUrl ? PUBLIC_CATALOG_API + c.thumbUrl : '';
+  const thumb = kvThumb || (c.image && THUMB_IDS.has(c.id) ? '/thumbs/' + c.id + '.webp' : '');
   return {
     ...(c as unknown as Product),
+    ...(kvThumb ? { thumbUrl: kvThumb } : {}),
     imageUrl: thumb || (c.image ? PUBLIC_CATALOG_API + c.image : ''),
-  };
+  } as Product;
 }
 
 // Ek page load par kai callers (grid, search index, count) ek hi catalog maangte hain.

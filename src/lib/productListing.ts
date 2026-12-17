@@ -1,6 +1,6 @@
 import type {Product} from '../types';
 export const LISTING_CATEGORIES=['kitchen','sports','wholesale','industrial'] as const;
-export interface ListingInput {sku?:string;name:string;description:string;price:string;stock:string;category:string;hsn:string;gstRate:string;photos:string[];listingType?:'retail'|'b2b';minimumOrderQty?:string;wholesalePrice?:string;}
+export interface ListingInput {sku?:string;name:string;description:string;price:string;mrp?:string;stock:string;category:string;hsn:string;gstRate:string;photos:string[];listingType?:'retail'|'b2b';minimumOrderQty?:string;wholesalePrice?:string;}
 export function buildListing(input:ListingInput,id:string):Product & {photos:string[];listingSource:string;listingType:'retail'|'b2b'} {
  const name=input.name.trim(),hsn=input.hsn.trim(),sku=(input.sku||id).trim();
  if(!sku||sku.length>64||/[\x00-\x1f\x7f]/.test(sku))throw Error('Enter SKU up to64 characters, without control characters.');
@@ -14,12 +14,15 @@ export function buildListing(input:ListingInput,id:string):Product & {photos:str
  if(!input.photos.length||input.photos.length>6||input.photos.some(p=>!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)||p.length>110000))throw Error('Add1 to6 photos using Choose photos.');
  if(!/^OWNER_[a-f0-9]{32}$/.test(id))throw Error('Invalid listing reference.');
  const price=Number(input.price),listingType=input.listingType||'retail';
+ const mrpText=(input.mrp||'').trim();
+ if(mrpText&&(!/^\d+(\.\d{1,2})?$/.test(mrpText)||Number(mrpText)<price))throw Error('MRP must be a rupee amount equal to or more than the selling price.');
+ const mrp=mrpText?Number(mrpText):0;
  if(!['retail','b2b'].includes(listingType))throw Error('Choose retail or B2B wholesale listing.');
  const minQty=listingType==='b2b'?Number(input.minimumOrderQty):1;
  const wholesalePrice=listingType==='b2b'?Number(input.wholesalePrice):price;
  if(listingType==='b2b'&&(!/^\d+$/.test(input.minimumOrderQty||'')||!Number.isSafeInteger(minQty)||minQty<2||minQty>10000000))throw Error('Wholesale minimum order must be a whole number of at least 2 pieces.');
  if(listingType==='b2b'&&(!/^\d+(\.\d{1,2})?$/.test(input.wholesalePrice||'')||wholesalePrice<=0||wholesalePrice>10000000))throw Error('Enter a valid wholesale price per piece.');
- return {id,sku,name,nameBn:name,nameHi:name,description:input.description.trim(),descriptionBn:input.description.trim(),category:input.category as Product['category'],price,wholesalePrice,minWholesaleQty:minQty,stock:Number(input.stock),minStockAlert:5,hsn,gstRate:Number(input.gstRate),gstExtra:true,shippingMode:'quote',stockManaged:true,minimumOrderQty:minQty,quantityStep:1,rating:0,reviewsCount:0,imageIcon:'i-box',imageUrl:input.photos[0],photos:input.photos,featured:false,listingSource:'owner-self-service',listingType};
+ return {id,sku,name,nameBn:name,nameHi:name,description:input.description.trim(),descriptionBn:input.description.trim(),category:input.category as Product['category'],price,originalPrice:mrp,wholesalePrice,minWholesaleQty:minQty,stock:Number(input.stock),minStockAlert:5,hsn,gstRate:Number(input.gstRate),gstExtra:true,shippingMode:'quote',stockManaged:true,minimumOrderQty:minQty,quantityStep:1,rating:0,reviewsCount:0,imageIcon:'i-box',imageUrl:input.photos[0],photos:input.photos,featured:false,listingSource:'owner-self-service',listingType};
 }
 export function sameListing(a:Record<string,any>,b:Record<string,any>){return JSON.stringify(sort(a))===JSON.stringify(sort(b));}
 function sort(v:any):any{return Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;}

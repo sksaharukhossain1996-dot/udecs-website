@@ -10,6 +10,7 @@ export default defineConfig(() => {
       rollupOptions: {
         input: {
           quotation: path.resolve(import.meta.dirname, 'quotation.html'),
+          dashboardPreview: path.resolve(import.meta.dirname, 'dashboard-preview.html'),
           main: path.resolve(import.meta.dirname, 'index.html'),
           b2b: path.resolve(import.meta.dirname, 'b2b.html'),
           customerApp: path.resolve(import.meta.dirname, 'customer-app.html'),
