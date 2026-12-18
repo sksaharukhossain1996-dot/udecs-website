@@ -133,12 +133,22 @@ export function buildOrderPlacedMessage(order: Order, config: WhatsAppAutomation
  */
 export function buildOrderShippedMessage(order: Order, config: WhatsAppAutomationConfig, lang: 'bn' | 'en' = 'en'): string {
   const template = lang === 'en' ? config.templates.orderShippedEn : config.templates.orderShippedBn;
-  return renderWhatsAppTemplate(template, {
+  const courierName = String(order.courierName || '').trim();
+  const trackingNumber = String(order.trackingNumber || '').trim();
+  const rendered = renderWhatsAppTemplate(template, {
     customerName: order.customerName,
     orderId: order.id,
-    courierName: order.courierName || 'Not assigned',
-    trackingNumber: order.trackingNumber || 'Not recorded',
+    courierName,
+    trackingNumber,
   });
+  // Only real order data goes to the customer: a courier/tracking line is
+  // dropped when those details are not recorded, never filled with a placeholder.
+  return rendered
+    .split('\n')
+    .filter((line) => (/tracking|awb|logistics partner|courier/i.test(line) ? Boolean(courierName && trackingNumber) : true))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /**

@@ -879,7 +879,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
               channel: 'sms',
               recipient: ord.customerPhone,
               subject: 'Shipment Alert',
-              message: `UNICK DIGITAL: Your order ${ord.id} has been dispatched via ${updated.courierName || 'Expedited Surface Cargo'} with Tracking AWB: ${updated.trackingNumber}.`,
+              message: `UNICK DIGITAL: Your order ${ord.id} has been dispatched` + (updated.courierName ? ` via ${updated.courierName}` : '') + (updated.trackingNumber ? ` with Tracking AWB: ${updated.trackingNumber}` : '') + '.',
               status: 'sent',
               timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
             };

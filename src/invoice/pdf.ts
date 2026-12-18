@@ -241,6 +241,8 @@ function invoicePages(doc: jsPDF, order: Order, company: CompanyInfo, invoiceNo:
   drawText(doc, 'TAX INVOICE', R, 58, { size: 17, font: 'times', style: 'bold', color: NAVY, align: 'right', spacing: 1.6 });
   drawText(doc, 'Invoice ' + invoiceNo, R, 74, { size: 8.5, color: GREY, align: 'right' });
   drawText(doc, dateStr, R, 86, { size: 8.5, color: GREY, align: 'right' });
+  // Boss 18 Dec: this document is a draft, not a filed tax invoice.
+  drawText(doc, 'DRAFT ONLY - NOT A TAX INVOICE', R, 100, { size: 8, font: 'times', style: 'bold', color: '#8E211D', align: 'right', spacing: 0.6 });
   hLine(doc, L, 112, R, GOLD, 1.2);
 
   drawText(doc, company.legalName || company.name, L, 132, { size: 8.5, style: 'bold', color: NAVY });
