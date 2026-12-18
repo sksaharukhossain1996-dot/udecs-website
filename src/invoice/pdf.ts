@@ -232,7 +232,17 @@ function invoicePages(doc: jsPDF, order: Order, company: CompanyInfo, invoiceNo:
     };
   });
   const total = Number(order.totalAmount || 0);
-  const taxable = Number(order.taxableAmount ?? items.reduce((s, i) => s + i.taxable, 0));
+  const itemTaxableSum = items.reduce((s, i) => s + i.taxable, 0);
+  const storedTaxable = Number(order.taxableAmount ?? NaN);
+  // One document, one truth: the recorded order taxable is what the totals show,
+  // so the line rows are scaled to add up to it. When they already agree (the
+  // normal case) nothing moves; when they disagree the invoice can no longer
+  // print two different taxable values on the same page.
+  const taxable = Number.isFinite(storedTaxable) ? storedTaxable : itemTaxableSum;
+  if (Number.isFinite(storedTaxable) && items.length && itemTaxableSum > 0 && Math.abs(itemTaxableSum - storedTaxable) > 0.05) {
+    const scale = storedTaxable / itemTaxableSum;
+    items.forEach((i) => { i.taxable = Math.round(i.taxable * scale * 100) / 100; });
+  }
   const cgst = Number(order.cgst || 0);
   const sgst = Number(order.sgst || 0);
   const igst = Number(order.igst || 0);
