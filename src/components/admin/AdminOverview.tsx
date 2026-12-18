@@ -25,7 +25,9 @@ interface AdminOverviewProps {
 }
 
 export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
-  const { orders, products, employees, auditLogs, formatPrice, company, language } = useStore();
+  const { orders, products, employees, auditLogs, formatPrice, company, language, loadProductsOnce } = useStore();
+  // Dashboard numbers come from the KV-backed catalog cards: no collection listener.
+  React.useEffect(() => { void loadProductsOnce(); }, [loadProductsOnce]);
 
   const recordedAuditLogs=auditLogs.filter(log=>!isBundledAuditExample(log));
   const [month,setMonth]=useState(()=>orderCreationMonth(new Date().toISOString()));

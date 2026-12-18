@@ -35,7 +35,8 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]['id'];
 
 export function AdminExportDesk({ startAt, openFirst }: { startAt?: string; openFirst?: boolean } = {}) {
-  const { company, products } = useStore();
+  const { company, products, loadProductsOnce } = useStore();
+  React.useEffect(() => { void loadProductsOnce(); }, [loadProductsOnce]);
   const [section, setSection] = useState<SectionId>((startAt as SectionId) || 'dashboard');
   const [openDoc, setOpenDoc] = useState<{ kind: 'PROFORMA INVOICE' | 'COMMERCIAL INVOICE'; doc: ExportDoc } | null>(null);
   const [notice, setNotice] = useState('');

@@ -1,6 +1,7 @@
 import {syncCustomerCart} from '../customer-stage/customerShopping';
 import { LANGUAGES, loadExtraLanguage } from '../i18n/languages';
 import {readBrowseSnapshot} from '../firebase/catalogBrowseFallback';
+import {fetchPublicCatalog} from '../firebase/publicCatalog';
 import {readSearchIndex,readProductsByIds,readCatalogCount,type SearchEntry} from '../firebase/catalogIndex';
 import { clampOrderQty, normalizeWholesaleQty, wholesaleAvailability } from '../lib/wholesale';
 import {ORDER_WHATSAPP_DISPLAY} from '../lib/whatsappNumbers';
@@ -96,6 +97,8 @@ interface StoreContextType {
   catalogIndex: SearchEntry[];
   catalogError: string;
   catalogTotal: number;
+  requestFullProducts: () => void;
+  loadProductsOnce: () => Promise<void>;
   products: Product[];
   cart: CartItem[];
   orders: Order[];
@@ -291,6 +294,22 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [catalogIndex,setCatalogIndex]=useState<SearchEntry[]>([]);
   const [catalogError,setCatalogError]=useState('');
   const [catalogTotal,setCatalogTotal]=useState(0);
+  // Firestore reads: the full products collection is only watched when a tab
+  // that genuinely needs every document is open (product listing, stock,
+  // inventory, website control, quotation). The dashboard and the export app
+  // read the KV-backed public catalog instead - one network call, zero
+  // Firestore document reads.
+  const [fullProductsNeeded,setFullProductsNeeded]=useState(false);
+  const requestFullProducts=React.useCallback(()=>setFullProductsNeeded(true),[]);
+  const productsOnce=React.useRef(false);
+  const loadProductsOnce=React.useCallback(async()=>{
+    if(productsOnce.current)return;
+    productsOnce.current=true;
+    try{
+      const items=await fetchPublicCatalog();
+      if(items.length){setProducts(items as any);setCatalogStatus('ready');}
+    }catch{}
+  },[]);
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   // Persistent States
   const [products, setProducts] = useState<Product[]>(() => {
@@ -633,13 +652,15 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // unmount always release this consumer, while other active consumers stay live.
   useEffect(() => {
     if (!(window as any).__UDECS_STAFF_ENTRY__) return;
-    setProducts([]);
-    setCatalogStatus('loading');
+    // The dedicated export app never needs the full collection.
+    if ((window as any).__UDECS_EXPORT_ENTRY__ === true) { setCatalogStatus('ready'); return; }
+    if (!fullProductsNeeded) return;
     if (!firebaseUser?.emailVerified || !ADMIN_EMAILS.includes(firebaseUser.email?.toLowerCase() || '')) return;
+    setCatalogStatus('loading');
     let active=true;
     const stop=subscribeToProducts(items=>{if(active){setProducts(items);setCatalogStatus('ready');}},err=>{if(active){setCatalogStatus('error');console.warn('Firestore product subscription failed:',err);}});
     return()=>{active=false;stop();};
-  },[firebaseUser?.uid,firebaseUser?.emailVerified,firebaseUser?.email]);
+  },[firebaseUser?.uid,firebaseUser?.emailVerified,firebaseUser?.email,fullProductsNeeded]);
 
   // Translation helper
   const t = (key: keyof typeof TRANSLATIONS['en']): string => {
@@ -1156,6 +1177,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         catalogIndex,
         catalogError,
         catalogTotal,
+        requestFullProducts,
+        loadProductsOnce,
         products,
         cart,
         refreshCart,

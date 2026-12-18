@@ -104,10 +104,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     firebaseUser,
     signInWithGoogleAuth,
     signOutFirebaseAuth,
+    requestFullProducts,
   } = useStore();
   // Dedicated Export Import app (export.html): opens straight on the export
   // desk and shows only that section. Same login, same data, same rules.
   const exportOnly = typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true;
+  // Tabs that genuinely need every product document (editing, stock, pricing).
+  // Everywhere else - the dashboard and the export app - reads the KV catalog,
+  // so opening a page no longer costs one Firestore read per product.
+  const FULL_PRODUCT_TABS: AdminTab[] = ['product_listing', 'stock_update', 'inventory', 'website_control', 'b2b_quotation', 'rfq'];
+  useEffect(() => {
+    if (FULL_PRODUCT_TABS.includes(currentTab)) requestFullProducts();
+  }, [currentTab]);
   const [navigation, setNavigation] = useState({current: (exportOnly ? 'export_desk' : 'overview') as AdminTab, history: [] as AdminTab[]});
   const currentTab = navigation.current;
   // A hidden tab (deep link, restored history) lands on the dashboard instead.

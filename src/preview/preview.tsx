@@ -31,6 +31,7 @@ const noop = () => {};
 const fake: any = {
   company: { name: 'UDECS Commerce Solutions', legalName: 'SK SAHARUK HOSSAIN', domain: 'udecs.store', whatsapp: '+91 9845485437', emailGmail: 'udecs.store@gmail.com', emailOutlook: '', gstin: '19AODPH1519N1ZS', iec: 'AODPH1519N', state: 'West Bengal', stateCode: '19', address: 'Kolkata, West Bengal', socials: { facebook: '', instagram: '' }, socialLinks: { facebook: '', instagram: '' } },
   siteContent: {}, updateCompany: noop, updateSiteContent: noop,
+  requestFullProducts: noop, loadProductsOnce: async () => {},
   language: 'en', setLanguage: noop, currency: 'INR', setCurrency: noop,
   userRole: 'owner', setUserRole: noop, currentUser: { name: 'Owner', email: 'owner@udecs.store', role: 'owner' },
   login: () => true, logout: noop, isFirebaseConnected: true,
