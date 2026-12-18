@@ -98,7 +98,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
       : 'Out of stock'
     : product.supplierInStock
       ? 'Supplier in stock · availability confirmed on order'
-      : 'Availability confirmed on order';
+      : 'Out of stock';
 
   const add = (buyNow: boolean) => {
     if (!showActions) return;
@@ -185,7 +185,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
           {/* Buy box */}
           <aside className="pdp-buy" aria-label="Buy this product">
             <div className="pdp-buy-price">{displayPrice(price)}</div>
-            <p className="pdp-buy-stock">{listingRoute ? (product.stockManaged === false ? 'Availability confirmed on order' : (available ? 'In stock' : 'Out of stock')) : stockLine}</p>
+            <p className="pdp-buy-stock">{listingRoute ? (product.stockManaged === false ? (product.supplierInStock === false ? 'Out of stock' : 'Availability confirmed on order') : (available ? 'In stock' : 'Out of stock')) : stockLine}</p>
             <p className="pdp-buy-deliv">{product.shippingMode === 'quote' ? 'Delivery cost is confirmed before ordering.' : 'Delivery options and charges depend on your PIN.'}</p>
 
             <div className="pdp-qty">

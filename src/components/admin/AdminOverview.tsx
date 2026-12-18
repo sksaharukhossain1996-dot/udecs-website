@@ -48,7 +48,8 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const pendingFulfilment=orders.filter(o=>['pending','processing','packed'].includes(o.orderStatus)).length;
   const lowStockSorted=[...lowStockProducts].sort((a,b)=>a.stock-b.stock);
   // Boss 3:50 PM: out of stock aur low stock alag-alag numbers.
-  const outOfStockList=products.filter(p=>Number.isFinite(Number(p.stock))&&Number(p.stock)<=0);
+  // Only rows that actually track stock can be out of stock; supplier-managed rows have no shelf number.
+  const outOfStockList=products.filter(p=>(p as any).stockManaged!==false&&Number.isFinite(Number(p.stock))&&Number(p.stock)<=0);
   const lowOnlyList=products.filter(p=>{const st=Number(p.stock),al=Number(p.minStockAlert);return Number.isFinite(st)&&st>0&&al>0&&st<=al;}).sort((a,b)=>Number(a.stock)-Number(b.stock));
   const recentOrders=[...orders].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,8);
   const week=dayKeys.map((k,i)=>{const list=liveOrders.filter(o=>istDay(o.createdAt)===k);return {key:k,label:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(k+'T12:00:00+05:30').getDay()],count:list.length,value:sumOf(list),isToday:i===6};});
@@ -64,7 +65,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
     {label:'Revenue today (incl. GST)',value:formatPrice(revenueToday),note:`GST ${formatPrice(gstToday)} · ${revenueDelta>=0?'+':''}${revenueDelta}% vs yesterday`,icon:TrendingUp,tone:'#A87C1F'},
     {label:'Pending fulfilment',value:String(pendingFulfilment),note:'pending + processing + packed',icon:Boxes,tone:'#1E4E7E'},
     {label:'Low stock',value:String(lowOnlyList.length),note:'alert level set and stock below it',icon:AlertTriangle,tone:'#B3261E'},
-    {label:'Out of stock',value:String(outOfStockList.length),note:'stock 0 - restock karna hai',icon:Boxes,tone:'#6B7280'},
+    {label:'Out of stock',value:String(outOfStockList.length),note:'stock-tracked rows at 0 - restock karna hai',icon:Boxes,tone:'#6B7280'},
   ];
 
 

@@ -59,7 +59,7 @@ export const HomeProductGrid: React.FC<HomeProductGridProps> = ({ onOpenProduct,
           (p) => (p as any).hidden !== true && (p as any).gatewayVerification !== true,
         );
         // Orderable + photo wale pehle, taaki list ki pehli rows par dead stock na dikhe.
-        const canBuy = (p: Product) => wholesaleAvailability(p) && Number(p.stock ?? 0) > 0;
+        const canBuy = (p: Product) => wholesaleAvailability(p);
         const ordered = [
           ...usable.filter((p) => canBuy(p) && !!p.imageUrl),
           ...usable.filter((p) => canBuy(p) && !p.imageUrl),
@@ -83,7 +83,11 @@ export const HomeProductGrid: React.FC<HomeProductGridProps> = ({ onOpenProduct,
     const stock = Number(p.stock ?? 0);
     const alertAt = Number(p.minStockAlert ?? 0);
     if ((p as any).browseOnly === true) return { text: 'Ask for price', tone: 'muted' as const };
-    if (!wholesaleAvailability(p) || stock <= 0) return { text: 'Out of stock', tone: 'muted' as const };
+    if (!wholesaleAvailability(p)) return { text: 'Out of stock', tone: 'muted' as const };
+    // Supplier-managed rows carry no local stock number: a 0 there is not a sold-out shelf,
+    // so the card says availability is confirmed on the order instead of inventing stock.
+    if ((p as any).stockManaged === false) return { text: 'Availability on order', tone: 'muted' as const };
+    if (stock <= 0) return { text: 'Out of stock', tone: 'muted' as const };
     if (alertAt > 0 && stock <= alertAt) return { text: `Only ${stock} left`, tone: 'orange' as const };
     return { text: 'In stock', tone: 'ink' as const };
   };
@@ -102,7 +106,7 @@ export const HomeProductGrid: React.FC<HomeProductGridProps> = ({ onOpenProduct,
   );
 
   const buyButton = (p: Product, compact = false) => {
-    const disabled = !wholesaleAvailability(p) || Number(p.stock ?? 0) <= 0;
+    const disabled = !wholesaleAvailability(p);
     return (
       <div className="flex items-center gap-1.5">
         <button
