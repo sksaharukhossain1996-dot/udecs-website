@@ -38,8 +38,10 @@ import {
   Server,
   Zap,
   EyeOff,
+  FileText,
 } from 'lucide-react';
 import { AdminWhatsAppAutomation } from './AdminWhatsAppAutomation';
+import { AdminPolicyPages } from './AdminPolicyPages';
 
 export const AdminWebsiteControl: React.FC = () => {
   const {
@@ -57,7 +59,7 @@ export const AdminWebsiteControl: React.FC = () => {
     login,
   } = useStore();
 
-  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products'>('domain_admin');
+  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies'>('domain_admin');
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -447,6 +449,18 @@ export const AdminWebsiteControl: React.FC = () => {
         >
           <ShoppingBag className="w-4 h-4 text-[#CC9A2E]" />
           <span>Catalog Quick Editor ({products.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveSubTab('policies')}
+          className={`px-4 py-2.5 rounded-t-md text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
+            activeSubTab === 'policies'
+              ? 'bg-[#182620] text-white shadow-xs'
+              : 'bg-[#FBFAF5] text-[#565F52] hover:text-[#0F1913] border border-[#CBCFB9]'
+          }`}
+        >
+          <FileText className="w-4 h-4 text-[#A87C1F]" />
+          <span>Policy Pages</span>
         </button>
       </div>
 
@@ -1816,6 +1830,8 @@ export const AdminWebsiteControl: React.FC = () => {
           </div>
         </div>
       )}
+
+      {activeSubTab === 'policies' && <AdminPolicyPages />}
     </div>
   );
 };
