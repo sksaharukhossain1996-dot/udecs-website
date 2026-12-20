@@ -1,4 +1,5 @@
 import {ORDER_WHATSAPP_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
+import { applySeo } from '../../firebase/seoService';
 import React, { useMemo, useState } from 'react';
 import { publicCatalogEnabled, fetchPublicProduct } from '../../firebase/publicCatalog';
 import { ChevronRight, Minus, Plus, ShieldCheck, Truck, RotateCcw, FileText, Check } from 'lucide-react';
@@ -91,6 +92,9 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   if (weight > 0) specRows.push(['Unit weight', weight + ' kg']);
   if (minQty > 1) specRows.push(['Minimum order', minQty + ' pieces']);
   if (step > 1) specRows.push(['Pack step', step + ' pieces']);
+
+  // Product page SEO comes from the dashboard template when the owner has saved one.
+  React.useEffect(() => { void applySeo(window.location.pathname, { name: product.name, price: product.price }); }, [product.id, product.name, product.price]);
 
   const stockLine = product.stockManaged
     ? stock > 0

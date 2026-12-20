@@ -44,6 +44,7 @@ import {
 import { AdminWhatsAppAutomation } from './AdminWhatsAppAutomation';
 import { AdminPolicyPages } from './AdminPolicyPages';
 import { AdminBannerPhotos } from './AdminBannerPhotos';
+import { AdminSeoPages } from './AdminSeoPages';
 
 export const AdminWebsiteControl: React.FC = () => {
   const {
@@ -61,7 +62,7 @@ export const AdminWebsiteControl: React.FC = () => {
     login,
   } = useStore();
 
-  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies' | 'banners'>('domain_admin');
+  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies' | 'banners' | 'seo'>('domain_admin');
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -475,6 +476,18 @@ export const AdminWebsiteControl: React.FC = () => {
         >
           <ImageIcon className="w-4 h-4 text-[#A87C1F]" />
           <span>Banner Photos</span>
+        </button>
+
+        <button
+          onClick={() => setActiveSubTab('seo')}
+          className={`px-4 py-2.5 rounded-t-md text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
+            activeSubTab === 'seo'
+              ? 'bg-[#182620] text-white shadow-xs'
+              : 'bg-[#FBFAF5] text-[#565F52] hover:text-[#0F1913] border border-[#CBCFB9]'
+          }`}
+        >
+          <Search className="w-4 h-4 text-[#A87C1F]" />
+          <span>Page SEO</span>
         </button>
       </div>
 
@@ -1847,6 +1860,7 @@ export const AdminWebsiteControl: React.FC = () => {
 
       {activeSubTab === 'policies' && <AdminPolicyPages />}
       {activeSubTab === 'banners' && <AdminBannerPhotos />}
+      {activeSubTab === 'seo' && <AdminSeoPages />}
     </div>
   );
 };

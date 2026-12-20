@@ -119,3 +119,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
       .catch(() => {});
   });
 }
+
+// Owner-editable page titles/descriptions (dashboard -> Website Editor -> SEO).
+import('./firebase/seoService').then(({ applySeo }) => {
+  void applySeo(window.location.pathname);
+  window.addEventListener('popstate', () => void applySeo(window.location.pathname));
+}).catch(() => {});
