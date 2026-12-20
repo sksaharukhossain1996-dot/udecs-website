@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { PUBLIC_CATALOG_API } from '../../firebase/publicCatalog';
 
 /* Retail storefront home carousel. Boss 12 Dec 23:00: the existing hero
    becomes a sliding banner - same place in the page, same job, no new sections.
@@ -78,6 +79,17 @@ export const PvHero: React.FC = () => {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const start = useRef(0);
+  // Owner-uploaded banner photos (dashboard -> KV). A slide without a photo keeps
+  // its built-in artwork, so a missing upload never leaves the hero empty.
+  const [banners, setBanners] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    fetch(PUBLIC_CATALOG_API + '/api/public/banners')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d && d.banners) setBanners(d.banners); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
   useEffect(() => {
     if (paused) return;
     const t = setTimeout(() => setI(v => (v + 1) % SLIDES.length), 4500);
@@ -95,7 +107,7 @@ export const PvHero: React.FC = () => {
       aria-label="Featured"
     >
       <div className="pv-hero-track" style={{ transform: `translateX(-${i * 100}%)` }}>
-        {SLIDES.map(s => (
+        {SLIDES.map((s, n) => (
           <div className={`pv-hero-slide tint-${s.tint}`} key={s.eyebrow}>
             <div className="pv-hero-inner">
               <span className="pv-hero-eyebrow">{s.eyebrow}</span>
@@ -113,7 +125,11 @@ export const PvHero: React.FC = () => {
               </div>
             </div>
             <div className={`pv-hero-art art-${s.tint}`}>
-              <Art kind={s.tint} />
+              {banners['hero-' + (n + 1)] ? (
+                <img className="pv-hero-photo" src={PUBLIC_CATALOG_API + banners['hero-' + (n + 1)]} alt="" loading={n === 0 ? 'eager' : 'lazy'} />
+              ) : (
+                <Art kind={s.tint} />
+              )}
             </div>
           </div>
         ))}
