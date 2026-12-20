@@ -113,11 +113,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   // Everywhere else - the dashboard and the export app - reads the KV catalog,
   // so opening a page no longer costs one Firestore read per product.
   const FULL_PRODUCT_TABS: AdminTab[] = ['product_listing', 'stock_update', 'inventory', 'website_control', 'b2b_quotation', 'rfq'];
+  const [navigation, setNavigation] = useState({current: (exportOnly ? 'export_desk' : 'overview') as AdminTab, history: [] as AdminTab[]});
+  const currentTab = navigation.current;
+  // Declared after currentTab: the dependency array is read during render, so
+  // referencing it above this line threw "Cannot access 'currentTab' before initialization".
   useEffect(() => {
     if (FULL_PRODUCT_TABS.includes(currentTab)) requestFullProducts();
   }, [currentTab]);
-  const [navigation, setNavigation] = useState({current: (exportOnly ? 'export_desk' : 'overview') as AdminTab, history: [] as AdminTab[]});
-  const currentTab = navigation.current;
   // A hidden tab (deep link, restored history) lands on the dashboard instead.
   const showTab = (tab: AdminTab) => currentTab === tab && !isManagementTabHidden(tab);
   useEffect(() => { if (isManagementTabHidden(currentTab)) setNavigation({ current: exportOnly ? 'export_desk' : 'overview', history: [] }); }, [currentTab]);
