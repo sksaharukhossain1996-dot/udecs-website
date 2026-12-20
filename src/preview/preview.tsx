@@ -12,6 +12,7 @@ import { AdminOverview } from '../components/admin/AdminOverview';
 import { AdminInventory } from '../components/admin/AdminInventory';
 import { AdminOrders } from '../components/admin/AdminOrders';
 import { AdminSettings } from '../components/admin/AdminSettings';
+import { AdminControlPanel } from '../components/admin/AdminControlPanel';
 import { AdminProductListings } from '../components/admin/AdminProductListings';
 import { AdminExportDesk } from '../components/admin/AdminExportDesk';
 import { Footer } from '../components/store/Footer';
@@ -70,6 +71,9 @@ function Preview() {
   return (
     <StoreContext.Provider value={fake}>
       <div className="pv-wrap premium-admin"><div className="classic-win">
+        <Block title="Control Panel">
+          <AdminControlPanel onOpenTab={noop} />
+        </Block>
         <Block title="Sidebar and navigation">
           <div className="pv-sidebar-host classic-shell"><AdminSidebar currentTab="overview" onSelectTab={noop} onExitAdmin={noop} onCloseMenu={noop} /></div>
         </Block>

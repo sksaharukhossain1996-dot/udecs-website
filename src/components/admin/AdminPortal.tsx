@@ -34,7 +34,7 @@ const CLASSIC_TAB_LABEL: Record<string, string> = {
   whatsapp_automation: 'WhatsApp Hub', erp: 'ERP — Inventory & Finance', crm: 'CRM — Customers',
   hr: 'HR & Payroll', rfq: 'RFQ Inbox', b2b_quotation: 'B2B Quotation', stock_update: 'Stock Update',
   investors: 'Investors', service_leads: 'Service Leads', collaboration: 'Collaboration', gmail: 'Gmail',
-  notifications: 'Notifications', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub', meeting_room: 'Meeting Room', leads: 'Leads (UNICK)', export_desk: 'Export Desk',
+  notifications: 'Notifications', control_panel: 'Control Panel', software_health: 'Software Health', audit: 'Audit', ai_agent_hub: 'AI Agent Hub', meeting_room: 'Meeting Room', leads: 'Leads (UNICK)', export_desk: 'Export Desk',
 };
 import {ManagementBackContext, BackButton, type LocalBack} from '../../navigation/ManagementBack';
 import {visit,previous} from '../../navigation/backHistory';
@@ -64,6 +64,7 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminNotifications = React.lazy(() => import('./AdminNotifications').then((m) => ({ default: (m as any).AdminNotifications }))),
   AdminAudit = React.lazy(() => import('./AdminAudit').then((m) => ({ default: (m as any).AdminAudit }))),
   AdminSettings = React.lazy(() => import('./AdminSettings').then((m) => ({ default: (m as any).AdminSettings }))),
+  AdminControlPanel = React.lazy(() => import('./AdminControlPanel').then((m) => ({ default: (m as any).AdminControlPanel }))),
   AdminWebsiteControl = React.lazy(() => import('./AdminWebsiteControl').then((m) => ({ default: (m as any).AdminWebsiteControl }))),
   AdminWhatsAppAutomation = React.lazy(() => import('./AdminWhatsAppAutomation').then((m) => ({ default: (m as any).AdminWhatsAppAutomation }))),
   AdminGmailHub = React.lazy(() => import('./AdminGmailHub').then((m) => ({ default: (m as any).AdminGmailHub }))),
@@ -447,6 +448,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {showTab('software_health') && <AdminSoftwareHealth />}
           {currentTab === 'audit' && <AdminAudit />}
           {currentTab === 'settings' && <AdminSettings />}
+          {currentTab === 'control_panel' && <AdminControlPanel onOpenTab={(tab) => setCurrentTab(tab as AdminTab)} />}
           </React.Suspense>
         </div></main>
       </div>

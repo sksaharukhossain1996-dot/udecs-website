@@ -46,7 +46,11 @@ import { AdminPolicyPages } from './AdminPolicyPages';
 import { AdminBannerPhotos } from './AdminBannerPhotos';
 import { AdminSeoPages } from './AdminSeoPages';
 
-export const AdminWebsiteControl: React.FC = () => {
+export const AdminWebsiteControl: React.FC<{
+  /** Control Panel opens one section directly instead of the tab strip. */
+  initialSection?: 'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies' | 'banners' | 'seo';
+  embedded?: boolean;
+}> = ({ initialSection, embedded }) => {
   const {
     company,
     updateCompany,
@@ -62,7 +66,7 @@ export const AdminWebsiteControl: React.FC = () => {
     login,
   } = useStore();
 
-  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies' | 'banners' | 'seo'>('domain_admin');
+  const [activeSubTab, setActiveSubTab] = useState<'domain_admin' | 'selling' | 'whatsapp' | 'texts' | 'contacts' | 'products' | 'policies' | 'banners' | 'seo'>(initialSection || 'domain_admin');
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -332,7 +336,7 @@ export const AdminWebsiteControl: React.FC = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 animate-fadeIn text-[#0F1913]">
+    <div className={`${embedded ? 'p-0 max-w-none space-y-4' : 'p-6 max-w-7xl mx-auto space-y-6'} animate-fadeIn text-[#0F1913]`}>
       {/* Toast Notification */}
       {successToast && (
         <div className="fixed top-5 right-5 z-50 bg-[#182620] text-white px-5 py-3 rounded-lg shadow-xl border border-[#CC9A2E] flex items-center gap-3 animate-slideDown">
@@ -342,7 +346,7 @@ export const AdminWebsiteControl: React.FC = () => {
       )}
 
       {/* Header Bar */}
-      <div className="bg-[#FBFAF5] border border-[#CBCFB9] p-5 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+      <div className={`${embedded ? 'hidden' : 'flex'} bg-[#FBFAF5] border border-[#CBCFB9] p-5 rounded-lg flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs`}>
         <div>
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-[#3C6656]" />
@@ -372,7 +376,7 @@ export const AdminWebsiteControl: React.FC = () => {
       </div>
 
       {/* Sub-Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#CBCFB9] overflow-x-auto pb-2 no-scrollbar">
+      <div className={`${embedded ? 'hidden' : 'flex'} items-center gap-2 border-b border-[#CBCFB9] overflow-x-auto pb-2 no-scrollbar`}>
         <button
           onClick={() => setActiveSubTab('domain_admin')}
           className={`px-4 py-2.5 rounded-t-md text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
