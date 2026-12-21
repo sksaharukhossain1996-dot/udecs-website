@@ -48,7 +48,7 @@ export const WhatsAppAIChat:React.FC<{onOpenVoice?:()=>void}>=()=>{
   }
   const thinking={role:'bot',text:lang==='hi'?'Ek second, dekh rahi hoon…':lang==='bn'?'এক মুহূর্ত, দেখছি…':'One moment, checking…'};setMessages(m=>[...m,thinking]);
   try{
-   const r=await fetch('https://udecs-api.sksaharukhossain1996.workers.dev/api/ai-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang})});
+   const ac=new AbortController();const to=setTimeout(()=>ac.abort(),6000);const r=await fetch('https://udecs-api.sksaharukhossain1996.workers.dev/api/ai-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,language:lang}),signal:ac.signal}).finally(()=>clearTimeout(to));
    const j=await r.json().catch(()=>null);
    if(r.ok&&j&&typeof j.text==='string'&&j.text.trim()){setMessages(m=>{const x=[...m];x[x.length-1]={role:'bot',text:j.text};return x;});return;}
   }catch{}
