@@ -1,0 +1,172 @@
+name: Health check
+
+# Free nightly / 30-minute health check for every UDECS system.
+# Reads only: no site, database or worker is changed by this job.
+# Alerting: opens one GitHub issue (assigned to the owner, so the GitHub app
+# on the phone notifies) when something is down, comments only when the list of
+# failures changes, and closes the issue when everything is healthy again.
+# No secrets needed: it uses the workflow's own GITHUB_TOKEN.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health-check.yml']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run checks
+        id: checks
+        run: |
+          set -uo pipefail
+          FAIL=()
+          SLOW=()
+          add_fail() { FAIL+=("$1"); }
+          add_slow() { SLOW+=("$1"); }
+
+          page() {
+            local name="$1" url="$2" must="$3" not="$4"
+            local out code time body
+            out=$(curl -sS -L --max-time 25 -o /tmp/page.html -w '%{http_code} %{time_total}' "$url" 2>/dev/null) || { add_fail "$name — no response"; return; }
+            code=${out%% *}; time=${out##* }
+            body=$(cat /tmp/page.html 2>/dev/null || true)
+            if [ "$code" != "200" ]; then add_fail "$name — HTTP $code"; return; fi
+            if [ -n "$must" ] && ! grep -qiF -- "$must" /tmp/page.html; then add_fail "$name — page loaded but content '$must' missing"; return; fi
+            if [ -n "$not" ] && grep -qiF -- "$not" /tmp/page.html; then add_fail "$name — page shows '$not'"; return; fi
+            if awk "BEGIN{exit !($time > 4)}"; then add_slow "$name (${time}s)"; fi
+          }
+
+          page "udecs.store home" "https://udecs.store/" "" "Ordering is paused"
+          page "udecs.store product page" "https://udecs.store/products/0131_rechargeable_juiceblender/" "Jarview" ""
+          page "udecs.store track order" "https://udecs.store/track.html" "Track" ""
+          page "udecs.store staff portal" "https://udecs.store/staff.html" "UDECS" ""
+          page "udecs.store export desk" "https://udecs.store/export.html" "Export" ""
+          page "udecs.store shop" "https://udecs.store/shop-now.html" "Shop" ""
+          page "pay.udecs.store" "https://pay.udecs.store/" "UDECS" ""
+          page "pay.udecs.store login" "https://pay.udecs.store/login" "UDECS" ""
+          page "unick.udecs.store" "https://unick.udecs.store/" "UNICK" ""
+          page "unick dashboard" "https://unick.udecs.store/dashboard" "UNICK" ""
+          page "unick panel" "https://unick.udecs.store/panel" "Login" ""
+          page "unick HSN tool" "https://unick-hsn.web.app/" "" ""
+          page "skinterior-blr" "https://skinterior-blr.netlify.app/" "SK INTERIOR" ""
+          page "sk-agents-hub" "https://sk-agents-hub.sksaharukhossain1996.workers.dev/" "SK" ""
+          page "algonova app" "https://algonova-papertrade.web.app/app.html" "ALGONOVA" ""
+
+          # Catalogue: the storefront's product source. Fewer than 1100 products
+          # or a catalogue built more than 4 hours ago means the worker or
+          # Firestore is not rebuilding properly.
+          cat_out=$(curl -sS --max-time 30 -H "Origin: https://udecs.store" \
+            -o /tmp/catalog.json -w '%{http_code}' \
+            "https://udecs-orders-api.sksaharukhossain1996.workers.dev/api/public/catalog" 2>/dev/null) || cat_out="000"
+          if [ "$cat_out" != "200" ]; then
+            add_fail "catalog API — HTTP $cat_out"
+          else
+            count=$(jq -r '.count // 0' /tmp/catalog.json 2>/dev/null || echo 0)
+            gen=$(jq -r '.generatedAt // empty' /tmp/catalog.json 2>/dev/null || true)
+            if [ "${count:-0}" -lt 1100 ]; then add_fail "catalog API — only $count products"; fi
+            if [ -n "$gen" ]; then
+              gen_epoch=$(date -d "$gen" +%s 2>/dev/null || echo 0)
+              age_h=$(( ( $(date +%s) - gen_epoch ) / 3600 ))
+              if [ "$age_h" -gt 4 ]; then add_fail "catalog API — catalogue is ${age_h}h old"; fi
+            fi
+          fi
+
+          # App download links must still resolve (a deleted release breaks them).
+          for asset in \
+            "management-windows-v2.3.5/UDECS-Management-Setup-2.3.5-x64.exe" \
+            "management-v2.3.4/UDECS-Management-2.3.4.apk"; do
+            code=$(curl -sSL --max-time 30 -o /dev/null -w '%{http_code}' \
+              "https://github.com/sksaharukhossain1996-dot/udecs-website/releases/download/$asset" 2>/dev/null) || code=000
+            if [ "$code" != "200" ]; then add_fail "app download — $(basename "$asset") returns $code"; fi
+          done
+
+          # AlgoNova daily signal: may legitimately be up to 4 days old over a weekend.
+          if curl -sS --max-time 25 -o /tmp/algo.json "https://raw.githubusercontent.com/skinterior/algonova-data/main/data.json" 2>/dev/null; then
+            asof=$(jq -r '.asof // empty' /tmp/algo.json 2>/dev/null || true)
+            if [ -n "$asof" ]; then
+              asof_epoch=$(date -d "$asof" +%s 2>/dev/null || echo 0)
+              days=$(( ( $(date +%s) - asof_epoch ) / 86400 ))
+              if [ "$days" -gt 4 ]; then add_fail "AlgoNova daily signal — data as of $asof (${days} days old)"; fi
+            else
+              add_fail "AlgoNova daily signal — no asof in data.json"
+            fi
+          else
+            add_fail "AlgoNova daily signal — data.json not reachable"
+          fi
+
+          # Chat bots answer one fixed ping each; nothing is sent to a customer.
+          bot() {
+            local name="$1" url="$2" origin="$3" body="$4" key="$5"
+            local code reply
+            code=$(curl -sS --max-time 20 -o /tmp/bot.json -w '%{http_code}' \
+              -X POST "$url" -H "Content-Type: application/json" -H "Origin: $origin" \
+              --data "$body" 2>/dev/null) || code=000
+            if [ "$code" != "200" ]; then add_fail "$name — HTTP $code"; return; fi
+            reply=$(jq -r --arg k "$key" '.[$k] // empty' /tmp/bot.json 2>/dev/null || true)
+            if [ -z "$reply" ]; then add_fail "$name — empty reply"; fi
+          }
+          bot "Mysa chat" "https://udecs-api.sksaharukhossain1996.workers.dev/api/ai-chat" "https://udecs.store" '{"message":"ping","language":"en"}' "text"
+          bot "Payel chat" "https://unick-payel-test.sksaharukhossain1996.workers.dev/api/payel/chat" "https://unick.udecs.store" '{"message":"ping","name":"health","session":"health-check"}' "reply"
+
+          {
+            echo "FAILING=${#FAIL[@]}"
+            for f in "${FAIL[@]:-}"; do [ -n "$f" ] && echo "- $f"; done
+            if [ "${#SLOW[@]}" -gt 0 ]; then
+              echo ""
+              echo "Slow but working (over 4s):"
+              for s in "${SLOW[@]}"; do echo "- $s"; done
+            fi
+          } > /tmp/report.txt
+
+          cat /tmp/report.txt
+          echo "failing=${#FAIL[@]}" >> "$GITHUB_OUTPUT"
+
+      - name: Alert on change
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          gh label create health-check --repo "$REPO" --color FBCA04 --description "Automatic system health check" >/dev/null 2>&1 || true
+          failing=$(grep -m1 '^FAILING=' /tmp/report.txt | cut -d= -f2 || echo 0)
+          body=$(cat /tmp/report.txt)
+          open_json=$(gh issue list --repo "$REPO" --label health-check --state open --json number,body --limit 1)
+          open_num=$(echo "$open_json" | jq -r '.[0].number // empty')
+
+          if [ "${failing:-0}" -eq 0 ]; then
+            if [ -n "$open_num" ]; then
+              gh issue comment "$open_num" --repo "$REPO" --body "All checks are healthy again. Closing this issue."
+              gh issue close "$open_num" --repo "$REPO"
+            fi
+            exit 0
+          fi
+
+          if [ -n "$open_num" ]; then
+            old=$(echo "$open_json" | jq -r '.[0].body // ""')
+            if [ "$old" = "$body" ]; then exit 0; fi
+            { echo "Changed:"; echo; echo '```'; echo "$body"; echo '```'; echo; echo "Run: $RUN_URL"; } > /tmp/comment.md
+            gh issue comment "$open_num" --repo "$REPO" --body-file /tmp/comment.md
+            exit 0
+          fi
+
+          { echo "@$OWNER one or more UDECS systems are not answering correctly."; echo; echo '```'; echo "$body"; echo '```'; echo; echo "Run: $RUN_URL"; echo; echo "This issue closes itself when the next check passes. The job only reads; it never changes a system."; } > /tmp/issue.md
+          gh issue create --repo "$REPO" \
+            --title "Health check: $failing failing" \
+            --label health-check \
+            --assignee "$OWNER" \
+            --body-file /tmp/issue.md
