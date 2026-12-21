@@ -2501,7 +2501,7 @@ async function buildPublicCatalog(env, dbFactory, fetcher) {
 }
 __name(buildPublicCatalog, "buildPublicCatalog");
 var PUBLIC_CATALOG_KV_KEY = "pub:catalog:v1";
-var PUBLIC_CATALOG_KV_TTL = 7200;
+var PUBLIC_CATALOG_KV_TTL = 21600; // 6h: one rebuild = 1,119 Firestore reads, so 2h cost ~13.4k reads/day
 var PUBLIC_CATALOG_BUILT_AT_KEY = "pub:catalog:builtAt";
 async function purgePublicCatalog(env) {
   try {
