@@ -1,6 +1,6 @@
 {
   "name": "udecs-orders-api",
-  "main": "mysa-orders.mjs",
+  "main": "orders-api-with-seo-2026-12-20.mjs",
   "compatibility_date": "2026-10-02",
   "compatibility_flags": [
     "global_fetch_strictly_public"
