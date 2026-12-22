@@ -178,7 +178,7 @@ export const AdminCollaboration: React.FC = () => {
                     key={task.id}
                     className={`p-3 rounded border text-xs flex items-center justify-between gap-3 transition-colors ${
                       isDone
-                        ? 'bg-gray-50 border-gray-200 opacity-60'
+                        ? 'bg-[#EEF0E7] border-[#CBCFB9] opacity-60'
                         : 'bg-[#FBFAF5] border-[#CBCFB9]'
                     }`}
                   >
@@ -197,7 +197,7 @@ export const AdminCollaboration: React.FC = () => {
                       <div>
                         <span
                           className={`font-semibold text-[#0F1913] block ${
-                            isDone ? 'line-through text-gray-400' : ''
+                            isDone ? 'line-through text-[#8C9385]' : ''
                           }`}
                         >
                           {task.title}
@@ -211,7 +211,7 @@ export const AdminCollaboration: React.FC = () => {
                                 ? 'text-red-700'
                                 : task.priority === 'medium'
                                 ? 'text-amber-700'
-                                : 'text-gray-500'
+                                : 'text-[#565F52]'
                             }`}
                           >
                             {task.priority}

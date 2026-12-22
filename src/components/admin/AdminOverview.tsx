@@ -260,7 +260,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
         <div className="bg-white p-5 rounded-lg border border-[#CBCFB9] shadow-xs">
           <div className="flex items-center justify-between text-[#565F52] mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Pending Fulfillment</span>
-            <div className="p-2 bg-blue-100 text-blue-800 rounded-md">
+            <div className="p-2 bg-[#E4E8D9] text-[#3C6656] rounded-md">
               <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
@@ -394,7 +394,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
                         ord.orderStatus === 'delivered'
                           ? 'bg-green-100 text-green-800'
                           : ord.orderStatus === 'shipped'
-                          ? 'bg-blue-100 text-blue-800'
+                          ? 'bg-[#E4E8D9] text-[#3C6656]'
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >

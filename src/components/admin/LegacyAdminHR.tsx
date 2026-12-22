@@ -199,27 +199,27 @@ export const LegacyAdminHR: React.FC = () => {
                     <td className="p-2 text-center text-green-700 font-bold">✓ Full</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Full</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Full</td>
-                    <td className="p-2 text-center text-blue-700">Read Only</td>
-                    <td className="p-2 text-center text-blue-700">Attendance</td>
-                    <td className="p-2 text-center text-blue-700">Read Only</td>
+                    <td className="p-2 text-center text-[#3C6656]">Read Only</td>
+                    <td className="p-2 text-center text-[#3C6656]">Attendance</td>
+                    <td className="p-2 text-center text-[#3C6656]">Read Only</td>
                   </tr>
                   <tr>
                     <td className="p-2 font-bold text-[#0F1913]">Logistics Officer</td>
-                    <td className="p-2 text-center text-gray-400">Read</td>
+                    <td className="p-2 text-center text-[#8C9385]">Read</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Dispatch AWB</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Receive Pallet</td>
-                    <td className="p-2 text-center text-gray-400">No Access</td>
-                    <td className="p-2 text-center text-gray-400">No Access</td>
-                    <td className="p-2 text-center text-blue-700">Logistics Log</td>
+                    <td className="p-2 text-center text-[#8C9385]">No Access</td>
+                    <td className="p-2 text-center text-[#8C9385]">No Access</td>
+                    <td className="p-2 text-center text-[#3C6656]">Logistics Log</td>
                   </tr>
                   <tr>
                     <td className="p-2 font-bold text-[#0F1913]">Accounts Officer</td>
-                    <td className="p-2 text-center text-gray-400">Read</td>
-                    <td className="p-2 text-center text-blue-700">Invoices</td>
-                    <td className="p-2 text-center text-gray-400">No Access</td>
+                    <td className="p-2 text-center text-[#8C9385]">Read</td>
+                    <td className="p-2 text-center text-[#3C6656]">Invoices</td>
+                    <td className="p-2 text-center text-[#8C9385]">No Access</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Full GSTR</td>
                     <td className="p-2 text-center text-green-700 font-bold">✓ Full Payroll</td>
-                    <td className="p-2 text-center text-blue-700">Financial Log</td>
+                    <td className="p-2 text-center text-[#3C6656]">Financial Log</td>
                   </tr>
                 </tbody>
               </table>
@@ -258,7 +258,7 @@ export const LegacyAdminHR: React.FC = () => {
                 {employees.map((emp) => {
                   const status = getAttendanceStatus(emp.id, todayStr);
                   return (
-                    <tr key={emp.id} className="hover:bg-gray-50">
+                    <tr key={emp.id} className="hover:bg-[#EEF0E7]">
                       <td className="p-3">
                         <span className="font-bold text-[#0F1913] block">{emp.name}</span>
                         <span className="font-mono text-[10px] text-[#A87C1F]">{emp.employeeCode}</span>
@@ -284,7 +284,7 @@ export const LegacyAdminHR: React.FC = () => {
                           className={`px-2.5 py-1 rounded font-semibold text-[11px] ${
                             status === 'present'
                               ? 'bg-green-700 text-white'
-                              : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                              : 'bg-[#E4E8D9] hover:bg-[#E4E8D9] text-[#0F1913]'
                           }`}
                         >
                           Present
@@ -294,7 +294,7 @@ export const LegacyAdminHR: React.FC = () => {
                           className={`px-2.5 py-1 rounded font-semibold text-[11px] ${
                             status === 'half-day'
                               ? 'bg-amber-600 text-white'
-                              : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                              : 'bg-[#E4E8D9] hover:bg-[#E4E8D9] text-[#0F1913]'
                           }`}
                         >
                           Half-Day
@@ -304,7 +304,7 @@ export const LegacyAdminHR: React.FC = () => {
                           className={`px-2.5 py-1 rounded font-semibold text-[11px] ${
                             status === 'absent'
                               ? 'bg-red-700 text-white'
-                              : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                              : 'bg-[#E4E8D9] hover:bg-[#E4E8D9] text-[#0F1913]'
                           }`}
                         >
                           Absent

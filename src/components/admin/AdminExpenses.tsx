@@ -183,7 +183,7 @@ export function AdminExpenses() {
       </select>
       <button style={btn} onClick={() => void load()} disabled={busy}>{busy ? 'Loading...' : 'Refresh'}</button>
       <button style={btn} onClick={exportCsv} disabled={!view.length}>Export CSV ({view.length})</button>
-      <button style={{ ...btn, background: '#17385b', color: '#fff', borderColor: '#17385b' }} onClick={() => { setMsg(''); setForm(emptyForm()); }}>Add Expense</button>
+      <button style={{ ...btn, background: '#0F1913', color: '#fff', borderColor: '#0F1913' }} onClick={() => { setMsg(''); setForm(emptyForm()); }}>Add Expense</button>
     </div>
 
     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '10px', fontSize: '13px' }}>
@@ -247,7 +247,7 @@ export function AdminExpenses() {
         {field('Receipt photo / bill link (optional)', <input style={inputStyle} value={form.receiptUrl} onChange={(e) => setForm({ ...form, receiptUrl: e.target.value })} placeholder="https://..." />)}
         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
           <button style={btn} onClick={() => setForm(null)} disabled={saveBusy}>Cancel</button>
-          <button style={{ ...btn, background: '#17385b', color: '#fff', borderColor: '#17385b' }} onClick={() => void save()} disabled={saveBusy}>{saveBusy ? 'Saving...' : 'Save'}</button>
+          <button style={{ ...btn, background: '#0F1913', color: '#fff', borderColor: '#0F1913' }} onClick={() => void save()} disabled={saveBusy}>{saveBusy ? 'Saving...' : 'Save'}</button>
         </div>
       </div>
     </div>}

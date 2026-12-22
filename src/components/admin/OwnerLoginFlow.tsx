@@ -45,10 +45,10 @@ const resolveUser=(v:string)=>{
  return null;
 };
 const roleOf=(v:string)=>cleanId(v)===USER_IDS.hr.email.toLowerCase()||cleanId(v)==='hr'?'hr':'founder';
-const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]';
+const card='desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#0F1913]';
 const input='biz-input mt-1';
 const primary='biz-btn w-full';
-const ghost='w-full text-xs underline text-[#17385b] bg-transparent';
+const ghost='w-full text-xs underline text-[#0F1913] bg-transparent';
 // Boss 5:14 PM: koi raw technical error user ko nahi dikhna chahiye.
 const friendly=(e:any,fallback:string)=>{
  const m=String(e?.message||'');
@@ -209,7 +209,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  return <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5 overflow-y-auto">
   <form className={card} onSubmit={step==='login'?passwordLogin:step==='pin'?submitPin:pinUnlock}>
    <div className="flex items-center justify-between gap-3">
-    <button type="button" onClick={onClose} className="btn btn-secondary text-xs underline text-[#17385b] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
+    <button type="button" onClick={onClose} className="btn btn-secondary text-xs underline text-[#0F1913] bg-transparent" aria-label="Back to storefront">Back to storefront</button>
     <span className="text-[11px] font-semibold uppercase tracking-wide text-[#33587A]">{stepLine}</span>
    </div>
    <div className="text-center select-none">
@@ -232,7 +232,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
      <input className={input} type={showPw?'text':'password'} autoComplete="current-password" required value={pw} disabled={busy} onChange={e=>setPw(e.target.value)}/></label>
     <div className="flex items-center justify-between gap-3">
      <label className="flex items-center gap-2 text-xs text-[#33587A]"><input type="checkbox" checked={showPw} onChange={e=>setShowPw(e.target.checked)} disabled={busy}/>Show password</label>
-     <button type="button" onClick={()=>void sendResetMail()} disabled={busy||mailBusy} className="text-xs font-semibold underline text-[#17385b] bg-transparent">{mailBusy?'Sending...':'Set / Forgot password'}</button>
+     <button type="button" onClick={()=>void sendResetMail()} disabled={busy||mailBusy} className="text-xs font-semibold underline text-[#0F1913] bg-transparent">{mailBusy?'Sending...':'Set / Forgot password'}</button>
     </div>
     <button type="submit" className={primary} disabled={busy||!pw||locked}>{busy?'Signing in...':((typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true)?'Sign in to Export Import':'Sign in to Management')}</button>
    </>}
@@ -249,7 +249,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
     <label className="block text-sm">4-digit PIN
      <input className={input+' text-center text-xl tracking-[0.6em]'} inputMode="numeric" type="password" autoFocus value={pin} disabled={busy} onChange={e=>setPin(digits(e.target.value,4))} placeholder="----"/></label>
     <button type="submit" className={primary} disabled={busy||pin.length!==4||locked}>{busy?'Checking...':'Unlock dashboard'}</button>
-    <button type="button" onClick={()=>void forgotPin()} disabled={busy} className="w-full text-sm font-semibold underline text-[#17385b] bg-transparent py-1">Forgot PIN? Reset it</button>
+    <button type="button" onClick={()=>void forgotPin()} disabled={busy} className="w-full text-sm font-semibold underline text-[#0F1913] bg-transparent py-1">Forgot PIN? Reset it</button>
     <button type="button" className={ghost} disabled={busy} onClick={async()=>{clearPinUser();clearDeviceBound();setPin('');setPw('');setStep('login');try{await signOut(auth);}catch{}}}>Sign in with a different User ID</button>
    </>}
   </form>

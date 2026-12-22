@@ -70,8 +70,8 @@ export const MeetingRoom: React.FC = () => {
   return (
     <div className="mr-wrap">
       <style>{`
-        .mr-wrap{--mr-navy:#0f2740;--mr-navy-2:#17385b;--mr-orange:#f59625;--mr-orange-2:#ffab45;--mr-ink:#12283d;--mr-line:#d7e2ee;
-          padding:18px;border-radius:18px;background:linear-gradient(160deg,#0f2740 0%,#17385b 58%,#1d456b 100%);color:#fff;min-height:100%;box-sizing:border-box}
+        .mr-wrap{--mr-navy:#0f2740;--mr-navy-2:#0F1913;--mr-orange:#f59625;--mr-orange-2:#ffab45;--mr-ink:#12283d;--mr-line:#d7e2ee;
+          padding:18px;border-radius:18px;background:linear-gradient(160deg,#0f2740 0%,#0F1913 58%,#1d456b 100%);color:#fff;min-height:100%;box-sizing:border-box}
         .mr-wrap *{box-sizing:border-box}
         .mr-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
         .mr-badge{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(150deg,var(--mr-orange),#e07f10);color:#2a1600;flex:0 0 auto}

@@ -249,7 +249,7 @@ export const AdminGstReports: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[#CBCFB9]/40 font-mono">
                   {orders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-gray-50">
+                    <tr key={ord.id} className="hover:bg-[#EEF0E7]">
                       <td className="p-2.5 font-bold text-[#0F1913]">{ord.id}</td>
                       <td className="p-2.5 text-[#565F52]">{ord.createdAt.slice(0, 10)}</td>
                       <td className="p-2.5 font-sans">
@@ -305,7 +305,7 @@ export const AdminGstReports: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[#CBCFB9]/40">
                   {hsnList.map((h, i) => (
-                    <tr key={i} className="hover:bg-gray-50">
+                    <tr key={i} className="hover:bg-[#EEF0E7]">
                       <td className="p-2.5 font-mono font-bold text-[#A87C1F]">{h.hsn}</td>
                       <td className="p-2.5 font-medium text-[#0F1913]">{h.desc}</td>
                       <td className="p-2.5 font-mono text-[11px] text-[#565F52]">NOS (Numbers)</td>

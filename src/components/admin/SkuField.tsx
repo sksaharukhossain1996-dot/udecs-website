@@ -49,7 +49,7 @@ export function SkuField({
   return (
     <div className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto]">
-        <label className="block text-sm font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-[#0F1913]">
           SKU mode
           <select
             className={inputClass}
@@ -66,7 +66,7 @@ export function SkuField({
             <option value="automatic">2. Automatic - system makes the SKU</option>
           </select>
         </label>
-        <label className="block text-sm font-semibold text-slate-700">
+        <label className="block text-sm font-semibold text-[#0F1913]">
           SKU
           <input
             className={inputClass}
@@ -92,7 +92,7 @@ export function SkuField({
           </button>
         </div>
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[#565F52]">
         {hint ||
           (automatic
             ? 'The system makes a code that is not already in the catalogue. Press Generate new for another one.'

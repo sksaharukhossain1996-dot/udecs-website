@@ -6,7 +6,7 @@
 .uf-scrim{position:fixed;inset:0;background:rgba(11,31,51,.55);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;z-index:80}
 .uf-card,.uf-card *{box-sizing:border-box}
 .uf-card{width:100%;max-width:680px;background:#fff;border-radius:18px;box-shadow:0 28px 70px rgba(4,24,44,.35);overflow:hidden;margin:auto}
-.uf-head{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 14px;background:linear-gradient(160deg,#0f2740,#17385b);color:#fff}
+.uf-head{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 14px;background:linear-gradient(160deg,#0f2740,#0F1913);color:#fff}
 .uf-head-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#ffab45,#e8860f);color:#2a1600;flex:0 0 auto}
 .uf-head h3{margin:0;font-size:17px;letter-spacing:.2px}
 .uf-head p{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:#b9cee4}
@@ -39,7 +39,7 @@
 .uf-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .uf-check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#12283d;cursor:pointer;line-height:1.5}
 .uf-check input{width:18px;height:18px;margin:1px 0 0;accent-color:#f59625;flex:0 0 auto}
-.uf-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 18px;background:#f7fafd;border-top:1px solid #e7eef6;position:sticky;bottom:0}
+.uf-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:14px 18px;background:#FBFAF5;border-top:1px solid #e7eef6;position:sticky;bottom:0}
 .uf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:11px;font-size:13.5px;font-weight:800;cursor:pointer;border:1px solid transparent;font-family:inherit}
 .uf-btn[disabled]{opacity:.55;cursor:not-allowed}
 .uf-btn-primary{background:linear-gradient(150deg,#ffab45,#e8860f);color:#2a1600;box-shadow:0 6px 16px rgba(232,134,15,.28)}

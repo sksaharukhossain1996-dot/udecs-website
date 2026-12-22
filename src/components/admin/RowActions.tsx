@@ -63,7 +63,7 @@ export function ConfirmDialog({
   return (
     <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
       <div role="dialog" aria-modal="true" aria-label={title} className="bg-white max-w-md w-full rounded-xl p-6 space-y-4">
-        <h3 className="text-xl font-bold text-[#17385b]">{title}</h3>
+        <h3 className="text-xl font-bold text-[#0F1913]">{title}</h3>
         <div className="text-sm text-[#33413a] break-words space-y-2">{message}</div>
         <div className="flex flex-wrap gap-3 justify-end">
           <button type="button" onClick={onCancel} disabled={busy} className="btn btn-secondary">

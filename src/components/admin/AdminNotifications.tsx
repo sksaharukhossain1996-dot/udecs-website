@@ -181,7 +181,7 @@ export const AdminNotifications: React.FC = () => {
                       <span
                         className={`text-[9px] font-mono px-1.5 py-0.2 rounded font-bold uppercase ${
                           notif.type === 'sms'
-                            ? 'bg-blue-100 text-blue-800'
+                            ? 'bg-[#E4E8D9] text-[#3C6656]'
                             : 'bg-purple-100 text-purple-800'
                         }`}
                       >

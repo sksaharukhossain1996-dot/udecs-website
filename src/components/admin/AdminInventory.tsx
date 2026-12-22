@@ -586,7 +586,7 @@ export const AdminInventory: React.FC = () => {
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="p-1 hover:bg-gray-100 rounded text-gray-500"
+                className="p-1 hover:bg-[#E4E8D9] rounded text-[#565F52]"
               >
                 ✕
               </button>
@@ -754,7 +754,7 @@ export const AdminInventory: React.FC = () => {
       {bulkOpen && (
         <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
           <div role="dialog" aria-modal="true" aria-label="Bulk edit" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4">
-            <h3 className="text-xl font-bold text-[#17385b]">Bulk edit</h3>
+            <h3 className="text-xl font-bold text-[#0F1913]">Bulk edit</h3>
             <p className="text-sm">Selected: {Object.keys(sel).filter(k => sel[k]).length} product(s). Har product par alag se server save hota hai; jo fail hua wo list me dikhega.</p>
             <label className="block text-sm">Field
               <select className="biz-input mt-1 w-full" value={bulkField} onChange={e => setBulkField(e.target.value as any)}>
@@ -769,7 +769,7 @@ export const AdminInventory: React.FC = () => {
             {bulkMsg && <p role="status" className="text-xs break-words">{bulkMsg}</p>}
             <div className="flex flex-wrap gap-3 justify-end">
               <button type="button" onClick={() => setBulkOpen(false)} disabled={actBusy} className="border border-[#CBCFB9] rounded-lg px-4 py-3 min-h-[44px] font-semibold">Cancel</button>
-              <button type="button" onClick={() => void applyBulk()} disabled={actBusy || bulkValue === ''} className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50">{actBusy ? 'Saving...' : 'Apply to selected'}</button>
+              <button type="button" onClick={() => void applyBulk()} disabled={actBusy || bulkValue === ''} className="bg-[#0F1913] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50">{actBusy ? 'Saving...' : 'Apply to selected'}</button>
             </div>
           </div>
         </div>
@@ -777,7 +777,7 @@ export const AdminInventory: React.FC = () => {
       {adjOpen && (
         <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
           <div role="dialog" aria-modal="true" aria-label="Adjust stock" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4">
-            <h3 className="text-xl font-bold text-[#17385b]">Adjust stock</h3>
+            <h3 className="text-xl font-bold text-[#0F1913]">Adjust stock</h3>
             <label className="block text-sm">Product
               <select className="biz-input mt-1 w-full" value={adjProd ? adjProd.id : ''} onChange={e => { const p = products.find(x => x.id === e.target.value) || null; setAdjProd(p); setAdjDelta(''); setAdjAlert(p ? String(p.minStockAlert) : ''); }}>
                 <option value="">Select a product</option>
@@ -808,7 +808,7 @@ export const AdminInventory: React.FC = () => {
                     setAdjOpen(false);
                   })();
                 }}
-                className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
+                className="bg-[#0F1913] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
               >
                 {actBusy ? 'Saving...' : 'Save'}
               </button>
@@ -839,7 +839,7 @@ export const AdminInventory: React.FC = () => {
         />
       )}
       {actMsg && (
-        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-[110] rounded-lg bg-[#17385b] text-white p-3 text-sm">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-[110] rounded-lg bg-[#0F1913] text-white p-3 text-sm">
           {actMsg}
         </div>
       )}

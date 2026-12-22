@@ -27,7 +27,7 @@ export function DesktopOwnerLogin({onBack}:{onBack:()=>void}){
   }
   return (
     <div className="desktop-login fixed inset-0 z-50 flex items-center justify-center p-5">
-      <form className="desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#17385b]" onSubmit={submit}>
+      <form className="desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#0F1913]" onSubmit={submit}>
         <BackButton onClick={onBack} label="Back to management entry"/>
         <div className="text-center">
           <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>

@@ -7,21 +7,21 @@
    ========================================================================== */
 
 .premium-admin{
-  --ce-ink:#12304C;
-  --ce-muted:#41586F;
-  --ce-line:#A9B8C9;
-  --ce-soft:#DCE4EE;
+  --ce-ink:#0F1913;
+  --ce-muted:#565F52;
+  --ce-line:#B9BFAE;
+  --ce-soft:#E4E8D9;
   --ce-panel:#FFFFFF;
-  --ce-shell:#EDF1F7;
-  --ce-navy:#173E68;
+  --ce-shell:#EEF0E7;
+  --ce-navy:#0F1913;
   --ce-gold:#C8952F;
-  background:radial-gradient(120% 90% at 50% -10%,#3C7EC0 0%,#2A5F97 45%,#173E68 100%) !important;
+  background:radial-gradient(120% 90% at 50% -10%,#3C6656 0%,#182620 45%,#0F1913 100%) !important;
 }
 
 /* ---------- the window ---------- */
 .premium-admin .classic-win{
   display:flex;flex-direction:column;flex:1;min-width:0;margin:12px;
-  border:1px solid #0B2A4A;border-radius:6px;overflow:hidden;background:var(--ce-shell);
+  border:1px solid #0F1913;border-radius:6px;overflow:hidden;background:var(--ce-shell);
   box-shadow:0 26px 60px -22px #05131fcc,0 1px 0 #ffffff59 inset;
 }
 .premium-admin .classic-shell{display:flex;flex:1;min-height:0;min-width:0}
@@ -30,7 +30,7 @@
 .premium-admin .classic-titlebar{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   height:34px;padding:0 8px 0 10px;flex:none;
-  background:linear-gradient(180deg,#2C5F96,#173E68);color:#fff;border-bottom:2px solid var(--ce-gold);
+  background:linear-gradient(180deg,#182620,#0F1913);color:#fff;border-bottom:2px solid var(--ce-gold);
 }
 .premium-admin .classic-titlebar .ct{
   display:flex;align-items:center;gap:9px;min-width:0;
@@ -41,14 +41,14 @@
 .premium-admin .classic-titlebar .cb{display:flex;gap:4px;flex:none}
 .premium-admin .classic-titlebar .cb button{
   width:24px;height:20px;display:grid;place-items:center;border-radius:2px;cursor:pointer;
-  background:linear-gradient(180deg,#4A7EB4,#2A5A8C);border:1px solid #0E2C4B;color:#fff;font-size:10px;line-height:1;
+  background:linear-gradient(180deg,#3C6656,#182620);border:1px solid #0F1913;color:#fff;font-size:10px;line-height:1;
 }
-.premium-admin .classic-titlebar .cb button:hover{background:linear-gradient(180deg,#5C90C6,#34689C)}
+.premium-admin .classic-titlebar .cb button:hover{background:linear-gradient(180deg,#3C6656,#182620)}
 
 /* ---------- menu bar ---------- */
 .premium-admin .classic-tabs{
   display:flex;align-items:center;gap:2px;height:28px;padding:0 8px;flex:none;overflow-x:auto;
-  background:#E4EAF2;border-bottom:1px solid #B9C6D6;color:#1E3A5A;
+  background:#E4EAF2;border-bottom:1px solid #B9BFAE;color:#1E3A5A;
   scrollbar-width:none;
 }
 .premium-admin .classic-tabs::-webkit-scrollbar{display:none}
@@ -56,21 +56,21 @@
   font-family:inherit;font-size:12px;font-weight:600;color:#1E3A5A;background:none;border:0;
   padding:3px 9px;border-radius:2px;cursor:pointer;white-space:nowrap;
 }
-.premium-admin .classic-tabs button:hover{background:#2F6BA8;color:#fff}
-.premium-admin .classic-tabs button.on{background:linear-gradient(180deg,#2F6BA8,#1B4A7C);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
-.premium-admin .classic-tabs .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding-left:12px;white-space:nowrap}
+.premium-admin .classic-tabs button:hover{background:#3C6656;color:#fff}
+.premium-admin .classic-tabs button.on{background:linear-gradient(180deg,#3C6656,#0F1913);color:#fff;box-shadow:inset 0 1px 0 #ffffff40}
+.premium-admin .classic-tabs .cm-right{margin-left:auto;font-size:11px;color:#565F52;padding-left:12px;white-space:nowrap}
 
 /* ---------- status bar ---------- */
 .premium-admin .classic-statusbar{
   display:flex;align-items:center;gap:16px;height:24px;padding:0 11px;flex:none;
-  background:#DCE4EE;border-top:1px solid #B9C6D6;color:#41586F;font-size:10.5px;white-space:nowrap;overflow:hidden;
+  background:#E4E8D9;border-top:1px solid #B9BFAE;color:#565F52;font-size:10.5px;white-space:nowrap;overflow:hidden;
 }
 .premium-admin .classic-statusbar .cs-r{margin-left:auto;display:flex;gap:14px}
 
 /* ---------- top bar + content ---------- */
 .premium-admin .admin-topbar{
-  background:linear-gradient(180deg,#F7FAFD,#E9EFF7) !important;
-  border-bottom:1px solid #B9C6D6 !important;
+  background:linear-gradient(180deg,#FBFAF5,#EEF0E7) !important;
+  border-bottom:1px solid #B9BFAE !important;
   box-shadow:inset 0 1px 0 #ffffff !important;
 }
 .premium-admin .admin-content{
@@ -85,7 +85,7 @@
   font-weight:800;border-bottom:1px solid #C6D1DE;
 }
 .premium-admin .admin-content tbody td{border-top:1px solid #E2E9F1}
-.premium-admin .admin-content tbody tr:hover{background:#F7FAFD}
+.premium-admin .admin-content tbody tr:hover{background:#FBFAF5}
 
 /* ---------- classic form controls ---------- */
 .premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
@@ -99,7 +99,7 @@
 .premium-admin .admin-content input:focus,
 .premium-admin .admin-content select:focus,
 .premium-admin .admin-content textarea:focus{
-  outline:none;border-color:#2F6BA8 !important;box-shadow:0 0 0 2px #2f6ba833;
+  outline:none;border-color:#3C6656 !important;box-shadow:0 0 0 2px #3C665633;
 }
 .premium-admin .admin-content h1,
 .premium-admin .admin-content h2,
@@ -110,26 +110,26 @@
 /* ---------- palette remap: the portal's old cream/olive utility colours ----------
    The admin components carry literal Tailwind colours. Remapping the same few
    literals here re-skins every tab at once, without editing component files. */
-.premium-admin [class*="text-[#0F1913]"]{color:#12304C !important}
-.premium-admin [class*="text-[#565F52]"]{color:#41586F !important}
+.premium-admin [class*="text-[#0F1913]"]{color:#0F1913 !important}
+.premium-admin [class*="text-[#565F52]"]{color:#565F52 !important}
 .premium-admin [class*="text-[#A87C1F]"]{color:#8A6A12 !important}
-.premium-admin [class*="text-[#182620]"]{color:#173E68 !important}
-.premium-admin [class*="text-[#3C6656]"]{color:#2F6BA8 !important}
+.premium-admin [class*="text-[#182620]"]{color:#0F1913 !important}
+.premium-admin [class*="text-[#3C6656]"]{color:#3C6656 !important}
 .premium-admin [class*="text-[#8C9385]"]{color:#6B7C90 !important}
 .premium-admin [class*="text-[#CC9A2E]"]{color:#B07E1C !important}
 
 .premium-admin [class*="bg-[#FBFAF5]"]{background-color:#FFFFFF !important}
 .premium-admin [class*="bg-[#F4F6EE]"]{background-color:#EDF1F7 !important}
 .premium-admin [class*="bg-[#EEF0E7]"]{background-color:#EDF1F7 !important}
-.premium-admin [class*="bg-[#E4E8D9]"]{background-color:#DCE4EE !important}
-.premium-admin [class*="bg-[#182620]"]{background-color:#173E68 !important}
-.premium-admin [class*="bg-[#3C6656]"]{background-color:#2F6BA8 !important}
-.premium-admin [class*="bg-[#CBCFB9]"]{background-color:#DCE4EE !important}
+.premium-admin [class*="bg-[#E4E8D9]"]{background-color:#E4E8D9 !important}
+.premium-admin [class*="bg-[#182620]"]{background-color:#0F1913 !important}
+.premium-admin [class*="bg-[#3C6656]"]{background-color:#3C6656 !important}
+.premium-admin [class*="bg-[#CBCFB9]"]{background-color:#E4E8D9 !important}
 
-.premium-admin [class*="border-[#CBCFB9]"]{border-color:#A9B8C9 !important}
-.premium-admin [class*="border-[#B9BFAE]"]{border-color:#B9C6D6 !important}
-.premium-admin [class*="border-[#182620]"]{border-color:#173E68 !important}
-.premium-admin [class*="border-[#0F1913]"]{border-color:#12304C !important}
+.premium-admin [class*="border-[#CBCFB9]"]{border-color:#B9BFAE !important}
+.premium-admin [class*="border-[#B9BFAE]"]{border-color:#B9BFAE !important}
+.premium-admin [class*="border-[#182620]"]{border-color:#0F1913 !important}
+.premium-admin [class*="border-[#0F1913]"]{border-color:#0F1913 !important}
 
 .premium-admin [class*="hover:bg-[#E4E8D9]"]:hover{background-color:#D2DEEB !important}
 .premium-admin [class*="hover:bg-[#d8dcce]"]:hover{background-color:#D2DEEB !important}
@@ -178,7 +178,7 @@
 .premium-admin .admin-topbar button[aria-label*="back" i],
 .premium-admin .admin-topbar a[aria-label*="back" i]{
   background:rgba(255,255,255,.92) !important;border:1px solid rgba(23,62,104,.35) !important;
-  color:#173E68 !important;font-weight:700 !important;
+  color:#0F1913 !important;font-weight:700 !important;
 }
 
 /* phone: the "All tabs" toggle floats clear of the content instead of squeezing
@@ -189,7 +189,7 @@
     width:auto !important;border-radius:999px;padding:9px 14px;
     background:#ffffff;border:1px solid rgba(23,62,104,.22);
     box-shadow:0 8px 22px rgba(6,22,30,.28);
-    color:#173E68 !important;font-weight:700;
+    color:#0F1913 !important;font-weight:700;
     display:inline-flex;align-items:center;gap:8px;
   }
   .premium-admin .admin-topbar{flex-wrap:wrap}
@@ -205,7 +205,7 @@
 .premium-admin{
   background:
     radial-gradient(900px 520px at 12% -10%,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 60%),
-    radial-gradient(120% 90% at 50% -10%,#3C7EC0 0%,#2A5F97 45%,#173E68 100%) !important;
+    radial-gradient(120% 90% at 50% -10%,#3C6656 0%,#182620 45%,#0F1913 100%) !important;
 }
 .premium-admin:before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -256,10 +256,10 @@
    Boss 12:37: the top tabs and the whole sidebar follow the classic model -
    beveled square tabs, classic group panels, pressed active states. Look only.
    ========================================================================== */
-.premium-admin .classic-tabs{gap:2px;padding:4px 6px 0;background:linear-gradient(180deg,#DCE4EE,#C9D5E3);border-bottom:1px solid #8FA2B8}
+.premium-admin .classic-tabs{gap:2px;padding:4px 6px 0;background:linear-gradient(180deg,#E4E8D9,#CBCFB9);border-bottom:1px solid #B9BFAE}
 .premium-admin .classic-tabs button{
-  border-radius:0;border:1px solid #8FA2B8;border-bottom:0;
-  background:linear-gradient(180deg,#F2F5F9,#DCE4EE);color:#1B3A5B;
+  border-radius:0;border:1px solid #B9BFAE;border-bottom:0;
+  background:linear-gradient(180deg,#FBFAF5,#E4E8D9);color:#0F1913;
   font-weight:600;font-size:12px;padding:4px 14px 5px;
   box-shadow:inset 1px 1px 0 #FFFFFF,inset -1px 0 0 #B9C6D4;
 }
@@ -270,13 +270,13 @@
   position:relative;top:1px;padding-bottom:6px;
 }
 .premium-admin .udecs-workspace nav section{
-  border-radius:0;border:1px solid #A9B8C9;background:#F4F7FB;
+  border-radius:0;border:1px solid #B9BFAE;background:#F4F7FB;
   box-shadow:inset 1px 1px 0 #FFFFFF,2px 2px 0 #CBD6E2;
   margin-bottom:10px;padding:0;overflow:hidden;
 }
 .premium-admin .udecs-workspace nav h2{
   border-radius:0;background:linear-gradient(180deg,#E4EAF2,#CBD6E2);
-  border-bottom:1px solid #A9B8C9;color:#2A4763;font-size:10px;
+  border-bottom:1px solid #B9BFAE;color:#2A4763;font-size:10px;
   letter-spacing:1px;margin:0;padding:5px 8px;box-shadow:inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .udecs-workspace nav button{
@@ -285,13 +285,13 @@
   background:transparent;box-shadow:none;
 }
 .premium-admin .udecs-workspace nav button:hover{
-  background:#E9EFF7;border-color:#C3D0DE;box-shadow:inset 1px 1px 0 #FFFFFF;
+  background:#EEF0E7;border-color:#C3D0DE;box-shadow:inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .udecs-workspace nav button[aria-current=page]{
   background:#DCE5EF;border:1px solid #9FB0C4;border-left:3px solid #F59625;
   box-shadow:inset 1px 1px 3px rgba(9,30,54,.22);
 }
-.premium-admin .udecs-workspace nav button[aria-current=page] .workspace-icon{background:#294E6F;border-color:#1B3A5B}
+.premium-admin .udecs-workspace nav button[aria-current=page] .workspace-icon{background:#294E6F;border-color:#0F1913}
 .premium-admin .workspace-icon{
   border-radius:2px;width:22px;height:22px;background:#E7EDF5;
   border:1px solid #C3CFDC;box-shadow:inset 1px 1px 0 #FFFFFF;
@@ -300,11 +300,11 @@
 .premium-admin .udecs-workspace .workspace-owner,
 .premium-admin .udecs-workspace .workspace-search label,
 .premium-admin .udecs-workspace .workspace-results p{
-  border-radius:0;border:1px solid #A9B8C9;box-shadow:inset 1px 1px 0 #FFFFFF;
+  border-radius:0;border:1px solid #B9BFAE;box-shadow:inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .udecs-workspace .workspace-footer button{
-  border-radius:0;border:1px solid #A9B8C9;
-  background:linear-gradient(180deg,#F2F5F9,#DCE4EE);
+  border-radius:0;border:1px solid #B9BFAE;
+  background:linear-gradient(180deg,#FBFAF5,#E4E8D9);
   box-shadow:inset 1px 1px 0 #FFFFFF;font-weight:600;
 }
 
@@ -314,8 +314,8 @@
 .premium-admin .classic-titlebar .cb button{
   width:28px;height:22px;min-width:28px;padding:0;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;
-  border:1px solid #0B2A4A;border-radius:0;
-  background:linear-gradient(180deg,#3E6E9E,#2A5F97);
+  border:1px solid #0F1913;border-radius:0;
+  background:linear-gradient(180deg,#3E6E9E,#182620);
   color:#EAF2FA;font-size:12px;font-weight:700;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.35);
 }
@@ -338,50 +338,50 @@
   display:flex;align-items:center;flex-wrap:wrap;flex:none;
   padding:0 6px;min-height:26px;
   background:linear-gradient(180deg,#F4F7FB,#E4EBF3);
-  border-bottom:1px solid #A9B8C9;
+  border-bottom:1px solid #B9BFAE;
   box-shadow:inset 0 1px 0 #FFFFFF;
 }
 .premium-admin .classic-menubar button{
   border:0;border-radius:0;background:transparent;box-shadow:none;
-  font-size:11.5px;font-weight:600;color:#1B3A5B;padding:3px 10px;margin:0;
+  font-size:11.5px;font-weight:600;color:#0F1913;padding:3px 10px;margin:0;
 }
-.premium-admin .classic-menubar button:hover{background:#DCE4EE;box-shadow:inset 0 0 0 1px #B9C6D4}
-.premium-admin .classic-menubar .cm-right{margin-left:auto;font-size:11px;color:#41586F;padding:0 4px}
+.premium-admin .classic-menubar button:hover{background:#E4E8D9;box-shadow:inset 0 0 0 1px #B9C6D4}
+.premium-admin .classic-menubar .cm-right{margin-left:auto;font-size:11px;color:#565F52;padding:0 4px}
 
 /* ---------- 2. toolbar row: beveled classic buttons + search ---------- */
 .premium-admin .classic-toolbar{
   display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;
-  padding:5px 8px;background:linear-gradient(180deg,#EDF2F8,#DCE4EE);
-  border-bottom:1px solid #A9B8C9;box-shadow:inset 0 1px 0 #FFFFFF;
+  padding:5px 8px;background:linear-gradient(180deg,#E4E8D9,#E4E8D9);
+  border-bottom:1px solid #B9BFAE;box-shadow:inset 0 1px 0 #FFFFFF;
 }
 .premium-admin .classic-toolbar button{
-  border-radius:0;border:1px solid #8FA2B8;
-  background:linear-gradient(180deg,#FFFFFF,#DCE4EE);color:#17334F;
+  border-radius:0;border:1px solid #B9BFAE;
+  background:linear-gradient(180deg,#FFFFFF,#E4E8D9);color:#0F1913;
   font-size:11.5px;font-weight:600;padding:3px 11px;line-height:1.5;
   box-shadow:inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .classic-toolbar button:hover{background:linear-gradient(180deg,#FFFFFF,#E7EEF7)}
 .premium-admin .classic-toolbar button:active{box-shadow:inset 1px 1px 3px rgba(9,30,54,.25)}
 .premium-admin .classic-toolbar .tb-primary{
-  background:linear-gradient(180deg,#2E5C8A,#1B3A5B);border-color:#0B2A4A;color:#FFFFFF;
+  background:linear-gradient(180deg,#2E5C8A,#0F1913);border-color:#0F1913;color:#FFFFFF;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.3);
 }
 .premium-admin .classic-toolbar .tb-primary:hover{background:linear-gradient(180deg,#35699B,#20456A)}
 .premium-admin .classic-toolbar .tb-plus{font-weight:800;margin-right:4px}
 .premium-admin .classic-toolbar .tb-search{
   margin-left:auto;display:flex;align-items:center;gap:5px;
-  background:rgba(255,255,255,.9);border:1px solid #A9B8C9;padding:2px 8px;
+  background:rgba(255,255,255,.9);border:1px solid #B9BFAE;padding:2px 8px;
   box-shadow:inset 1px 1px 0 #FFFFFF;color:#5A6B7D;
 }
 .premium-admin .classic-toolbar .tb-search input{
-  border:0;background:transparent;font-size:11.5px;color:#17334F;width:220px;outline:none;
+  border:0;background:transparent;font-size:11.5px;color:#0F1913;width:220px;outline:none;
 }
 
 /* ---------- 3. flat classic sidebar (plain text, solid navy active row) ---------- */
-.premium-admin .udecs-workspace{background:rgba(247,250,253,.72) !important;border-right:1px solid #A9B8C9 !important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.premium-admin .udecs-workspace .workspace-owner{background:transparent !important;border:0 !important;border-bottom:1px solid #C9D5E3 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:9px 12px !important}
+.premium-admin .udecs-workspace{background:rgba(247,250,253,.72) !important;border-right:1px solid #B9BFAE !important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.premium-admin .udecs-workspace .workspace-owner{background:transparent !important;border:0 !important;border-bottom:1px solid #CBCFB9 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:9px 12px !important}
 .premium-admin .udecs-workspace .workspace-avatar{border-radius:3px !important;background:#1F3F63 !important}
-.premium-admin .udecs-workspace .workspace-search label{background:rgba(255,255,255,.9) !important;border:1px solid #A9B8C9 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important}
+.premium-admin .udecs-workspace .workspace-search label{background:rgba(255,255,255,.9) !important;border:1px solid #B9BFAE !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important}
 .premium-admin .udecs-workspace nav{padding:2px 6px 10px !important}
 .premium-admin .udecs-workspace nav section{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;margin:0 0 2px !important;padding:0 !important;overflow:visible !important}
 .premium-admin .udecs-workspace nav h2{background:transparent !important;border:0 !important;box-shadow:none !important;color:#5A6B7D !important;font-size:10px !important;letter-spacing:.9px !important;padding:9px 10px 3px !important;margin:0 !important}
@@ -393,8 +393,8 @@
 .premium-admin .workspace-icon{background:transparent !important;border:0 !important;box-shadow:none !important;width:18px !important;height:18px !important;border-radius:0 !important}
 .premium-admin .udecs-workspace nav button svg{width:14px !important;height:14px !important;color:#7C8FA3 !important}
 .premium-admin .udecs-workspace nav button[aria-current=page] .workspace-icon{background:transparent !important;border:0 !important}
-.premium-admin .udecs-workspace .workspace-footer{background:transparent !important;border-top:1px solid #C9D5E3 !important;padding:8px !important}
-.premium-admin .udecs-workspace .workspace-footer button{background:linear-gradient(180deg,#FFFFFF,#DCE4EE) !important;border:1px solid #8FA2B8 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important;font-weight:600 !important}
+.premium-admin .udecs-workspace .workspace-footer{background:transparent !important;border-top:1px solid #CBCFB9 !important;padding:8px !important}
+.premium-admin .udecs-workspace .workspace-footer button{background:linear-gradient(180deg,#FFFFFF,#E4E8D9) !important;border:1px solid #B9BFAE !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF !important;font-weight:600 !important}
 
 /* ---------- 4. content area: square classic panels, table, chips, buttons ---------- */
 .premium-admin .admin-content{background:transparent !important}
@@ -408,7 +408,7 @@
 .premium-admin .admin-content table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.66)}
 .premium-admin .admin-content thead th{
   background-image:linear-gradient(180deg,#E8EEF6,#D5DFEB) !important;
-  border-bottom:1px solid #A9B8C9 !important;border-top:1px solid #FFFFFF !important;
+  border-bottom:1px solid #B9BFAE !important;border-top:1px solid #FFFFFF !important;
   font-size:10.5px !important;font-weight:800 !important;letter-spacing:.5px !important;
   text-transform:uppercase;color:#2A4763 !important;
 }
@@ -424,15 +424,15 @@
 }
 /* beveled classic buttons inside the content area */
 .premium-admin .admin-content button[class*="rounded"]{
-  border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF;border-color:#A9B8C9;
+  border-radius:0 !important;box-shadow:inset 1px 1px 0 #FFFFFF;border-color:#B9BFAE;
 }
 .premium-admin .admin-content input:not([type="checkbox"]):not([type="radio"]),
 .premium-admin .admin-content select,
-.premium-admin .admin-content textarea{border-radius:0 !important;border:1px solid #A9B8C9 !important;background:rgba(255,255,255,.9) !important}
+.premium-admin .admin-content textarea{border-radius:0 !important;border:1px solid #B9BFAE !important;background:rgba(255,255,255,.9) !important}
 
 /* ---------- 5. transparency: every surface lets the watermark through ---------- */
 .premium-admin:before{opacity:.17 !important}
-.premium-admin .classic-win{background:rgba(244,249,254,.62) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.premium-admin .classic-win{background:rgba(251,250,245,.88) !important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .premium-admin [class*="bg-white"]{background-color:rgba(255,255,255,.62) !important}
 .premium-admin [class*="bg-[#FBFAF5]"]{background-color:rgba(255,255,255,.6) !important}
 .premium-admin .admin-topbar{background:linear-gradient(180deg,rgba(247,250,253,.72),rgba(233,239,247,.72)) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -441,9 +441,9 @@
 /* ---------- 6. bottom classic border: double bevel + navy gradient + gold ---------- */
 .premium-admin .classic-statusbar{
   height:27px !important;padding:0 12px !important;
-  background:linear-gradient(180deg,#2C5F96,#173E68) !important;
+  background:linear-gradient(180deg,#182620,#0F1913) !important;
   color:#EAF2FA !important;
-  border-top:2px solid #0B2A4A !important;
+  border-top:2px solid #0F1913 !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 3px 0 rgba(255,255,255,.14) !important;
   position:relative;
 }
@@ -470,17 +470,17 @@
 .premium-admin aside.udecs-workspace{
   background-image:none !important;
   background-color:rgba(247,250,253,.78) !important;
-  border-right:1px solid #A9B8C9 !important;
+  border-right:1px solid #B9BFAE !important;
 }
 .premium-admin aside.udecs-workspace .workspace-brand *,
 .premium-admin aside.udecs-workspace .workspace-brand p,
 .premium-admin aside.udecs-workspace .workspace-brand strong,
 .premium-admin aside.udecs-workspace .workspace-brand span,
-.premium-admin aside.udecs-workspace .workspace-brand small{color:#1B3A5B !important}
+.premium-admin aside.udecs-workspace .workspace-brand small{color:#0F1913 !important}
 .premium-admin aside.udecs-workspace .workspace-owner *,
 .premium-admin aside.udecs-workspace .workspace-owner strong,
 .premium-admin aside.udecs-workspace .workspace-owner p,
-.premium-admin aside.udecs-workspace .workspace-owner span{color:#1B3A5B !important}
+.premium-admin aside.udecs-workspace .workspace-owner span{color:#0F1913 !important}
 .premium-admin aside.udecs-workspace nav h2{color:#5A6B7D !important;background:transparent !important}
 .premium-admin aside.udecs-workspace nav button{color:#20303F !important}
 .premium-admin aside.udecs-workspace nav button[aria-current=page]{color:#FFFFFF !important}
@@ -492,20 +492,20 @@
 .premium-admin .admin-content .bg-white > div:first-child > h3:first-child{
   margin:-16px -16px 12px !important;padding:7px 12px !important;
   background:linear-gradient(180deg,#E8EEF6,#D5DFEB) !important;
-  border-bottom:1px solid #A9B8C9 !important;
+  border-bottom:1px solid #B9BFAE !important;
   box-shadow:inset 0 1px 0 #FFFFFF !important;
   font-size:12.5px !important;font-weight:800 !important;
   letter-spacing:.5px;text-transform:uppercase;color:#23405C !important;
   border-radius:0 !important;
 }
-.premium-admin .admin-content .bg-white{background-color:rgba(255,255,255,.62) !important;border-color:#A9B8C9 !important}
+.premium-admin .admin-content .bg-white{background-color:rgba(255,255,255,.62) !important;border-color:#B9BFAE !important}
 
 /* ---------- 11. sidebar light for real (beats the component's inline !important) ---------- */
 .premium-admin .classic-win aside.udecs-workspace{
   background:rgba(247,250,253,.8) !important;
   background-image:none !important;
-  color:#1B3A5B !important;
-  border-right:1px solid #A9B8C9 !important;
+  color:#0F1913 !important;
+  border-right:1px solid #B9BFAE !important;
 }
 .premium-admin .classic-win aside.udecs-workspace .workspace-logo img{border-radius:3px}
 /* the storefront footer must never peek under the admin window */
@@ -524,19 +524,19 @@ body:has(.premium-admin) footer{display:none !important}
   background:rgba(6,24,44,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);padding:16px;
 }
 .premium-admin .classic-modal{
-  width:min(420px,100%);background:#F4F8FC;border:1px solid #0B2A4A;
+  width:min(420px,100%);background:#F4F8FC;border:1px solid #0F1913;
   box-shadow:0 18px 40px -14px rgba(4,18,34,.6),inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .classic-modal-title{
-  background:linear-gradient(180deg,#2C5F96,#173E68);color:#FFFFFF;
+  background:linear-gradient(180deg,#182620,#0F1913);color:#FFFFFF;
   font-size:12.5px;font-weight:800;letter-spacing:.02em;padding:7px 11px;
   border-bottom:2px solid #C8952F;
 }
-.premium-admin .classic-modal-body{padding:16px 14px;font-size:12.5px;line-height:1.6;color:#1B3A5B}
+.premium-admin .classic-modal-body{padding:16px 14px;font-size:12.5px;line-height:1.6;color:#0F1913}
 .premium-admin .classic-modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:0 12px 12px}
 .premium-admin .classic-modal-actions button{
-  border-radius:0;border:1px solid #8FA2B8;background:linear-gradient(180deg,#FFFFFF,#DCE4EE);
-  color:#17334F;font-size:12px;font-weight:700;padding:5px 16px;box-shadow:inset 1px 1px 0 #FFFFFF;
+  border-radius:0;border:1px solid #B9BFAE;background:linear-gradient(180deg,#FFFFFF,#E4E8D9);
+  color:#0F1913;font-size:12px;font-weight:700;padding:5px 16px;box-shadow:inset 1px 1px 0 #FFFFFF;
 }
 .premium-admin .classic-modal-actions .cm-primary{
   background:linear-gradient(180deg,#A8402F,#7E2A1E);border-color:#5C1D14;color:#FFFFFF;
@@ -548,18 +548,18 @@ body:has(.premium-admin) footer{display:none !important}
 .premium-admin aside.udecs-workspace nav section{margin:0 0 6px !important;padding:0 !important;background:transparent !important;border:0 !important}
 .premium-admin aside.udecs-workspace nav button{
   margin:0 0 5px !important;min-height:34px !important;
-  border:1px solid #A9B8C9 !important;border-radius:0 !important;
+  border:1px solid #B9BFAE !important;border-radius:0 !important;
   background:linear-gradient(180deg,#FFFFFF,#E4EBF3) !important;
   box-shadow:inset 1px 1px 0 #FFFFFF,1px 1px 0 rgba(9,30,54,.05) !important;
-  color:#1B3A5B !important;font-weight:600 !important;
+  color:#0F1913 !important;font-weight:600 !important;
   padding:5px 8px !important;
 }
 .premium-admin aside.udecs-workspace nav button:hover{
-  background:linear-gradient(180deg,#FFFFFF,#D9E6F4) !important;border-color:#8FA2B8 !important;
+  background:linear-gradient(180deg,#FFFFFF,#D9E6F4) !important;border-color:#B9BFAE !important;
 }
 .premium-admin aside.udecs-workspace nav button[aria-current=page]{
-  background:linear-gradient(180deg,#2A5580,#1B3A5B) !important;
-  border:1px solid #0B2A4A !important;border-left:3px solid #F59625 !important;
+  background:linear-gradient(180deg,#2A5580,#0F1913) !important;
+  border:1px solid #0F1913 !important;border-left:3px solid #F59625 !important;
   color:#FFFFFF !important;
   box-shadow:inset 1px 1px 3px rgba(4,18,34,.45) !important;
 }
@@ -571,11 +571,11 @@ body:has(.premium-admin) footer{display:none !important}
   box-shadow:inset 1px 1px 0 #FFFFFF !important;
 }
 .premium-admin aside.udecs-workspace nav button[aria-current=page] .workspace-icon{
-  background:#12304C !important;border-color:#0B2A4A !important;
+  background:#0F1913 !important;border-color:#0F1913 !important;
 }
 .premium-admin aside.udecs-workspace nav h2{
   background:linear-gradient(180deg,#E8EEF6,#D5DFEB) !important;
-  border:1px solid #A9B8C9 !important;border-bottom:0 !important;
+  border:1px solid #B9BFAE !important;border-bottom:0 !important;
   color:#2A4763 !important;padding:4px 8px !important;margin:8px 0 5px !important;
   box-shadow:inset 1px 1px 0 #FFFFFF !important;
 }
@@ -626,16 +626,16 @@ body:has(.premium-admin) footer{display:none !important}
   --btn-pad:14px;
 
   --btn-primary-1:#2E5C8A;
-  --btn-primary-2:#1B3A5B;
-  --btn-primary-line:#0B2A4A;
+  --btn-primary-2:#0F1913;
+  --btn-primary-line:#0F1913;
   --btn-primary-ink:#FFFFFF;
   --btn-primary-hover-1:#35699B;
   --btn-primary-hover-2:#20456A;
 
   --btn-secondary-1:#FFFFFF;
-  --btn-secondary-2:#DCE4EE;
-  --btn-secondary-line:#8FA2B8;
-  --btn-secondary-ink:#17334F;
+  --btn-secondary-2:#E4E8D9;
+  --btn-secondary-line:#B9BFAE;
+  --btn-secondary-ink:#0F1913;
   --btn-secondary-hover-2:#E7EEF7;
 
   --btn-danger-1:#B5342F;
@@ -741,7 +741,7 @@ body:has(.premium-admin) footer{display:none !important}
 .premium-admin .btn-secondary[aria-busy="true"]::after,
 .premium-admin .btn-icon.is-loading::after,
 .premium-admin .btn-icon[aria-busy="true"]::after{
-  border-color:rgba(23,51,79,.28);border-top-color:#17334F;
+  border-color:rgba(23,51,79,.28);border-top-color:#0F1913;
 }
 @keyframes ce-btn-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){
@@ -751,13 +751,13 @@ body:has(.premium-admin) footer{display:none !important}
 
 /* ---------- 18b. map older colour-utility buttons onto the system ---------- */
 /* primary family */
-.premium-admin button[class*="bg-[#183758]"],
-.premium-admin button[class*="bg-[#233f66]"],
+.premium-admin button[class*="bg-[#0F1913]"],
+.premium-admin button[class*="bg-[#182620]"],
 .premium-admin button[class*="bg-[#0F1913]"],
 .premium-admin button[class*="bg-[#182620]"],
 .premium-admin button[class*="bg-[#183C2F]"],
 .premium-admin button[class*="bg-[#CC9A2E]"],
-.premium-admin button[class*="bg-blue-950"],
+.premium-admin button[class*="bg-[#0F1913]"],
 .premium-admin button[class*="bg-emerald-700"],
 .premium-admin button[class*="bg-emerald-600"]{
   display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
@@ -768,13 +768,13 @@ body:has(.premium-admin) footer{display:none !important}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(9,30,54,.18);
   transition:background 120ms ease,box-shadow 120ms ease,transform 60ms ease;
 }
-.premium-admin button[class*="bg-[#183758]"]:hover:not(:disabled),
-.premium-admin button[class*="bg-[#233f66]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#0F1913]"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#182620]"]:hover:not(:disabled),
 .premium-admin button[class*="bg-[#0F1913]"]:hover:not(:disabled),
 .premium-admin button[class*="bg-[#182620]"]:hover:not(:disabled),
 .premium-admin button[class*="bg-[#183C2F]"]:hover:not(:disabled),
 .premium-admin button[class*="bg-[#CC9A2E]"]:hover:not(:disabled),
-.premium-admin button[class*="bg-blue-950"]:hover:not(:disabled),
+.premium-admin button[class*="bg-[#0F1913]"]:hover:not(:disabled),
 .premium-admin button[class*="bg-emerald-700"]:hover:not(:disabled),
 .premium-admin button[class*="bg-emerald-600"]:hover:not(:disabled){
   background:linear-gradient(180deg,var(--btn-primary-hover-1),var(--btn-primary-hover-2));
@@ -798,8 +798,8 @@ body:has(.premium-admin) footer{display:none !important}
 .premium-admin button[class*="bg-white"],
 .premium-admin button[class*="bg-[#FBFAF5]"],
 .premium-admin button[class*="border-[#CBCFB9]"],
-.premium-admin button[class*="border-slate-300"],
-.premium-admin button[class*="border-slate-200"]{
+.premium-admin button[class*="border-[#CBCFB9]"],
+.premium-admin button[class*="border-[#CBCFB9]"]{
   display:inline-flex;align-items:center;justify-content:center;gap:var(--btn-gap);
   min-height:var(--btn-h);padding:0 var(--btn-pad);
   background:linear-gradient(180deg,var(--btn-secondary-1),var(--btn-secondary-2));
@@ -811,43 +811,43 @@ body:has(.premium-admin) footer{display:none !important}
 .premium-admin button[class*="bg-white"]:hover:not(:disabled),
 .premium-admin button[class*="bg-[#FBFAF5]"]:hover:not(:disabled),
 .premium-admin button[class*="border-[#CBCFB9]"]:hover:not(:disabled),
-.premium-admin button[class*="border-slate-300"]:hover:not(:disabled),
-.premium-admin button[class*="border-slate-200"]:hover:not(:disabled){
+.premium-admin button[class*="border-[#CBCFB9]"]:hover:not(:disabled),
+.premium-admin button[class*="border-[#CBCFB9]"]:hover:not(:disabled){
   background:linear-gradient(180deg,#FFFFFF,var(--btn-secondary-hover-2));
 }
 /* shared pressed + focus + disabled for the mapped buttons */
-.premium-admin button[class*="bg-[#183758]"]:focus-visible,
-.premium-admin button[class*="bg-[#233f66]"]:focus-visible,
+.premium-admin button[class*="bg-[#0F1913]"]:focus-visible,
+.premium-admin button[class*="bg-[#182620]"]:focus-visible,
 .premium-admin button[class*="bg-[#0F1913]"]:focus-visible,
 .premium-admin button[class*="bg-[#182620]"]:focus-visible,
 .premium-admin button[class*="bg-[#183C2F]"]:focus-visible,
 .premium-admin button[class*="bg-[#CC9A2E]"]:focus-visible,
-.premium-admin button[class*="bg-blue-950"]:focus-visible,
+.premium-admin button[class*="bg-[#0F1913]"]:focus-visible,
 .premium-admin button[class*="bg-emerald-700"]:focus-visible,
 .premium-admin button[class*="bg-red-700"]:focus-visible,
 .premium-admin button[class*="bg-red-600"]:focus-visible,
 .premium-admin button[class*="bg-white"]:focus-visible,
 .premium-admin button[class*="bg-[#FBFAF5]"]:focus-visible,
 .premium-admin button[class*="border-[#CBCFB9]"]:focus-visible,
-.premium-admin button[class*="border-slate-300"]:focus-visible,
-.premium-admin button[class*="border-slate-200"]:focus-visible{
+.premium-admin button[class*="border-[#CBCFB9]"]:focus-visible,
+.premium-admin button[class*="border-[#CBCFB9]"]:focus-visible{
   outline:2px solid var(--btn-focus);outline-offset:2px;
 }
-.premium-admin button[class*="bg-[#183758]"]:disabled,
-.premium-admin button[class*="bg-[#233f66]"]:disabled,
+.premium-admin button[class*="bg-[#0F1913]"]:disabled,
+.premium-admin button[class*="bg-[#182620]"]:disabled,
 .premium-admin button[class*="bg-[#0F1913]"]:disabled,
 .premium-admin button[class*="bg-[#182620]"]:disabled,
 .premium-admin button[class*="bg-[#183C2F]"]:disabled,
 .premium-admin button[class*="bg-[#CC9A2E]"]:disabled,
-.premium-admin button[class*="bg-blue-950"]:disabled,
+.premium-admin button[class*="bg-[#0F1913]"]:disabled,
 .premium-admin button[class*="bg-emerald-700"]:disabled,
 .premium-admin button[class*="bg-red-700"]:disabled,
 .premium-admin button[class*="bg-red-600"]:disabled,
 .premium-admin button[class*="bg-white"]:disabled,
 .premium-admin button[class*="bg-[#FBFAF5]"]:disabled,
 .premium-admin button[class*="border-[#CBCFB9]"]:disabled,
-.premium-admin button[class*="border-slate-300"]:disabled,
-.premium-admin button[class*="border-slate-200"]:disabled{
+.premium-admin button[class*="border-[#CBCFB9]"]:disabled,
+.premium-admin button[class*="border-[#CBCFB9]"]:disabled{
   opacity:.55;cursor:not-allowed;transform:none;filter:saturate(.7);
 }
 
@@ -872,10 +872,10 @@ body:has(.premium-admin) footer{display:none !important}
   display:inline-flex;align-items:center;gap:4px;
   background:transparent !important;border:0 !important;box-shadow:none !important;
   padding:0 !important;min-height:0 !important;height:auto !important;
-  color:#1B4A7C !important;font-size:12.5px !important;font-weight:600;
+  color:#0F1913 !important;font-size:12.5px !important;font-weight:600;
   text-decoration:none;border-radius:0 !important;cursor:pointer;
 }
-.premium-admin .classic-win button.btn-link:hover{color:#0B2A4A !important;text-decoration:underline}
+.premium-admin .classic-win button.btn-link:hover{color:#0F1913 !important;text-decoration:underline}
 .premium-admin .classic-win button.btn-link:focus-visible{outline:2px solid var(--btn-focus);outline-offset:2px;border-radius:3px !important}
 
 @media (max-width:640px){

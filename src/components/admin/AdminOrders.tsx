@@ -303,7 +303,7 @@ export const AdminOrders: React.FC = () => {
           {label:'Courier',value:order.courierName||'Not assigned'},
           {label:'AWB',value:order.trackingNumber||'Unassigned'}
         ],
-        action:<button type="button" onClick={()=>setSelectedOrder(order)} className="w-full border border-slate-400 rounded px-3 py-2 text-sm font-semibold">View order</button>
+        action:<button type="button" onClick={()=>setSelectedOrder(order)} className="w-full border border-[#B9BFAE] rounded px-3 py-2 text-sm font-semibold">View order</button>
       }))}/>
       {/* Orders Table */}
       <div className="hidden sm:block bg-white rounded-lg border border-[#CBCFB9] overflow-hidden shadow-xs">
@@ -385,7 +385,7 @@ export const AdminOrders: React.FC = () => {
                           order.orderStatus === 'delivered'
                             ? 'bg-green-100 text-green-800'
                             : order.orderStatus === 'shipped'
-                            ? 'bg-blue-100 text-blue-800'
+                            ? 'bg-[#E4E8D9] text-[#3C6656]'
                             : order.orderStatus === 'packed'
                             ? 'bg-purple-100 text-purple-800'
                             : 'bg-amber-100 text-amber-800'
@@ -404,7 +404,7 @@ export const AdminOrders: React.FC = () => {
                         type="button"
                         onClick={() => { setRowMsg(''); setRowEditForm({}); setRowEdit(order); }}
                         disabled={isDemoOrTestOrder(order)}
-                        className="px-2 py-1 text-[10px] font-bold border border-[#CBCFB9] rounded bg-white text-[#17385b] disabled:opacity-40 min-h-[28px]"
+                        className="px-2 py-1 text-[10px] font-bold border border-[#CBCFB9] rounded bg-white text-[#0F1913] disabled:opacity-40 min-h-[28px]"
                         title="Edit this order's status"
                       >Edit</button>
                       <button
@@ -434,7 +434,7 @@ export const AdminOrders: React.FC = () => {
                       {rowEdit && rowEdit.id === order.id && (
                         <div className="fixed inset-0 bg-black/50 z-[100] p-4 flex items-center justify-center">
                           <div role="dialog" aria-modal="true" aria-label="Edit order" className="bg-white max-w-md w-full rounded-xl p-6 space-y-4 text-left">
-                            <h3 className="text-xl font-bold text-[#17385b]">Edit order {order.id}</h3>
+                            <h3 className="text-xl font-bold text-[#0F1913]">Edit order {order.id}</h3>
                             <p className="text-sm">Buyer: {order.customerName} · {order.customerPhone}</p>
                             {(() => {
                               const f = rowEditForm || {};
@@ -497,7 +497,7 @@ export const AdminOrders: React.FC = () => {
                                         finally { setRowBusy(false); }
                                       })();
                                     }}
-                                    className="bg-[#17385b] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
+                                    className="bg-[#0F1913] text-white rounded-lg px-4 py-3 min-h-[44px] font-semibold disabled:opacity-50"
                                   >{rowBusy ? 'Saving...' : 'Save'}</button>
                                 </div>
                               </>;
@@ -575,7 +575,7 @@ export const AdminOrders: React.FC = () => {
             </div>
 
             {/* AWB Barcode Simulation */}
-            <div className="text-center py-2 bg-gray-50 border border-gray-300 rounded font-mono">
+            <div className="text-center py-2 bg-[#EEF0E7] border border-[#CBCFB9] rounded font-mono">
               <div className="text-2xl tracking-[6px] font-barcode font-black">
                 No carrier barcode generated
               </div>
@@ -587,16 +587,16 @@ export const AdminOrders: React.FC = () => {
             {/* Routing Addresses */}
             <div className="grid grid-cols-2 gap-3 text-xs font-mono border-b border-black pb-3">
               <div>
-                <span className="font-bold block text-[10px] text-gray-500">FROM (ORIGIN):</span>
+                <span className="font-bold block text-[10px] text-[#565F52]">FROM (ORIGIN):</span>
                 <p className="font-bold text-[11px]">{company.name}</p>
-                <p className="text-[10px] text-gray-600">Dispatch address not verified. Set and review ship-from details before shipping.</p>
+                <p className="text-[10px] text-[#565F52]">Dispatch address not verified. Set and review ship-from details before shipping.</p>
                 <p className="text-[10px]">GST: {company.gstin}</p>
               </div>
 
               <div>
-                <span className="font-bold block text-[10px] text-gray-500">SHIP TO:</span>
+                <span className="font-bold block text-[10px] text-[#565F52]">SHIP TO:</span>
                 <p className="font-bold text-[11px]">{showShippingLabel.customerName}</p>
-                <p className="text-[10px] text-gray-600">{showShippingLabel.shippingAddress}</p>
+                <p className="text-[10px] text-[#565F52]">{showShippingLabel.shippingAddress}</p>
                 <p className="text-[10px] font-bold">
                   {showShippingLabel.city}, {showShippingLabel.state} - {showShippingLabel.pincode}
                 </p>
@@ -620,7 +620,7 @@ export const AdminOrders: React.FC = () => {
               </button>
               <button
                 onClick={() => setShowShippingLabel(null)}
-                className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-black rounded text-xs font-semibold"
+                className="px-4 py-2 bg-[#E4E8D9] hover:bg-gray-300 text-black rounded text-xs font-semibold"
               >
                 Close
               </button>
@@ -755,7 +755,7 @@ export const AdminOrders: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEmailingOrder(null)}
-                  className="px-4 py-2 border border-[#CBCFB9] rounded text-xs font-semibold text-[#565F52] hover:bg-slate-50 transition-colors"
+                  className="px-4 py-2 border border-[#CBCFB9] rounded text-xs font-semibold text-[#565F52] hover:bg-[#EEF0E7] transition-colors"
                 >
                   Cancel
                 </button>
@@ -804,7 +804,7 @@ export const AdminOrders: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmSendOpen(false)}
-                className="px-4 py-2 border border-[#CBCFB9] rounded text-xs font-semibold text-[#565F52] hover:bg-slate-100"
+                className="px-4 py-2 border border-[#CBCFB9] rounded text-xs font-semibold text-[#565F52] hover:bg-[#E4E8D9]"
               >
                 Cancel
               </button>
@@ -855,5 +855,5 @@ function IThinkConnection(){
  useEffect(()=>onAuthStateChanged(auth,u=>{setOwner(!!u?.emailVerified&&deliveryOwners.includes((u.email||'').toLowerCase()));setStatus('Not checked in this session.');setTime('')}),[]);
  async function check(){const u=auth.currentUser;if(!u||!u.emailVerified||!deliveryOwners.includes((u.email||'').toLowerCase()))return;setBusy(true);setStatus('Checking connection...');setTime('');try{const r=await fetch(ORDER_SERVICE_ORIGIN+'/api/delivery/owner/store-check',{headers:{Authorization:'Bearer '+await u.getIdToken()},cache:'no-store'});const d=await r.json();if(auth.currentUser?.uid!==u.uid)return;if(!r.ok||d.storeId!=='33659'||d.readVerified!==true||d.shipmentEnabled!==false)throw Error('Connection not verified. Please try later.');setStatus('Connection verified: UDECS STORE 33659.');setTime(new Date(d.checkedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST')}catch{if(auth.currentUser?.uid===u.uid)setStatus('Connection not verified. Please try later.')}finally{setBusy(false)}}
  if(!owner)return null;
- return <section className="bg-white rounded-xl border border-slate-200 p-4 mb-5" aria-label="iThink connection"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-slate-800">iThink Logistics connection</h3><p className="text-sm text-slate-600 mt-1">Owner-only store-read check. No order sync, shipment, pickup or payment.</p></div><button type="button" onClick={check} disabled={busy} className="px-4 py-2 rounded-lg bg-blue-950 text-white text-sm font-semibold disabled:opacity-50">{busy?'Checking...':'Check connection'}</button></div><p role="status" className="text-sm text-slate-700 mt-3">{status}</p>{time&&<p className="text-xs text-slate-500 mt-1">Checked {time}</p>}</section>
+ return <section className="bg-white rounded-xl border border-[#CBCFB9] p-4 mb-5" aria-label="iThink connection"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-[#0F1913]">iThink Logistics connection</h3><p className="text-sm text-[#565F52] mt-1">Owner-only store-read check. No order sync, shipment, pickup or payment.</p></div><button type="button" onClick={check} disabled={busy} className="px-4 py-2 rounded-lg bg-[#0F1913] text-white text-sm font-semibold disabled:opacity-50">{busy?'Checking...':'Check connection'}</button></div><p role="status" className="text-sm text-[#0F1913] mt-3">{status}</p>{time&&<p className="text-xs text-[#565F52] mt-1">Checked {time}</p>}</section>
                                                                                                                                                                                                                                                                                                                                                   }
