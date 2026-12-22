@@ -87,7 +87,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             <span className="w-2 h-2 rounded-full bg-[#3C6656] animate-pulse"></span>
             Customer PayU checkout off
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#182620] text-[#CC9A2E] text-xs font-semibold font-mono">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FBFAF5] text-[#8A6A1E] border border-[#CBCFB9] text-xs font-semibold">
             Courier sync not verified
           </span>
         </div>
@@ -113,7 +113,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             <h3 className="font-heading font-bold text-sm text-[#0F1913] uppercase tracking-wider">Recent orders</h3>
             <button onClick={()=>onNavigate('orders')} className="btn btn-link">Open Orders →</button>
           </div>
-          <div className="overflow-x-auto">
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-[11px] table-fixed">
               <colgroup><col style={{width:'86px'}}/><col/><col style={{width:'38px'}}/><col style={{width:'74px'}}/><col style={{width:'74px'}}/><col style={{width:'88px'}}/></colgroup>
               <thead className="bg-[#F1F0E8] text-[#565F52]">
@@ -140,6 +140,18 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="sm:hidden divide-y divide-[#CBCFB9]/60">
+            {recentOrders.length===0&&<p className="px-4 py-6 text-center text-xs text-[#565F52]">Abhi koi order record nahi hai.</p>}
+            {recentOrders.map(o=>(
+              <div key={'m-'+o.id} className="px-4 py-3 space-y-1">
+                <p className="font-mono text-[11px] font-bold text-[#0F1913]">{o.invoiceNumber||o.id.slice(-8)}</p>
+                <p className="text-xs text-[#0F1913]"><span className="text-[#565F52]">Customer: </span>{o.customerName||'—'}</p>
+                <p className="text-xs text-[#0F1913]"><span className="text-[#565F52]">Amount: </span><strong>{formatPrice(Number(o.totalAmount)||0)}</strong> <span className="text-[#565F52]">· {o.items?.length||0} item(s)</span></p>
+                <p className="text-xs"><span className="text-[#565F52]">Payment: </span><span className="inline-block px-1.5 py-0.5 rounded-full bg-[#E4E8D9] text-[#3C6656] text-[10px] font-bold">{payLabel(o.paymentMethod)}</span></p>
+                <p className="text-xs"><span className="text-[#565F52]">Status: </span><span className={`inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.paymentStatus==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-900'}`}>{o.paymentStatus==='paid'?'PAID':statusLabel(o.orderStatus)}</span></p>
+              </div>
+            ))}
           </div>
         </div>
 
