@@ -173,7 +173,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
             {week.map(w=>(
               <div key={w.key} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
                 <span className="text-[10px] font-bold text-[#0F1913]">{w.count}</span>
-                <div className="w-full rounded-t" style={{height:`${Math.max(4,Math.round((w.value/maxWeek)*100))}%`,background:w.isToday?'#3C6656':'#A9CBE8'}} title={`${w.label}: ${formatPrice(w.value)}`}/>
+                <div className="w-full rounded-t" style={{height:`${Math.max(4,Math.round((w.value/maxWeek)*100))}%`,background:w.isToday?'#3C6656':'#B9BFAE'}} title={`${w.label}: ${formatPrice(w.value)}`}/>
                 <span className={`text-[10px] font-semibold ${w.isToday?'text-[#0F1913]':'text-[#565F52]'}`}>{w.label}</span>
               </div>
             ))}
