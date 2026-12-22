@@ -163,6 +163,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                 <span>GSTIN: 19AODPH1519N1ZS · Invoice details confirmed with your order</span>
               </li>
               <li className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#CC9A2E]" />
+                <span>IEC: AODPH1519N · Merchant Exporter</span>
+              </li>
+              <li className="flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-[#3C6656]" />
                 <span>Secure HTTPS connection</span>
               </li>

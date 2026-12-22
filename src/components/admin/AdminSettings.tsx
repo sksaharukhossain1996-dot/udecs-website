@@ -1,4 +1,5 @@
 import React from 'react';
+import { iecOf } from '../../lib/companyIec';
 import { useStore } from '../../context/StoreContext';
 import {
   Settings,
@@ -110,6 +111,11 @@ export const AdminSettings: React.FC = () => {
             </div>
 
             <div className="flex justify-between py-1 border-b border-[#CBCFB9]/40">
+              <span className="font-semibold">IEC (Merchant Exporter):</span>
+              <span className="font-mono font-bold text-[#0F1913]">{iecOf(company)}</span>
+            </div>
+
+            <div className="flex justify-between py-1 border-b border-[#CBCFB9]/40">
               <span className="font-semibold">Production Domain:</span>
               <span className="font-mono font-bold text-[#3C6656] flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -159,7 +165,7 @@ export const AdminSettings: React.FC = () => {
             </p>
             <button
               disabled aria-disabled="true" title="Disabled: this would delete browser-only records"
-              className="btn btn-secondary w-full bg-[#FBFAF5] hover:bg-[#E4E8D9] text-red-800 border border-[#CBCFB9] py-2 rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full bg-[#FBFAF5] hover:bg-[#E4E8D9] text-red-800 border border-[#CBCFB9] py-2 rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Reset disabled - protects browser-only data</span>

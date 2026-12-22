@@ -226,6 +226,7 @@ export interface CompanyInfo {
   emailGmail: string;
   emailOutlook: string;
   gstin: string;
+  iec?: string;
   state: string;
   stateCode: string;
   address: string;

@@ -1,5 +1,6 @@
 import{printExport}from'../../lib/exportFile';
 import React, { useState } from 'react';
+import { iecOf } from '../../lib/companyIec';
 import { useStore } from '../../context/StoreContext';
 import { Employee, SalarySlip } from '../../types';
 import {
@@ -373,7 +374,7 @@ export const LegacyAdminHR: React.FC = () => {
                     </h3>
                     <p className="text-[11px] text-[#565F52]">{company.address}</p>
                     <p className="text-[11px] font-bold text-[#0F1913] mt-1">
-                      GSTIN: <span className="font-mono">{company.gstin}</span>
+                      GSTIN: <span className="font-mono">{company.gstin}</span> · IEC: <span className="font-mono">{iecOf(company)}</span>
                     </p>
                   </div>
                   <div className="text-right">
