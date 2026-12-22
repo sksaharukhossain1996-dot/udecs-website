@@ -186,7 +186,7 @@ export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
    <label style={{display:'flex',alignItems:'center',gap:'6px',fontSize:'12px'}}><input type="checkbox" checked={showTest} onChange={e=>setShowTest(e.target.checked)}/>Show test records</label>
    <button style={btn} onClick={()=>void load()} disabled={busy}>{busy?'Loading...':'Refresh'}</button>
    <button style={btn} onClick={exportCsv} disabled={!view.length}>Export CSV ({view.length})</button>
-   <button style={{...btn,background:'#17385b',color:'#fff',borderColor:'#17385b'}} onClick={()=>{setMsg('');setEdit({name:'',phone:'',email:'',gstin:'',address:'',type:'retail'});}}>Add Customer</button>
+   <button style={{...btn,background:'#0F1913',color:'#fff',borderColor:'#3C6656'}} onClick={()=>{setMsg('');setEdit({name:'',phone:'',email:'',gstin:'',address:'',type:'retail'});}}>Add Customer</button>
   </div>
 
   {msg&&<p role="status" style={{padding:'8px 12px',borderRadius:'6px',background:'#F1F5F9',fontSize:'13px',margin:'0 0 10px'}}>{msg}</p>}
@@ -273,7 +273,7 @@ export function AdminCustomerList({enabled=false}:{enabled?:boolean}){
     </label>
     <div style={{display:'flex',gap:'8px',justifyContent:'flex-end'}}>
      <button style={btn} onClick={()=>setEdit(null)} disabled={saveBusy}>Cancel</button>
-     <button style={{...btn,background:'#17385b',color:'#fff',borderColor:'#17385b'}} onClick={()=>void saveCustomer()} disabled={saveBusy}>{saveBusy?'Saving...':'Save'}</button>
+     <button style={{...btn,background:'#0F1913',color:'#fff',borderColor:'#3C6656'}} onClick={()=>void saveCustomer()} disabled={saveBusy}>{saveBusy?'Saving...':'Save'}</button>
     </div>
    </div>
   </div>}
