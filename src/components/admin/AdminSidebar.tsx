@@ -56,6 +56,7 @@ export type AdminTab =
   | 'software_health'
   | 'audit'
   | 'export_desk'
+  | 'payments'
   | 'settings'
   | 'control_panel';
 

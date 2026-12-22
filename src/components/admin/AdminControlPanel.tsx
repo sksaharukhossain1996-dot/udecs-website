@@ -79,6 +79,7 @@ const GROUPS: { label: string; items: Section[] }[] = [
       { id: 'backup', label: 'Backup', tag: 'P4', icon: DatabaseBackup, note: 'Download and restore a full data backup.' },
       { id: 'domain', label: 'Domain & SSL', tag: 'live', icon: Globe, note: 'Domain, admin setup and live storefront check.' },
       { id: 'export_import', label: 'Export / Import', tag: 'live', icon: ArrowRightLeft, note: 'The Export Desk: sheets in and out.' },
+      { id: 'payments', label: 'Payments (UDECS Pay)', tag: 'tab', icon: CreditCard, note: 'Read-only list of UDECS Pay transactions.' },
       { id: 'settings', label: 'System', tag: 'live', icon: Settings, note: 'Company metadata, storage limits, gateway status.' },
     ],
   },
@@ -116,6 +117,14 @@ export const AdminControlPanel: React.FC<{ onOpenTab?: (tab: any) => void }> = (
       case 'domain': return <AdminWebsiteControl initialSection="domain_admin" embedded />;
       case 'alerts': return <AdminNotifications />;
       case 'export_import': return <AdminExportDesk />;
+      case 'payments': return (
+        <NotHere
+          title="Payments (UDECS Pay)"
+          text="Read-only UDECS Pay transaction list lives in the Payments tab. Nothing there creates or refunds a payment."
+          button="Open Payments"
+          onOpen={() => onOpenTab?.('payments')}
+        />
+      );
       case 'settings': return <AdminSettings />;
       case 'whatsapp_email': return (
         <NotHere

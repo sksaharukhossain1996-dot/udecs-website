@@ -58,6 +58,7 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminSuppliers = React.lazy(() => import('./AdminSuppliers').then((m) => ({ default: (m as any).AdminSuppliers }))),
   AdminAccounts = React.lazy(() => import('./AdminAccounts').then((m) => ({ default: (m as any).AdminAccounts }))),
   AdminExportDesk = React.lazy(() => import('./AdminExportDesk').then((m) => ({ default: (m as any).AdminExportDesk }))),
+  AdminPayments = React.lazy(() => import('./AdminPayments').then((m) => ({ default: (m as any).AdminPayments }))),
   AdminInvestors = React.lazy(() => import('./AdminInvestors').then((m) => ({ default: (m as any).AdminInvestors }))),
   AdminHR = React.lazy(() => import('./AdminHR').then((m) => ({ default: (m as any).AdminHR }))),
   AdminCollaboration = React.lazy(() => import('./AdminCollaboration').then((m) => ({ default: (m as any).AdminCollaboration }))),
@@ -435,6 +436,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'suppliers' && <AdminSuppliers />}
           {currentTab === 'accounts' && <AdminAccounts />}
           {currentTab === 'export_desk' && <AdminExportDesk />}
+          {currentTab === 'payments' && <AdminPayments />}
           {currentTab === 'investors' && <AdminInvestors />}
           {currentTab === 'service_leads' && <ServiceLeads />}
           {currentTab==='erp' && <AdminERP/>}
