@@ -14,6 +14,7 @@ import {
   History,
   Settings,
   SlidersHorizontal,
+  ClipboardList,
   LogOut,
   UserCheck,
   Shield,
@@ -56,6 +57,7 @@ export type AdminTab =
   | 'software_health'
   | 'audit'
   | 'export_desk'
+  | 'work_desk'
   | 'payments'
   | 'settings'
   | 'control_panel';
@@ -86,6 +88,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   const navItems: { id: AdminTab; labelBn: string; labelEn: string; icon: any; roleMin?: string }[] = [
     { id: 'control_panel', labelBn: 'Control Panel', labelEn: 'Control Panel', icon: SlidersHorizontal },
+    { id: 'work_desk', labelBn: 'কাজের স্ট্যাটাস', labelEn: 'Work Desk', icon: ClipboardList },
     { id: 'overview', labelBn: 'Overview', labelEn: 'Overview', icon: LayoutDashboard },
     { id: 'meeting_room', labelBn: 'Meeting Room', labelEn: 'Meeting Room', icon: Video },
     { id: 'leads', labelBn: 'Leads (UNICK)', labelEn: 'Leads (UNICK)', icon: UserPlus },

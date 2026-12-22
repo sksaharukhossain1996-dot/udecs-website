@@ -15,6 +15,7 @@ import { AdminSettings } from '../components/admin/AdminSettings';
 import { AdminControlPanel } from '../components/admin/AdminControlPanel';
 import { AdminProductListings } from '../components/admin/AdminProductListings';
 import { AdminExportDesk } from '../components/admin/AdminExportDesk';
+import { AdminWorkDesk } from '../components/admin/AdminWorkDesk';
 import { Footer } from '../components/store/Footer';
 
 const now = new Date().toISOString();
@@ -83,6 +84,7 @@ function Preview() {
         <Block title="Product listing form"><AdminProductListings /></Block>
         <Block title="Business profile with IEC"><AdminSettings /></Block>
         <Block title="Export desk"><AdminExportDesk /></Block>
+        <Block title="Work desk"><AdminWorkDesk /></Block>
         <Block title="Storefront footer with IEC"><Footer /></Block>
       </div></div>
     </StoreContext.Provider>
