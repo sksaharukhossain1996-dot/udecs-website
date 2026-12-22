@@ -80,7 +80,7 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
     let stop = () => {};
     try {
       stop = onSnapshot(
-        doc(db, 'exportDesk', key),
+        doc(db, EXPORT_COLLECTION, EXPORT_PREFIX + key),
         (snap) => {
           const data = snap.data() as { rows?: T[] } | undefined;
           if (!snap.exists()) {
@@ -126,7 +126,7 @@ export function useExportList<T extends { id: string }>(key: ExportListKey) {
       channel?.postMessage({ key, rows: next });
       if (skipEcho.current) skipEcho.current = false;
       try {
-        await setDoc(doc(db, 'exportDesk', key), { rows: next, updatedAt: new Date().toISOString() });
+        await setDoc(doc(db, EXPORT_COLLECTION, EXPORT_PREFIX + key), { rows: next, updatedAt: new Date().toISOString() });
         localOnly.current = false;
         setState('synced');
         return true;
@@ -172,7 +172,7 @@ export const syncLabel = (state: SyncState) =>
     ? 'Synced - laptop, phone and site'
     : state === 'connecting'
       ? 'Connecting to Firebase...'
-      : 'Saved on this device - Firebase rule for exportDesk pending';
+      : 'Saved on this device - cloud save unavailable right now';
 
 export const money = (n: number, code = 'USD') => {
   const cur = code === 'INR' ? 'INR' : code;
