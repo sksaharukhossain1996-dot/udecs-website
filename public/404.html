@@ -7,6 +7,20 @@
 <title>Page not found | UDECS STORE</title>
 <link rel="stylesheet" href="/store-brand.css">
 <style>body{padding:24px} main{max-width:540px;margin:12vh auto;padding:24px;border-radius:16px} h1{margin:0 0 .5em} img{display:block;width:64px;height:64px;object-fit:contain;margin-bottom:16px}</style>
+<script>
+/* Windows installer download: GitHub Pages can't hold a 104 MB file or redirect a
+   .exe path, so this exact URL hands the download to the release asset. */
+(function () {
+  var target = "https://github.com/sksaharukhossain1996-dot/udecs-website/releases/download/management-windows-v2.3.5/UDECS-Management-Setup-2.3.5-x64.exe";
+  if (location.pathname === "/downloads/UDECS-Management-Setup.exe" || location.pathname === "/downloads/UDECS-Management-Setup.exe/") {
+    var m = document.createElement("meta");
+    m.httpEquiv = "refresh";
+    m.content = "0;url=" + target;
+    document.head.appendChild(m);
+    location.replace(target);
+  }
+})();
+</script>
 </head>
 <body class="store-static store-doc">
 <main><img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS"><h1>Page not found</h1><p>This page may have moved or the link may be out of date.</p><a href="/">Back to the store</a></main>
