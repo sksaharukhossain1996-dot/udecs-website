@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { db } from '../../firebase/config';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 /* Work Desk: Boss ne 21 Dec 21:30 par kaha tha "jahan main sab dekh sakun kya
    kaam kar raha hai". Ye page sirf data dikhata hai - koi action nahi karta.
-   Data site ki apni JSON file /work-desk.json se aata hai, taaki update ke liye
-   build/deploy ki zarurat na pade. Sirf Management dashboard ke andar (login ke
+   Data Firestore ke admin-only doc productsPrivate/workDesk se aata hai, taaki update
+   ke liye build/deploy ki zarurat na pade. Public file nahi hai - bina login koi padh nahi sakta. Sirf Management dashboard ke andar (login ke
    peeche) khulta hai; admin-app.html noindex hai. */
 
 type DeskRow = { name: string; updatedAt: string; status: string };
@@ -86,20 +88,23 @@ export function AdminWorkDesk() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let alive = true;
-    (async () => {
+    // Data sirf Firestore ke admin-only doc se aata hai (productsPrivate/workDesk).
+    // Public file nahi hai, isliye bina login koi ise padh nahi sakta.
+    const unsub = onSnapshot(doc(db, 'productsPrivate', 'workDesk'), (snap) => {
+      if (!snap.exists()) { setData({}); setError(''); setLoading(false); return; }
+      const raw = (snap.data() as any)?.json;
       try {
-        const r = await fetch('/work-desk.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) throw new Error('Work Desk data load nahi hua (' + r.status + ').');
-        const j = (await r.json()) as DeskData;
-        if (alive) setData(j);
-      } catch (e) {
-        if (alive) setError(e instanceof Error ? e.message : 'Work Desk data load nahi hua.');
-      } finally {
-        if (alive) setLoading(false);
+        setData(typeof raw === 'string' ? (JSON.parse(raw) as DeskData) : (raw as DeskData));
+        setError('');
+      } catch {
+        setError('Work Desk data ka format theek nahi hai.');
       }
-    })();
-    return () => { alive = false; };
+      setLoading(false);
+    }, (e) => {
+      setError('Work Desk data sirf owner login ke saath khulta hai. (' + (e?.code || 'permission') + ')');
+      setLoading(false);
+    });
+    return () => unsub();
   }, []);
 
   return (
