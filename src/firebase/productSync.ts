@@ -5,8 +5,33 @@
 // Safety nets: count check on open (about 2 reads) forces a full reload when documents were added or
 // deleted; a full reload every 24 hours; any error falls back to the old full listener.
 import { collection, getCountFromServer, getDocs, onSnapshot, query, where, Timestamp, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
-import { db } from './config';
+import { auth, db } from './config';
+import { ORDER_SERVICE_ORIGIN } from '../customer-stage/orderRuntime';
 import type { Product } from '../types';
+
+// Cold load comes from the staff-only snapshot on the order service (one request,
+// no Firestore reads). It carries the same fields the dashboard lists and edits,
+// minus private costs and inline photo data; a product opened for editing is read
+// fresh from Firestore, and any failure falls back to reading the collection.
+async function fetchStaffSnapshot(): Promise<{ products: Product[]; generatedAt: number } | null> {
+  try {
+    const user = auth.currentUser;
+    if (!user) return null;
+    const token = await user.getIdToken();
+    const res = await fetch(ORDER_SERVICE_ORIGIN + '/api/internal/products-snapshot', {
+      headers: { Authorization: 'Bearer ' + token },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const data: any = await res.json().catch(() => null);
+    const list = data?.products;
+    if (!Array.isArray(list) || !list.length) return null;
+    const gen = Date.parse(String(data?.generatedAt || ''));
+    return { products: list as Product[], generatedAt: Number.isFinite(gen) ? gen : Date.now() };
+  } catch {
+    return null;
+  }
+}
 
 const DB_NAME = 'udecs-products-copy', STORE = 'kv', KEY = 'products-v1';
 const FULL_REFRESH_MS = 24 * 3600 * 1000;
@@ -59,6 +84,16 @@ export function subscribeToProductsDelta(onUpdate: (p: Product[]) => void, onErr
 
   async function full() {
     const start = Date.now();
+    const snapshot = await fetchStaffSnapshot();
+    if (snapshot) {
+      items = new Map(snapshot.products.map(p => [p.id, p as any]));
+      fullAt = start;
+      // The snapshot was built at generatedAt, so anything changed after it is
+      // picked up by the delta listener instead of a second full read.
+      syncedAt = snapshot.generatedAt;
+      persist();
+      return;
+    }
     const snap = await getDocs(collection(db, 'products'));
     items = new Map(); snap.forEach(d => items.set(d.id, { id: d.id, ...(d.data() as DocumentData) }));
     fullAt = start; syncedAt = start; persist();

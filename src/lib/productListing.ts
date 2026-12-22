@@ -24,5 +24,12 @@ export function buildListing(input:ListingInput,id:string):Product & {photos:str
  if(listingType==='b2b'&&(!/^\d+(\.\d{1,2})?$/.test(input.wholesalePrice||'')||wholesalePrice<=0||wholesalePrice>10000000))throw Error('Enter a valid wholesale price per piece.');
  return {id,sku,name,nameBn:name,nameHi:name,description:input.description.trim(),descriptionBn:input.description.trim(),category:input.category as Product['category'],price,originalPrice:mrp,wholesalePrice,minWholesaleQty:minQty,stock:Number(input.stock),minStockAlert:5,hsn,gstRate:Number(input.gstRate),gstExtra:true,shippingMode:'quote',stockManaged:true,minimumOrderQty:minQty,quantityStep:1,rating:0,reviewsCount:0,imageIcon:'i-box',imageUrl:input.photos[0],photos:input.photos,featured:false,listingSource:'owner-self-service',listingType};
 }
-export function sameListing(a:Record<string,any>,b:Record<string,any>){return JSON.stringify(sort(a))===JSON.stringify(sort(b));}
+export function sameListing(a:Record<string,any>,b:Record<string,any>){
+  // The dashboard's cold-load snapshot carries no inline photo data (it would be
+  // tens of MB), so a list item marked photosOmitted is compared without the
+  // photo fields. Every other field is still compared exactly.
+  const partial=a?.photosOmitted===true||b?.photosOmitted===true;
+  const strip=(o:Record<string,any>)=>{if(!partial)return o;const c={...o};delete c.photos;delete c.photosOmitted;return c;};
+  return JSON.stringify(sort(strip(a)))===JSON.stringify(sort(strip(b)));
+}
 function sort(v:any):any{return Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sort(v[k])])):v;}
