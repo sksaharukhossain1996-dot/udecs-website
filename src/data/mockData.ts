@@ -16,7 +16,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   categorySubheadline: 'Handpicked for Indian homes — for individual buyers and shopkeepers alike.',
   wholesaleHeadline: 'Wholesale Pallets & Bulk Merchant Supply Chain',
   wholesaleSubheadline: 'Stock your retail shop, regional distribution hub, or online store at bulk wholesale rates. Complete with GST tax invoices and door-to-door surface freight.',
-  footerAbout: 'UDECS supplies premium cookware, industrial kitchen appliances, sports fitness equipment and wholesale container supplies for retail buyers and merchants.',
+  footerAbout: 'UDECS™ supplies premium cookware, industrial kitchen appliances, sports fitness equipment and wholesale container supplies for retail buyers and merchants.',
 };
 
 export const COMPANY_DETAILS: CompanyInfo = {

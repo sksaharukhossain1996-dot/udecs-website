@@ -40,7 +40,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       >
         <img
           src={window.location.pathname.endsWith('/customer-app.html') ? '/6-udecs-app-logo.jpg' : '/UDECS_Logo_Premium_Transparent.png'}
-          alt="UDECS COMMERCE SOLUTIONS Logo"
+          alt="UDECS™ logo"
           className="w-full h-full object-contain filter drop-shadow-xs"
           loading="eager"
         />
@@ -56,7 +56,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               }`}
               style={{ letterSpacing: '0.04em' }}
             >
-              UDECS
+              UDECS™
             </span>
           </div>
           <span
