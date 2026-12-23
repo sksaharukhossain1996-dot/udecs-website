@@ -23,6 +23,7 @@ interface TopBarProps{
   onMode:(m:AppMode)=>void;
   language:string;
   onLanguage:(l:Lang)=>void;
+  watermark?:string[];
 }
 
 /**
@@ -80,6 +81,7 @@ export function AppTopBar(p:TopBarProps){
 
     {open&&<div className="fk-scrim" onClick={()=>setOpen(false)} aria-hidden="true"/>}
     <div id="fk-drawer" ref={panel} className={`fk-drawer${open?' on':''}`} role="dialog" aria-modal="true" aria-label="Shop menu" aria-hidden={!open}>
+      {(p.watermark||[]).length>0&&<div className="fk-wm" aria-hidden="true">{(p.watermark||[]).slice(0,6).map((src,i)=><img key={i} src={src} alt="" loading="lazy" style={{filter:'grayscale(.55) contrast(1.05)',WebkitMaskImage:'radial-gradient(closest-side, #000 40%, transparent 76%)',maskImage:'radial-gradient(closest-side, #000 40%, transparent 76%)'}}/>)}</div>}
       <div className="fk-drawer-top">
         <span><b>UDECS</b><small>for You</small></span>
         <button className="fk-icon" aria-label="Close menu" onClick={()=>setOpen(false)}><X size={20}/></button>
