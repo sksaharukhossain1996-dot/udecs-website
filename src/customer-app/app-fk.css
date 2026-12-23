@@ -25,8 +25,8 @@
 .customer-app .fk-cat-list{position:absolute;right:0;top:46px;z-index:45;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e8e0d3;border-radius:14px;box-shadow:0 16px 34px #17264126;min-width:216px}
 .customer-app .fk-cat-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 11px;border:0;background:none;border-radius:9px;font-size:13px;color:#172641;text-align:left;min-height:42px}
 .customer-app .fk-cat-list button.on{background:#f7f1e3;font-weight:700;color:#a2600a}
-.customer-app .fk-scrim{position:fixed;inset:0;z-index:70;background:rgba(6,14,26,.55);animation:fkFade .18s ease both}
-.customer-app .fk-drawer{position:fixed;top:0;left:0;bottom:0;z-index:71;width:min(86vw,330px);display:flex;flex-direction:column;background:rgba(35,63,102,.93);background-image:linear-gradient(165deg,rgba(255,255,255,.10),rgba(0,0,0,0) 42%);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border-right:1px solid rgba(201,162,39,.55);box-shadow:0 0 44px #06142ccc,inset 0 1px 0 rgba(255,255,255,.12);transform:translateX(-103%);transition:transform .24s ease;overflow:hidden;visibility:hidden}
+.customer-app .fk-scrim{position:fixed;inset:0;z-index:70;background:rgba(6,14,26,.74);backdrop-filter:blur(5px) saturate(.85);-webkit-backdrop-filter:blur(5px) saturate(.85);animation:fkFade .18s ease both}
+.customer-app .fk-drawer{position:fixed;top:0;left:0;bottom:0;z-index:71;width:min(86vw,330px);display:flex;flex-direction:column;background:rgba(35,63,102,.975);background-image:linear-gradient(165deg,rgba(255,255,255,.07),rgba(0,0,0,0) 38%);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15);border-right:1px solid rgba(201,162,39,.55);box-shadow:0 0 44px #06142ccc,inset 0 1px 0 rgba(255,255,255,.12);transform:translateX(-103%);transition:transform .24s ease;overflow:hidden;visibility:hidden}
 .customer-app .fk-drawer.on{transform:none;visibility:visible}
 .customer-app .fk-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 12px 14px 16px;background:rgba(9,20,38,.42);border-bottom:1px solid rgba(201,162,39,.42);color:#fff}
 .customer-app .fk-drawer-top span{display:flex;flex-direction:column;line-height:1.05}
@@ -80,6 +80,7 @@
 .customer-app .fk-wm img:nth-child(4){top:560px;right:-14px;transform:rotate(-10deg)}
 .customer-app .fk-wm img:nth-child(5){top:742px;left:-22px;transform:rotate(16deg);width:136px;height:136px}
 .customer-app .fk-wm img:nth-child(6){top:900px;right:-24px;transform:rotate(-8deg)}
+.customer-app .fk-wm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(35,63,102,.22),rgba(35,63,102,.34));pointer-events:none}
 .customer-app .fk-drawer-top,.customer-app .fk-drawer-body{position:relative;z-index:1}
 .customer-app .fk-drawer-body{background:transparent}
 
