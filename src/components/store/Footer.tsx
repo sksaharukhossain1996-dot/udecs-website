@@ -111,6 +111,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
             <ul className="space-y-2 text-xs">
               <li><a href="/shop-now.html" className="hover:text-white font-semibold">Shop Now — all products</a></li>
               <li><a href="/customer-app.html" className="hover:text-white">UDECS for You shopping app</a></li>
+              <li><a href="/fit-smart" className="hover:text-white">Fit-Smart fitness app</a></li>
               <li><a href="/?customer-portal" className="hover:text-white">Customer sign up / log in</a></li>
               <li>
                 <a href={link('#products?category=kitchen')} className="hover:text-white transition-colors">

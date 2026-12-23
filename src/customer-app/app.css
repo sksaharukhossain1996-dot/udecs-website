@@ -1127,3 +1127,17 @@ html body .premium-preview .customer-app .pv-hero-cta{background:#E8730A !import
  .app-hero h2,.app-hero p,.app-hero span{max-width:58%}
 }
 @media(prefers-reduced-motion:reduce){.app-hero .hero-orbit .orb{transition:none}}
+
+/* Fit-Smart entry point (Boss 23 Dec): banner on home + link in profile. */
+.fit-banner{display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px 16px;border-radius:16px;text-decoration:none;
+  background:linear-gradient(135deg,#182620 0%,#0F1913 70%);border:1px solid #CC9A2E55;box-shadow:0 10px 24px -18px #0F1913}
+.fit-banner-badge{flex:none;font-size:9px;font-weight:900;letter-spacing:.12em;padding:4px 7px;border-radius:6px;background:#CC9A2E;color:#231a05}
+.fit-banner-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fit-banner-copy b{color:#FBFAF5;font-size:15px;font-weight:800}
+.fit-banner-copy small{color:#C9D3C6;font-size:11.5px}
+.fit-banner-go{flex:none;color:#CC9A2E;font-size:12px;font-weight:800}
+.fit-profile-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;
+  background:#FBFAF5;border:1px solid #CBCFB9;text-decoration:none;color:#0F1913}
+.fit-profile-link b{display:block;font-size:14px}
+.fit-profile-link small{display:block;font-size:11.5px;color:#565F52}
+.fit-profile-link span:last-child{color:#3C6656;font-weight:800}

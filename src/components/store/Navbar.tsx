@@ -102,6 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         { label: t('menuApp'), href: '/customer-app.html' },
         { label: t('menuPartner'), href: '/partner-store-setup.html' },
         { label: t('menuInvestors'), href: '/invest.html' },
+        { label: 'Fit-Smart app', href: '/fit-smart' },
       ],
     },
     {
