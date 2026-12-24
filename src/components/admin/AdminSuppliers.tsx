@@ -4,6 +4,7 @@ import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/f
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import { refreshStamp } from '../../lib/refreshStatus';
+import { loadMoneyRecords } from '../../lib/moneyRecords';
 
 // Boss 6:09 PM Round 3: Suppliers module - list + Add/Edit/Delete + outstanding total + CSV.
 // Reads Firestore se, writes sirf owner-only worker endpoints se (/api/owner/supplier-save / -delete).
@@ -71,8 +72,7 @@ export function AdminSuppliers() {
     }
     setBusy(true);
     try {
-      const snap = await getDocsFromServer(query(collection(db, 'suppliers'), orderBy('name'), limit(500)));
-      const loadedRows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted);
+      const loadedRows = await loadMoneyRecords<Row>('/api/owner/suppliers-list');
       setRows(loadedRows);
       if (announce) setMsg(refreshStamp('Suppliers reloaded', loadedRows.length));
     } catch {

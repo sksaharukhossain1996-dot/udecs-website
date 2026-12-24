@@ -4,6 +4,7 @@ import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/f
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import { refreshStamp } from '../../lib/refreshStatus';
+import { loadMoneyRecords } from '../../lib/moneyRecords';
 import { AccountForm, emptyAccountDraft, type AccountDraft } from './AccountForm';
 import { UltraToast } from './ultra-form/UltraForm';
 
@@ -54,14 +55,13 @@ export function AdminAccounts() {
     }
     setBusy(true);
     try {
-      const [aSnap, tSnap] = await Promise.all([
-        getDocsFromServer(query(collection(db, 'accounts'), orderBy('name'), limit(200))),
-        getDocsFromServer(query(collection(db, 'accountTxns'), orderBy('date', 'desc'), limit(1000))),
+      const [loadedAccounts, loadedTxns] = await Promise.all([
+        loadMoneyRecords<Account>('/api/owner/accounts-list'),
+        loadMoneyRecords<Txn>('/api/owner/account-txns-list'),
       ]);
-      const loadedAccounts = aSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Account) => !r.deleted);
       setAccounts(loadedAccounts);
-      if (announce) setMsg(refreshStamp('Bank accounts reloaded', loadedAccounts.length + tSnap.size));
-      setTxns(tSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Txn) => !r.deleted));
+      if (announce) setMsg(refreshStamp('Bank accounts reloaded', loadedAccounts.length + loadedTxns.length));
+      setTxns(loadedTxns);
     } catch {
       setError('Bank accounts could not be loaded. No account records are shown.');
       setAccounts([]);

@@ -4,6 +4,7 @@ import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/f
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import { refreshStamp } from '../../lib/refreshStatus';
+import { loadMoneyRecords } from '../../lib/moneyRecords';
 
 // Boss 6:09 PM Round 2: Expenses module - list + Add/Edit/Delete + monthly total + CSV.
 // Reads Firestore se, writes sirf owner-only worker endpoints se.
@@ -61,8 +62,7 @@ export function AdminExpenses() {
     }
     setBusy(true);
     try {
-      const snap = await getDocsFromServer(query(collection(db, 'expenses'), orderBy('date', 'desc'), limit(500)));
-      const loadedRows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted);
+      const loadedRows = await loadMoneyRecords<Row>('/api/owner/expenses-list');
       setRows(loadedRows);
       if (announce) setMsg(refreshStamp('Expenses refreshed', loadedRows.length));
     } catch {
