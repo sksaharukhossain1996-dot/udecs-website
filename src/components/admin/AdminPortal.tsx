@@ -43,6 +43,7 @@ import { googleSignInHelp, requiresExternalGoogleBrowser, STAFF_SIGN_IN_URL } fr
 import {CUSTOMER_SUPPORT_ENABLED} from '../../customer-stage/featureFlags';
 import '../../business/business.css';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { installRefreshPulse } from '../../lib/refreshPulse';
 import { useStore } from '../../context/StoreContext';
 import { AdminSidebar, AdminTab } from './AdminSidebar';
 // Boss 6:57 PM: har management tab apna chunk - pehla load halka, tab switch par sirf us tab ka code.
@@ -125,6 +126,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   }, [currentTab]);
   // A hidden tab (deep link, restored history) lands on the dashboard instead.
   const showTab = (tab: AdminTab) => currentTab === tab && !isManagementTabHidden(tab);
+  useEffect(() => { installRefreshPulse(); }, []);
   useEffect(() => { if (isManagementTabHidden(currentTab)) setNavigation({ current: exportOnly ? 'export_desk' : 'overview', history: [] }); }, [currentTab]);
   const [legacyOverviewOpen,setLegacyOverviewOpen]=useState(false);
   const [quotationSeed,setQuotationSeed]=useState<any>(null);
