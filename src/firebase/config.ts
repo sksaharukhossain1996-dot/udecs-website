@@ -1,7 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import { getAnalytics } from 'firebase/analytics';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -13,15 +12,21 @@ export const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: 
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
-// Google Analytics (GA4): activates only when measurementId is set in the config.
-// Wrapped so an ad-blocker or unsupported browser can never break the store.
-export let analytics: ReturnType<typeof getAnalytics> | null = null;
-try {
-  if (typeof window !== 'undefined' && (firebaseConfig as any).measurementId) {
+// Google Analytics (GA4): started only on storefront pages, never in the management
+// dashboard, and only once. The SDK pulls the Google tag script, so loading it on every
+// page was both wasted bytes and the reason the tag was fetched twice.
+export let analytics: any = null;
+let analyticsStarted = false;
+export async function startAnalytics() {
+  if (analyticsStarted || typeof window === 'undefined') return;
+  if (!(firebaseConfig as any).measurementId) return;
+  analyticsStarted = true;
+  try {
+    const { getAnalytics } = await import('firebase/analytics');
     analytics = getAnalytics(app);
+  } catch (e) {
+    console.warn('Analytics not initialised:', e);
   }
-} catch (e) {
-  console.warn('Analytics not initialised:', e);
 }
 
 export const GMAIL_SCOPES = [

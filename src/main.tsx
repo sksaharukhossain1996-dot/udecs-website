@@ -121,7 +121,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 // Owner-editable page titles/descriptions (dashboard -> Website Editor -> SEO).
-import('./firebase/seoService').then(({ applySeo }) => {
-  void applySeo(window.location.pathname);
-  window.addEventListener('popstate', () => void applySeo(window.location.pathname));
-}).catch(() => {});
+// The management dashboard does not need SEO or analytics, so neither loads there.
+const dashboardEntry = typeof window !== 'undefined' && ((window as any).__UDECS_STAFF_ENTRY__ === true || (window as any).__UDECS_EXPORT_ENTRY__ === true);
+if (!dashboardEntry) {
+  import('./firebase/config').then(({ startAnalytics }) => void startAnalytics()).catch(() => {});
+  import('./firebase/seoService').then(({ applySeo }) => {
+    void applySeo(window.location.pathname);
+    window.addEventListener('popstate', () => void applySeo(window.location.pathname));
+  }).catch(() => {});
+}
