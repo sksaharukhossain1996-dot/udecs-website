@@ -3,6 +3,7 @@ import { auth, db } from '../../firebase/config';
 import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/firestore';
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
+import { refreshStamp } from '../../lib/refreshStatus';
 
 // Boss 6:09 PM Round 3: Suppliers module - list + Add/Edit/Delete + outstanding total + CSV.
 // Reads Firestore se, writes sirf owner-only worker endpoints se (/api/owner/supplier-save / -delete).
@@ -61,7 +62,7 @@ export function AdminSuppliers() {
   const [del, setDel] = useState<Row | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (announce = false) => {
     setError('');
     if (!isOwner()) {
       setError('An authorized admin account is required.');
@@ -71,7 +72,9 @@ export function AdminSuppliers() {
     setBusy(true);
     try {
       const snap = await getDocsFromServer(query(collection(db, 'suppliers'), orderBy('name'), limit(500)));
-      setRows(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted));
+      const loadedRows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted);
+      setRows(loadedRows);
+      if (announce) setMsg(refreshStamp('Suppliers reloaded', loadedRows.length));
     } catch {
       setError('Suppliers could not be loaded. No supplier records are shown.');
       setRows([]);
@@ -187,7 +190,7 @@ export function AdminSuppliers() {
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => { setMsg(''); setForm(emptyForm()); }} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #1d4ed8', background: '#1d4ed8', color: '#fff', fontSize: 13, cursor: 'pointer' }}>Add supplier</button>
           <button type="button" onClick={exportCsv} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: 13, cursor: 'pointer' }}>Export CSV</button>
-          <button type="button" onClick={() => void load()} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: 13, cursor: 'pointer' }}>Reload</button>
+          <button type="button" onClick={() => void load(true)} style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: 13, cursor: 'pointer' }}>Reload</button>
         </div>
       </div>
 

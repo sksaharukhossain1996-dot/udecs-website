@@ -3,6 +3,7 @@ import { auth, db } from '../../firebase/config';
 import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/firestore';
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
+import { refreshStamp } from '../../lib/refreshStatus';
 
 // Boss 6:09 PM Round 2: Expenses module - list + Add/Edit/Delete + monthly total + CSV.
 // Reads Firestore se, writes sirf owner-only worker endpoints se.
@@ -51,7 +52,7 @@ export function AdminExpenses() {
   const [del, setDel] = useState<Row | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (announce = false) => {
     setError('');
     if (!isOwner()) {
       setError('An authorized admin account is required.');
@@ -61,7 +62,9 @@ export function AdminExpenses() {
     setBusy(true);
     try {
       const snap = await getDocsFromServer(query(collection(db, 'expenses'), orderBy('date', 'desc'), limit(500)));
-      setRows(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted));
+      const loadedRows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Row) => !r.deleted);
+      setRows(loadedRows);
+      if (announce) setMsg(refreshStamp('Expenses refreshed', loadedRows.length));
     } catch {
       setError('Expenses could not be loaded. No expense records are shown.');
       setRows([]);
@@ -181,7 +184,7 @@ export function AdminExpenses() {
         <option value="all">All categories</option>
         {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
-      <button style={btn} onClick={() => void load()} disabled={busy}>{busy ? 'Loading...' : 'Refresh'}</button>
+      <button style={btn} onClick={() => void load(true)} disabled={busy}>{busy ? 'Loading...' : 'Refresh'}</button>
       <button style={btn} onClick={exportCsv} disabled={!view.length}>Export CSV ({view.length})</button>
       <button style={{ ...btn, background: '#0F1913', color: '#fff', borderColor: '#0F1913' }} onClick={() => { setMsg(''); setForm(emptyForm()); }}>Add Expense</button>
     </div>

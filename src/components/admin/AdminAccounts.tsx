@@ -3,6 +3,7 @@ import { auth, db } from '../../firebase/config';
 import { collection, getDocsFromServer, limit, orderBy, query } from 'firebase/firestore';
 import { ADMIN_EMAILS } from '../../firebase/firestoreService';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
+import { refreshStamp } from '../../lib/refreshStatus';
 import { AccountForm, emptyAccountDraft, type AccountDraft } from './AccountForm';
 import { UltraToast } from './ultra-form/UltraForm';
 
@@ -43,7 +44,7 @@ export function AdminAccounts() {
   const [delTxn, setDelTxn] = useState<Txn | null>(null);
   const [saveBusy, setSaveBusy] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (announce = false) => {
     setError('');
     if (!isOwner()) {
       setError('An authorized admin account is required.');
@@ -57,7 +58,9 @@ export function AdminAccounts() {
         getDocsFromServer(query(collection(db, 'accounts'), orderBy('name'), limit(200))),
         getDocsFromServer(query(collection(db, 'accountTxns'), orderBy('date', 'desc'), limit(1000))),
       ]);
-      setAccounts(aSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Account) => !r.deleted));
+      const loadedAccounts = aSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Account) => !r.deleted);
+      setAccounts(loadedAccounts);
+      if (announce) setMsg(refreshStamp('Bank accounts reloaded', loadedAccounts.length + tSnap.size));
       setTxns(tSnap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((r: Txn) => !r.deleted));
     } catch {
       setError('Bank accounts could not be loaded. No account records are shown.');
@@ -197,7 +200,7 @@ export function AdminAccounts() {
           <button type="button" onClick={() => { setMsg(''); setAccountForm(emptyAccount()); }} style={btnPri}>Add account</button>
           <button type="button" onClick={() => { setMsg(''); setTxnForm({ ...emptyTxn(), accountId: accountId !== 'all' ? accountId : (accounts[0]?.id || '') }); }} style={btn}>Add transaction</button>
           <button type="button" onClick={exportCsv} style={btn}>Export CSV</button>
-          <button type="button" onClick={() => void load()} style={btn}>Reload</button>
+          <button type="button" onClick={() => void load(true)} style={btn}>Reload</button>
         </div>
       </div>
 
