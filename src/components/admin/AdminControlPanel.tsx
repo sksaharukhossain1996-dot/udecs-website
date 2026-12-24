@@ -141,7 +141,7 @@ export const AdminControlPanel: React.FC<{ onOpenTab?: (tab: any) => void }> = (
   return (
     <div className="cp-glass relative min-h-full overflow-hidden p-4 sm:p-6 animate-fadeIn text-[#0F1913]">
       <style>{CP_CSS}</style>
-      <img src="/UDECS_Logo_Premium_Transparent.png" alt="" aria-hidden="true" className="cp-wm" draggable={false} />
+      <img src="/UDECS_Logo_Premium_Transparent-v2.png" alt="" aria-hidden="true" className="cp-wm" draggable={false} />
       <div className="relative z-10 max-w-[1400px] mx-auto">
       <div className="cp-head flex flex-col md:flex-row md:items-end justify-between gap-3 mb-4">
         <div>

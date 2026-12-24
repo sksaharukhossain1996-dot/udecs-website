@@ -209,7 +209,7 @@
 }
 .premium-admin:before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:url('/UDECS_Logo_Premium_Transparent.png') no-repeat center 46%/min(46vw,560px) auto;
+  background:url('/UDECS_Logo_Premium_Transparent-v2.png') no-repeat center 46%/min(46vw,560px) auto;
   opacity:.1;
 }
 .premium-admin .classic-win{

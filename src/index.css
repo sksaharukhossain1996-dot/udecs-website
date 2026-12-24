@@ -161,7 +161,7 @@
 
 /* Owner sign-in screen for Android/Windows Management apps */
 .desktop-login{isolation:isolate;background:#dbe5ef}
-.desktop-login:before{content:"";opacity:.07;z-index:-1;background:url(./UDECS_Logo_Premium_Transparent.png) 50%/650px no-repeat;position:absolute;inset:0}
+.desktop-login:before{content:"";opacity:.07;z-index:-1;background:url(./UDECS_Logo_Premium_Transparent-v2.png) 50%/650px no-repeat;position:absolute;inset:0}
 .desktop-login-logo{object-fit:contain;max-width:150px;max-height:120px;margin:0 auto 12px;display:block}
 .desktop-glass{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#ffffffc2;border:1px solid #ffffffe6;box-shadow:0 20px 60px #17385b26}
 .desktop-glass .biz-input{background:#ffffffd9}

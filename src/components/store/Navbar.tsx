@@ -317,7 +317,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div aria-hidden="true" className="pointer-events-none absolute left-0 right-0 top-0 h-[3px]" style={{background:'linear-gradient(90deg, transparent, #F6D98F, #E5A249, #F6D98F, transparent)'}} />
             <div className="relative flex items-center justify-between px-6 py-4 border-b border-[#E5A249]/45">
               <span className="flex items-center gap-3">
-                <img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS™ logo" className="h-9 w-auto bg-white/95 rounded-md p-1" />
+                <img src="/UDECS_Logo_Premium_Transparent-v2.png" alt="UDECS™ logo" className="h-9 w-auto bg-white/95 rounded-md p-1" />
                 <span className="font-semibold text-[15px] tracking-[0.18em] uppercase text-white">{t('menuTitle')}</span>
               </span>
               <button

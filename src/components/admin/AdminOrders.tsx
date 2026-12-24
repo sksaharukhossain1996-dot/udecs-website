@@ -238,7 +238,7 @@ export const AdminOrders: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#CBCFB9]">
         <div className="flex items-center gap-3">
-          <img src="/UDECS_Logo_Premium_Transparent.png" alt="UDECS logo" className="h-12 w-12 object-contain"/>
+          <img src="/UDECS_Logo_Premium_Transparent-v2.png" alt="UDECS logo" className="h-12 w-12 object-contain"/>
           <h1 className="text-2xl sm:text-3xl font-black font-heading text-[#0F1913]">
             {language === 'bn' ? 'অর্ডার প্রসেসিং ও লজিস্টিকস শিপিং হাব' : 'Orders Fulfillment & Logistics Shipping Hub'}
           </h1>

@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
             <div className="flex items-center gap-3">
               <div className="shrink-0 rounded-2xl border border-white/80 bg-white p-3 shadow-lg">
                 <img
-                  src="/UDECS_Logo_Premium_Transparent.png"
+                  src="/UDECS_Logo_Premium_Transparent-v2.png"
                   alt="UDECS™ logo"
                   width={997}
                   height={958}

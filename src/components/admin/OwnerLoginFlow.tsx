@@ -213,7 +213,7 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
     <span className="text-[11px] font-semibold uppercase tracking-wide text-[#33587A]">{stepLine}</span>
    </div>
    <div className="text-center select-none">
-    <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
+    <img src="./UDECS_Logo_Premium_Transparent-v2.png" alt="Original UDECS logo" className="desktop-login-logo"/>
     <h1 className="text-2xl font-bold">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'UDECS Export Import' : 'UDECS Management'}</h1>
     <p className="text-sm mt-2">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'Export Import · Owner sign-in' : 'Laptop Management · Owner sign-in'}</p>
    </div>

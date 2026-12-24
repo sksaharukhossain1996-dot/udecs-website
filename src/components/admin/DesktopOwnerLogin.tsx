@@ -30,7 +30,7 @@ export function DesktopOwnerLogin({onBack}:{onBack:()=>void}){
       <form className="desktop-glass rounded-2xl p-6 sm:p-8 w-full max-w-md space-y-5 text-[#0F1913]" onSubmit={submit}>
         <BackButton onClick={onBack} label="Back to management entry"/>
         <div className="text-center">
-          <img src="./UDECS_Logo_Premium_Transparent.png" alt="Original UDECS logo" className="desktop-login-logo"/>
+          <img src="./UDECS_Logo_Premium_Transparent-v2.png" alt="Original UDECS logo" className="desktop-login-logo"/>
           <h1 className="text-2xl font-bold">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'UDECS Export Import' : 'UDECS Management'}</h1>
           <p className="text-sm mt-2">{(typeof window !== 'undefined' && (window as any).__UDECS_EXPORT_ENTRY__ === true) ? 'Export Import · owner sign-in' : 'Laptop Management · owner sign-in'}</p>
         </div>
