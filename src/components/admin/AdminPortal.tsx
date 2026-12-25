@@ -56,6 +56,7 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminInventory = React.lazy(() => import('./AdminInventory').then((m) => ({ default: (m as any).AdminInventory }))),
   AdminGstReports = React.lazy(() => import('./AdminGstReports').then((m) => ({ default: (m as any).AdminGstReports }))),
   AdminExpenses = React.lazy(() => import('./AdminExpenses').then((m) => ({ default: (m as any).AdminExpenses }))),
+  AdminAmazonSales = React.lazy(() => import('./AdminAmazonSales').then((m) => ({ default: (m as any).AdminAmazonSales }))),
   AdminSuppliers = React.lazy(() => import('./AdminSuppliers').then((m) => ({ default: (m as any).AdminSuppliers }))),
   AdminAccounts = React.lazy(() => import('./AdminAccounts').then((m) => ({ default: (m as any).AdminAccounts }))),
   AdminExportDesk = React.lazy(() => import('./AdminExportDesk').then((m) => ({ default: (m as any).AdminExportDesk }))),
@@ -436,6 +437,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'inventory' && <AdminInventory />}
           {currentTab === 'gst' && <AdminGstReports />}
           {currentTab === 'expenses' && <AdminExpenses />}
+          {currentTab === 'amazon_sales' && <AdminAmazonSales />}
           {currentTab === 'suppliers' && <AdminSuppliers />}
           {currentTab === 'accounts' && <AdminAccounts />}
           {currentTab === 'export_desk' && <AdminExportDesk />}
