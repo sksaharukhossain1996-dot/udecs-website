@@ -62,6 +62,15 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  const[step,setStep]=useState<Step>('login');
  // Boss 25 Dec: PIN screen ke dauran dashboard chunks + catalog warm karo, taaki unlock ke baad Overview turant khule.
  useEffect(()=>{warmAdminDashboard();},[]);
+ // Boss 25 Dec: PIN screen khulte hi lock-status prefetch hota hai, taaki Unlock dabane
+ // par sirf PIN verify + session ka intezaar rahe. Success audit background me jata hai.
+ const lockRef=React.useRef<{ok:boolean;at:number}|null>(null);
+ useEffect(()=>{
+  if(step!=='unlock')return;
+  let live=true;
+  checkLock(accountEmail).then(locked=>{if(live)lockRef.current={ok:!locked,at:Date.now()};}).catch(()=>{});
+  return()=>{live=false;};
+ },[step,accountEmail,checkLock]);
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
  const[userId,setUserId]=useState(()=>{const saved=readPinUser();return USER_IDS[saved]?USER_IDS[saved].email:(saved||USER_IDS.founder.email);});
  const[pw,setPw]=useState(''),[showPw,setShowPw]=useState(false);
@@ -160,14 +169,16 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  async function pinUnlock(e:React.FormEvent){
   e.preventDefault();setErr('');setNote('');setBusy(true);
   try{
-   if(await checkLock(accountEmail)){setErr(lockText(lockedUntil||Date.now()+900000));return;}
+   const cachedLock=lockRef.current;
+   const isLocked=cachedLock&&Date.now()-cachedLock.at<60000?!cachedLock.ok:await checkLock(accountEmail);
+   if(isLocked){setErr(lockText(lockedUntil||Date.now()+900000));return;}
    const d=await call('/api/auth/pin/login',{email:accountEmail,pin,deviceId:deviceId()});
    if(!d?.token)throw Error('PIN sign-in did not return a session.');
    await signInWithCustomToken(auth,d.token);
    markPinUser(resolveUser(userId)?.id||userId);
    markDeviceBound();
    if(!readSessionAt())markSession();
-   await recordAttempt(accountEmail,'pin',true);
+   void recordAttempt(accountEmail,'pin',true);
    onPass();
   }catch(e:any){
    setPin('');
