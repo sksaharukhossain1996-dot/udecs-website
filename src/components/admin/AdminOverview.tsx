@@ -1,4 +1,5 @@
 import {isBundledAuditExample} from '../../lib/auditEvidence';
+import {readCatalogCount} from '../../firebase/catalogIndex';
 import React,{useState} from 'react';
 import {dashboardSummary,orderCreationMonth} from '../../lib/dashboardSummary';
 import { useStore } from '../../context/StoreContext';
@@ -28,6 +29,10 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const { orders, products, employees, auditLogs, formatPrice, company, language, loadProductsOnce } = useStore();
   // Dashboard numbers come from the KV-backed catalog cards: no collection listener.
   React.useEffect(() => { void loadProductsOnce(); }, [loadProductsOnce]);
+  // Total SKUs in the inventory (hidden rows included) so the stock cards can say which
+  // population they count. An aggregate count, cached, so it costs a couple of reads not a scan.
+  const [inventorySkus,setInventorySkus]=useState(0);
+  React.useEffect(()=>{let live=true;readCatalogCount(true).then(n=>{if(live&&Number.isFinite(Number(n)))setInventorySkus(Number(n));}).catch(()=>{});return()=>{live=false;};},[]);
 
   const recordedAuditLogs=auditLogs.filter(log=>!isBundledAuditExample(log));
   const [month,setMonth]=useState(()=>orderCreationMonth(new Date().toISOString()));
@@ -62,12 +67,17 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const ordersDelta=deltaPct(todayOrders.length,yOrders.length), revenueDelta=deltaPct(revenueToday,revenueY);
   const istTime=(iso:string)=>{const d=new Date(iso);if(isNaN(d.getTime()))return '—';try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);}catch{return '—';}};
   const latestActivity=[...recordedAuditLogs].sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||''))).slice(0,6);
+  const liveCatalog=products.length;
+  const totalSkus=inventorySkus>liveCatalog?inventorySkus:liveCatalog;
+  const stockScope=(rule:string)=>totalSkus>liveCatalog
+    ?`${rule} · live catalog ${liveCatalog.toLocaleString('en-IN')} of ${totalSkus.toLocaleString('en-IN')} SKUs`
+    :`${rule} · ${liveCatalog.toLocaleString('en-IN')} live catalog SKUs`;
   const kpiTiles=[
     {label:'Orders today',value:String(todayOrders.length),note:`${ordersDelta>=0?'+':''}${ordersDelta}% vs yesterday (${yOrders.length})`,icon:ShoppingBag,tone:'#3C6656'},
     {label:'Revenue today (incl. GST)',value:formatPrice(revenueToday),note:`GST ${formatPrice(gstToday)} · ${revenueDelta>=0?'+':''}${revenueDelta}% vs yesterday`,icon:TrendingUp,tone:'#A87C1F'},
     {label:'Pending fulfilment',value:String(pendingFulfilment),note:'pending + processing + packed',icon:Boxes,tone:'#1E4E7E'},
-    {label:'Low stock',value:String(lowOnlyList.length),note:'stock at or below its alert level (same rule as Inventory)',icon:AlertTriangle,tone:'#B3261E'},
-    {label:'Out of stock',value:String(outOfStockList.length),note:'rows at 0 - restock karna hai',icon:Boxes,tone:'#6B7280'},
+    {label:'Low stock',value:String(lowOnlyList.length),note:stockScope('at or below its alert level'),icon:AlertTriangle,tone:'#B3261E'},
+    {label:'Out of stock',value:String(outOfStockList.length),note:stockScope('at 0 stock'),icon:Boxes,tone:'#6B7280'},
   ];
 
 
@@ -85,9 +95,9 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#E4E8D9] text-[#3C6656] text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-[#3C6656] animate-pulse"></span>
-            Customer PayU checkout off
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FBFAF5] text-[#8A6A1E] border border-[#CBCFB9] text-xs font-semibold">
+            <span className="w-2 h-2 rounded-full bg-[#C98A1E]"></span>
+            Panel gateway not configured - store checkout uses UDECS Pay / PayU
           </span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FBFAF5] text-[#8A6A1E] border border-[#CBCFB9] text-xs font-semibold">
             Courier sync not verified
