@@ -4,9 +4,10 @@
 // private costs) in this browser, then reads only products changed since the last sync.
 // Safety nets: count check on open (about 2 reads) forces a full reload when documents were added or
 // deleted; a full reload every 24 hours; any error falls back to the old full listener.
-import { collection, getCountFromServer, getDocs, onSnapshot, query, where, Timestamp, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
+import { collection, getCountFromServer, getDocs, limit, onSnapshot, query, where, Timestamp, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
 import { auth, db } from './config';
 import { ORDER_SERVICE_ORIGIN } from '../customer-stage/orderRuntime';
+import { MONEY_API_ORIGIN } from '../lib/moneyRecords';
 import type { Product } from '../types';
 
 // Cold load comes from the staff-only snapshot on the order service (one request,
@@ -18,7 +19,9 @@ async function fetchStaffSnapshot(): Promise<{ products: Product[]; generatedAt:
     const user = auth.currentUser;
     if (!user) return null;
     const token = await user.getIdToken();
-    const res = await fetch(ORDER_SERVICE_ORIGIN + '/api/internal/products-snapshot', {
+    // The orders worker has no snapshot route; the read-only money worker serves this
+    // from a KV cache, so a dashboard open costs no Firestore reads while it is warm.
+    const res = await fetch(MONEY_API_ORIGIN + '/api/internal/products-snapshot', {
       headers: { Authorization: 'Bearer ' + token },
       cache: 'no-store',
     });
@@ -35,6 +38,7 @@ async function fetchStaffSnapshot(): Promise<{ products: Product[]; generatedAt:
 
 const DB_NAME = 'udecs-products-copy', STORE = 'kv', KEY = 'products-v1';
 const FULL_REFRESH_MS = 24 * 3600 * 1000;
+const FULL_FALLBACK_LIMIT = 300; // worst case reads on the guard path
 const OVERLAP_MS = 60 * 60 * 1000; // re-read the last hour of changes to absorb clock differences
 const RESYNC_AFTER_HIDDEN_MS = 5 * 60 * 1000;
 
@@ -94,7 +98,11 @@ export function subscribeToProductsDelta(onUpdate: (p: Product[]) => void, onErr
       persist();
       return;
     }
-    const snap = await getDocs(collection(db, 'products'));
+    // Guard: this path costs one Firestore read per product. It must never read the whole
+    // catalogue again - log it loudly and read only the first page, then let the delta
+    // listener pick up the rest instead of burning the daily read quota.
+    console.warn('UDECS product snapshot unavailable - reading a limited first page instead of the full catalogue.');
+    const snap = await getDocs(query(collection(db, 'products'), limit(FULL_FALLBACK_LIMIT)));
     items = new Map(); snap.forEach(d => items.set(d.id, { id: d.id, ...(d.data() as DocumentData) }));
     fullAt = start; syncedAt = start; persist();
   }
