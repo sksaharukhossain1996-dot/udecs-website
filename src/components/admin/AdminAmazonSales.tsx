@@ -110,9 +110,13 @@ export const AdminAmazonSales: React.FC = () => {
     window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
+  // Statements go to a bank or a lender, so they carry Amazon sales only: a Wukusy
+  // supplier order with no Amazon order would print an empty order ID.
+  const statementRows = view.filter((r) => !!r.orderId);
+
   const exportCsv = () => {
     const head = ['Amazon order ID', 'Order date', 'Product', 'SKU', 'Qty', 'Price', 'Tax', 'Gross', 'Amazon fees', 'Earning', 'Wukusy order', 'Wukusy cost', 'Profit', 'AWB', 'Ship by', 'Service', 'Status', 'Source'];
-    const body = view.map((r) => [r.orderId, r.purchaseDate, r.productName, r.sku, r.quantity, r.price, r.tax, amazonGross(r), r.fees, r.earning, r.wukusyOrderId || 'no Wukusy order', r.wukusyCost || '', amazonProfit(r) ?? '', r.awb || '', r.shipBy, r.service, r.status, r.source]);
+    const body = statementRows.map((r) => [r.orderId, r.purchaseDate, r.productName, r.sku, r.quantity, r.price, r.tax, amazonGross(r), r.fees, r.earning, r.wukusyOrderId || 'no Wukusy order', r.wukusyCost || '', amazonProfit(r) ?? '', r.awb || '', r.shipBy, r.service, r.status, r.source]);
     download(`UDECS-amazon-sales-${month === 'all' ? 'all' : month}.csv`, 'text/csv;charset=utf-8', csvText([head, ...body]));
   };
 
@@ -124,7 +128,7 @@ export const AdminAmazonSales: React.FC = () => {
     ws.addRow([`Amazon sales ${month === 'all' ? '(all months)' : month} · exported ${new Date().toLocaleString('en-IN')}`]);
     ws.addRow([]);
     ws.addRow(['Amazon order ID', 'Order date', 'Product', 'SKU', 'Qty', 'Price', 'Tax', 'Gross', 'Amazon fees', 'Earning', 'Wukusy order', 'Wukusy cost', 'Profit', 'AWB', 'Ship by', 'Service', 'Status']);
-    for (const r of view) ws.addRow([r.orderId, r.purchaseDate, r.productName, r.sku, r.quantity, r.price, r.tax, amazonGross(r), r.fees, r.earning, r.wukusyOrderId || 'no Wukusy order', r.wukusyCost || '', amazonProfit(r) ?? '', r.awb || '', r.shipBy, r.service, r.status]);
+    for (const r of statementRows) ws.addRow([r.orderId, r.purchaseDate, r.productName, r.sku, r.quantity, r.price, r.tax, amazonGross(r), r.fees, r.earning, r.wukusyOrderId || 'no Wukusy order', r.wukusyCost || '', amazonProfit(r) ?? '', r.awb || '', r.shipBy, r.service, r.status]);
     ws.addRow([]);
     ws.addRow(['Turnover', 'udecs.store', 'Amazon', 'Total']);
     for (const m of turnover.months) ws.addRow([m.month, m.store, m.amazon, m.total]);
@@ -163,7 +167,7 @@ export const AdminAmazonSales: React.FC = () => {
     pdf.text('Order ID', left, y); pdf.text('Date', left + 42, y); pdf.text('SKU', left + 62, y); pdf.text('Qty', left + 110, y);
     pdf.text('Gross', left + 122, y); pdf.text('Fees', left + 145, y); pdf.text('Earning', left + 165, y);
     y += 4; pdf.setFont('helvetica', 'normal');
-    for (const r of view) {
+    for (const r of statementRows) {
       if (y > 262) { pdf.addPage(); y = 18; }
       pdf.text(String(r.orderId), left, y);
       pdf.text(String(r.purchaseDate || ''), left + 42, y);
@@ -175,8 +179,9 @@ export const AdminAmazonSales: React.FC = () => {
       y += 4;
     }
     y += 3; pdf.setFont('helvetica', 'bold');
-    pdf.text(`Selected period: gross INR ${summary.gross.toFixed(2)} · fees INR ${summary.fees.toFixed(2)} · earning INR ${summary.earning.toFixed(2)} · profit on linked orders INR ${summary.profit.toFixed(2)} (${summary.linked}/${view.length} rows)`, left, y); y += 5;
-    pdf.text(`Turnover (paid store orders + Amazon gross): INR ${turnover.total.total.toFixed(2)}`, left, y);
+    const stmt = statementRows.reduce((acc, r) => ({ gross: acc.gross + amazonGross(r), fees: acc.fees + (Number(r.fees) || 0), earning: acc.earning + (Number(r.earning) || 0) }), { gross: 0, fees: 0, earning: 0 });
+    pdf.text(`Selected period: gross INR ${stmt.gross.toFixed(2)} · fees INR ${stmt.fees.toFixed(2)} · earning INR ${stmt.earning.toFixed(2)} · profit INR ${summary.profit.toFixed(2)} on ${summary.linked} linked orders`, left, y); y += 5;
+    pdf.text(`Turnover (paid store orders + Amazon gross): INR ${turnover.total.total.toFixed(2)}  ·  Amazon orders in this statement: ${statementRows.length}`, left, y);
     download(`UDECS-amazon-sales-${month === 'all' ? 'all' : month}.pdf`, 'application/pdf', pdf.output('blob'));
   };
 
@@ -225,7 +230,7 @@ export const AdminAmazonSales: React.FC = () => {
           { label: 'Amazon gross (price + tax)', value: inr(summary.gross) },
           { label: 'Amazon fees', value: inr(summary.fees) },
           { label: 'Your earnings', value: inr(summary.earning) },
-          { label: `Profit (linked orders ${summary.linked}/${view.length})`, value: inr(summary.profit) },
+          { label: `Profit (${summary.linked} orders)`, value: inr(summary.profit) },
           { label: 'Units sold', value: String(summary.units) },
         ].map((c) => (
           <div key={c.label} className="bg-white p-3 rounded-lg border border-[#CBCFB9]">
