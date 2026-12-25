@@ -5,6 +5,7 @@ import { ProductIcon } from '../common/ProductIcon';
 import { RowActions, ConfirmDialog } from './RowActions';
 import { ProductEditDialog } from './ProductEditDialog';
 import { auth } from '../../firebase/config';
+import { fetchInventoryCost, inr, type InventoryCostSummary } from '../../lib/inventoryCost';
 import { ORDER_SERVICE_ORIGIN } from '../../customer-stage/orderRuntime';
 import {
   Boxes,
@@ -57,6 +58,20 @@ export const AdminInventory: React.FC = () => {
   const [bulkValue, setBulkValue] = useState('');
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkMsg, setBulkMsg] = useState('');
+
+  // Boss 25 Dec 4:12 PM: total inventory cost = supplier cost price x current stock.
+  // Cost price Wukusy sync se aata hai; jis product ka cost nahi pata woh alag count
+  // hota hai aur total se bahar rehta hai - 0 nahi maana jata.
+  const [costSum, setCostSum] = useState<InventoryCostSummary | null>(null);
+  const [costErr, setCostErr] = useState('');
+  const [costBusy, setCostBusy] = useState(false);
+  async function loadCost(force = false) {
+    setCostBusy(true); setCostErr('');
+    try { setCostSum(await fetchInventoryCost(force)); }
+    catch (e: any) { setCostErr(String((e && e.message) || 'Inventory cost could not be read.')); }
+    finally { setCostBusy(false); }
+  }
+  React.useEffect(() => { void loadCost(false); }, []);
 
   async function invPost(path: string, body: any) {
     const token = await auth.currentUser?.getIdToken();
@@ -306,6 +321,55 @@ export const AdminInventory: React.FC = () => {
             New products are added in the Product Listing tab (photos, HSN, GST). This tab edits stock, price and MRP.
           </span>
         </div>
+      </div>
+
+      {/* Boss 25 Dec 4:12 PM: inventory cost summary - supplier cost price x stock */}
+      <div className="bg-white p-4 sm:p-5 rounded-lg border border-[#CBCFB9] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#565F52]">Inventory cost and stock value</span>
+          <button
+            type="button"
+            onClick={() => void loadCost(true)}
+            disabled={costBusy}
+            className="inline-flex items-center gap-2 border border-[#CBCFB9] bg-white text-[#0F1913] px-3 py-1.5 rounded text-[11px] font-semibold disabled:opacity-60"
+          >
+            {costBusy ? 'Reading…' : 'Recalculate'}
+          </button>
+        </div>
+        {costErr && <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded p-2">{costErr}</p>}
+        {costSum ? (
+          <>
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+              <div className="rounded border border-[#CBCFB9] bg-[#FBFAF5] p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">Total inventory cost</div>
+                <div className="text-lg font-black text-[#0F1913]">{inr(costSum.totals.inventoryCost)}</div>
+                <div className="text-[11px] text-[#565F52]">{costSum.counts.costKnown} in-stock SKUs with a cost price</div>
+              </div>
+              <div className="rounded border border-[#CBCFB9] bg-[#FBFAF5] p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">Selling value of that stock</div>
+                <div className="text-lg font-black text-[#0F1913]">{inr(costSum.totals.sellingValueCostKnown)}</div>
+                <div className="text-[11px] text-[#565F52]">Same SKUs, current selling price x stock</div>
+              </div>
+              <div className="rounded border border-[#CBCFB9] bg-[#FBFAF5] p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">Potential profit</div>
+                <div className="text-lg font-black text-[#3C6656]">{inr(costSum.totals.potentialProfit)}</div>
+                <div className="text-[11px] text-[#565F52]">Selling value minus cost, known-cost SKUs only</div>
+              </div>
+              <div className="rounded border border-[#CBCFB9] bg-[#FBFAF5] p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#565F52]">Selling value, all stock</div>
+                <div className="text-lg font-black text-[#0F1913]">{inr(costSum.totals.sellingValueAll)}</div>
+                <div className="text-[11px] text-[#565F52]">{costSum.counts.unitsInStock.toLocaleString('en-IN')} units in {costSum.counts.inStock} SKUs</div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-[#565F52]">
+              <span><strong className="text-[#0F1913]">{costSum.counts.inStock}</strong> in stock</span>
+              <span><strong className="text-[#0F1913]">{costSum.counts.zeroStock}</strong> at zero stock</span>
+              <span className="text-amber-800"><strong>{costSum.counts.costUnknown}</strong> in-stock SKUs have no cost price ({costSum.counts.unitsCostUnknown.toLocaleString('en-IN')} units) - left out of the cost total, not counted as zero</span>
+              <span><strong className="text-[#0F1913]">{costSum.counts.products.toLocaleString('en-IN')}</strong> products checked</span>
+            </div>
+            <p className="text-[11px] text-[#565F52]">{costSum.basis.cost} Read {new Date(costSum.generatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}.</p>
+          </>
+        ) : (!costErr && <p className="text-xs text-[#565F52]">Reading inventory cost…</p>)}
       </div>
 
       {/* Metrics Row */}

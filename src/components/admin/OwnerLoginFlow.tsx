@@ -1,4 +1,5 @@
 import React,{useCallback,useEffect,useState}from'react';
+import {warmAdminDashboard} from'../../lib/adminWarmup';
 import {signInWithEmailAndPassword,signInWithCustomToken,signOut,sendPasswordResetEmail}from'firebase/auth';
 import {auth}from'../../firebase/config';
 import {ADMIN_EMAILS}from'../../firebase/firestoreService';
@@ -59,6 +60,8 @@ const friendly=(e:any,fallback:string)=>{
 const lockText=(until:number)=>'Too many wrong attempts. Try again in '+Math.max(1,Math.ceil((until-Date.now())/60000))+' minute(s).';
 export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:string|null}|null;onPass:()=>void;onClose:()=>void;onGoogle?:()=>void;googleBusy?:boolean;googleError?:string}){
  const[step,setStep]=useState<Step>('login');
+ // Boss 25 Dec: PIN screen ke dauran dashboard chunks + catalog warm karo, taaki unlock ke baad Overview turant khule.
+ useEffect(()=>{warmAdminDashboard();},[]);
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
  const[userId,setUserId]=useState(()=>{const saved=readPinUser();return USER_IDS[saved]?USER_IDS[saved].email:(saved||USER_IDS.founder.email);});
  const[pw,setPw]=useState(''),[showPw,setShowPw]=useState(false);

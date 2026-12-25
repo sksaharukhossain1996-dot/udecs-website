@@ -1,5 +1,6 @@
 import {isBundledAuditExample} from '../../lib/auditEvidence';
 import {readCatalogCount} from '../../firebase/catalogIndex';
+import {fetchInventoryCost, inr, type InventoryCostSummary} from '../../lib/inventoryCost';
 import React,{useState} from 'react';
 import {dashboardSummary,orderCreationMonth} from '../../lib/dashboardSummary';
 import { useStore } from '../../context/StoreContext';
@@ -34,6 +35,11 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
   const [inventorySkus,setInventorySkus]=useState(0);
   React.useEffect(()=>{let live=true;readCatalogCount(true).then(n=>{if(live&&Number.isFinite(Number(n)))setInventorySkus(Number(n));}).catch(()=>{});return()=>{live=false;};},[]);
 
+  // Boss 25 Dec 4:12 PM: stock card also shows what the stock cost and what it can earn.
+  // Cost price = supplier source rate (Wukusy sync); SKUs without a cost price are
+  // counted separately and left out of the totals, never treated as zero.
+  const [costSum,setCostSum]=useState<InventoryCostSummary|null>(null);
+  React.useEffect(()=>{let live=true;fetchInventoryCost().then(v=>{if(live)setCostSum(v);}).catch(()=>{});return()=>{live=false;};},[]);
   const recordedAuditLogs=auditLogs.filter(log=>!isBundledAuditExample(log));
   const [month,setMonth]=useState(()=>orderCreationMonth(new Date().toISOString()));
   const summary=dashboardSummary(orders,month);
@@ -313,6 +319,13 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({ onNavigate }) => {
           <div className="text-2xl font-black text-[#0F1913]">
             {formatPrice(totalInventoryValue)}<span className="block text-xs font-normal mt-1">Retail list price, not purchase cost or audited asset value</span>
           </div>
+          {costSum && (
+            <div className="mt-2 space-y-0.5 text-[11px] text-[#565F52]">
+              <div>Inventory cost: <strong className="text-[#0F1913]">{inr(costSum.totals.inventoryCost)}</strong> on {costSum.counts.costKnown} in-stock SKUs</div>
+              <div>Potential profit: <strong className="text-[#3C6656]">{inr(costSum.totals.potentialProfit)}</strong> (selling value {inr(costSum.totals.sellingValueCostKnown)})</div>
+              {costSum.counts.costUnknown > 0 && <div className="text-amber-800">{costSum.counts.costUnknown} in-stock SKUs have no cost price - not counted as zero</div>}
+            </div>
+          )}
           <div className="mt-2 text-[11px] flex items-center justify-between">
             {lowStockProducts.length > 0 ? (
               <span className="text-amber-700 font-bold flex items-center gap-1">
