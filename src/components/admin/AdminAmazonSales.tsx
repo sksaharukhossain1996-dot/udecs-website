@@ -97,8 +97,11 @@ export const AdminAmazonSales: React.FC = () => {
   const view = useMemo(() => (month === 'all' ? rows : rows.filter((r) => String(r.purchaseDate || '').startsWith(month))), [rows, month]);
   const summary = useMemo(() => view.reduce((acc, r) => ({
     gross: acc.gross + amazonGross(r), earning: acc.earning + (Number(r.earning) || 0), fees: acc.fees + (Number(r.fees) || 0), units: acc.units + (Number(r.quantity) || 0),
-    profit: acc.profit + (amazonProfit(r) ?? 0),
-  }), { gross: 0, earning: 0, fees: 0, units: 0, profit: 0 }), [view]);
+    // Profit is only counted where both sides are known: an Amazon earning and a Wukusy
+    // cost. A row with one side missing would otherwise add a fake gain or a fake loss.
+    profit: acc.profit + (Number(r.earning) > 0 && amazonProfit(r) !== null ? amazonProfit(r)! : 0),
+    linked: acc.linked + (Number(r.earning) > 0 && amazonProfit(r) !== null ? 1 : 0),
+  }), { gross: 0, earning: 0, fees: 0, units: 0, profit: 0, linked: 0 }), [view]);
   const turnover = useMemo(() => turnoverFrom(orders as any[], rows), [orders, rows]);
 
   const download = (name: string, mime: string, body: BlobPart) => {
@@ -210,7 +213,7 @@ export const AdminAmazonSales: React.FC = () => {
           { label: 'Amazon gross (price + tax)', value: inr(summary.gross) },
           { label: 'Amazon fees', value: inr(summary.fees) },
           { label: 'Your earnings', value: inr(summary.earning) },
-          { label: 'Profit (earning - Wukusy cost)', value: inr(summary.profit) },
+          { label: `Profit (linked orders ${summary.linked}/${view.length})`, value: inr(summary.profit) },
           { label: 'Units sold', value: String(summary.units) },
         ].map((c) => (
           <div key={c.label} className="bg-white p-3 rounded-lg border border-[#CBCFB9]">
