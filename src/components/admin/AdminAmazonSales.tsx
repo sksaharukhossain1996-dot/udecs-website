@@ -138,11 +138,23 @@ export const AdminAmazonSales: React.FC = () => {
     const pdf = new jsPDF({ format: 'a4', unit: 'mm' });
     const left = 14;
     let y = 16;
+    // Company logo on the letterhead, like the other UDECS documents. A missing file
+    // only costs the logo, never the statement.
+    try {
+      const res = await fetch('/UDECS_Logo_Export.png');
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        let bin = '';
+        const bytes = new Uint8Array(buf);
+        for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+        pdf.addImage(`data:image/png;base64,${btoa(bin)}`, 'PNG', left, y - 4, 16, 16);
+      }
+    } catch { /* text letterhead still prints */ }
     pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13);
-    pdf.text(company.legalName || 'UDECS', left, y); y += 5;
+    pdf.text(company.legalName || 'UDECS', left + 19, y); y += 5;
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8);
-    pdf.text(`${company.address || ''}`, left, y); y += 4;
-    pdf.text(`GSTIN: ${company.gstin || ''}  ·  ${company.emailGmail || ''}  ·  ${company.whatsapp || ''}`, left, y); y += 7;
+    pdf.text(`${company.address || ''}`, left + 19, y); y += 4;
+    pdf.text(`GSTIN: ${company.gstin || ''}  ·  ${company.emailGmail || ''}  ·  ${company.whatsapp || ''}`, left + 19, y); y += 7;
     pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11);
     pdf.text(`Amazon sales statement - ${month === 'all' ? 'all months' : month}`, left, y); y += 4;
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5);
@@ -163,7 +175,7 @@ export const AdminAmazonSales: React.FC = () => {
       y += 4;
     }
     y += 3; pdf.setFont('helvetica', 'bold');
-    pdf.text(`This month: gross INR ${summary.gross.toFixed(2)} · fees INR ${summary.fees.toFixed(2)} · earning INR ${summary.earning.toFixed(2)}`, left, y); y += 5;
+    pdf.text(`Selected period: gross INR ${summary.gross.toFixed(2)} · fees INR ${summary.fees.toFixed(2)} · earning INR ${summary.earning.toFixed(2)} · profit on linked orders INR ${summary.profit.toFixed(2)} (${summary.linked}/${view.length} rows)`, left, y); y += 5;
     pdf.text(`Turnover (paid store orders + Amazon gross): INR ${turnover.total.total.toFixed(2)}`, left, y);
     download(`UDECS-amazon-sales-${month === 'all' ? 'all' : month}.pdf`, 'application/pdf', pdf.output('blob'));
   };
