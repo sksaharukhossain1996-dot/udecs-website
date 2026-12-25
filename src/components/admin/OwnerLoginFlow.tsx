@@ -62,15 +62,6 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
  const[step,setStep]=useState<Step>('login');
  // Boss 25 Dec: PIN screen ke dauran dashboard chunks + catalog warm karo, taaki unlock ke baad Overview turant khule.
  useEffect(()=>{warmAdminDashboard();},[]);
- // Boss 25 Dec: PIN screen khulte hi lock-status prefetch hota hai, taaki Unlock dabane
- // par sirf PIN verify + session ka intezaar rahe. Success audit background me jata hai.
- const lockRef=React.useRef<{ok:boolean;at:number}|null>(null);
- useEffect(()=>{
-  if(step!=='unlock')return;
-  let live=true;
-  checkLock(accountEmail).then(locked=>{if(live)lockRef.current={ok:!locked,at:Date.now()};}).catch(()=>{});
-  return()=>{live=false;};
- },[step,accountEmail,checkLock]);
  const[busy,setBusy]=useState(false),[err,setErr]=useState(''),[note,setNote]=useState('');
  const[userId,setUserId]=useState(()=>{const saved=readPinUser();return USER_IDS[saved]?USER_IDS[saved].email:(saved||USER_IDS.founder.email);});
  const[pw,setPw]=useState(''),[showPw,setShowPw]=useState(false);
@@ -103,6 +94,15 @@ export function OwnerLoginFlow({user,onPass,onClose}:{user:{uid:string;email:str
   try{const d=await call('/api/auth/admin/attempt-status',{email:target});if(d?.locked&&d?.lockedUntil)setLockedUntil(Number(d.lockedUntil));return !!d?.locked;}
   catch{return false;}
  },[call]);
+ // Boss 25 Dec: PIN screen khulte hi lock-status prefetch hota hai, taaki Unlock dabane
+ // par sirf PIN verify + session ka intezaar rahe. Success audit background me jata hai.
+ const lockRef=React.useRef<{ok:boolean;at:number}|null>(null);
+ useEffect(()=>{
+  if(step!=='unlock')return;
+  let live=true;
+  checkLock(accountEmail).then(locked=>{if(live)lockRef.current={ok:!locked,at:Date.now()};}).catch(()=>{});
+  return()=>{live=false;};
+ },[step,accountEmail,checkLock]);
  // PIN set hai ya nahi - server se. Boss 5:21 PM: PIN kabhi expire nahi hota,
  // isliye status check fail hone par "naya PIN set karo" nahi dikhana - PIN screen
  // dikhao (agar PIN nahi hai to PIN login khud "No PIN is set" bolega aur tab set screen aayega).
