@@ -217,7 +217,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                 className="flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#25D366]" />
-                <span>WhatsApp support: {company.whatsapp}</span>
+                <span>WhatsApp support: +91 98454 85437</span>
               </a>
 
               <a
