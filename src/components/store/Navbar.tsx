@@ -117,6 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       title: t('menuContact'),
       items: [
+        { label: 'Orders WhatsApp +91 86605 80564', href: 'https://wa.me/918660580564', external: true },
         { label: t('menuWhatsApp'), href: 'https://wa.me/919845485437?text=Hi%20UDECS%2C%20I%20need%20support', external: true },
         { label: `${t('menuCall')} +91 9845485437`, href: 'tel:+919845485437' },
         { label: `Call support +91 80 6558 8424`, href: 'tel:+918065588424' },

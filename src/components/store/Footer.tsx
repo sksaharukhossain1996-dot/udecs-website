@@ -207,7 +207,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                 className="flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#25D366]" />
-                <span>{company.whatsapp}</span>
+                <span>Support WhatsApp: {company.whatsapp}</span>
               </a>
 
               <a
@@ -224,6 +224,16 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
               >
                 <Mail className="w-3.5 h-3.5 text-[#3C6656]" />
                 <span>{company.emailOutlook}</span>
+              </a>
+
+              <a
+                href="https://wa.me/918660580564"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#25D366]" />
+                <span>Orders WhatsApp: +91 86605 80564</span>
               </a>
 
               <a
