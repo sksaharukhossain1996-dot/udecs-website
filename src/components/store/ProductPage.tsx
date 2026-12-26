@@ -1,4 +1,5 @@
 import {ORDER_WHATSAPP_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
+import { loadProductVideoManifest, productVideoUrl } from '../../lib/productVideos';
 import { applySeo } from '../../firebase/seoService';
 import React, { useMemo, useState } from 'react';
 import { publicCatalogEnabled, fetchPublicProduct } from '../../firebase/publicCatalog';
@@ -51,6 +52,20 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   const [qty, setQty] = useState(minQty);
   const [added, setAdded] = useState(false);
   const [imgIndex, setImgIndex] = useState(0);
+  // Boss ka purana feature wapas: product ka short video, sirf click par load hota hai
+  // (autoplay nahi), taaki page slow na ho. Manifest se product ka video milta hai.
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoOpen, setVideoOpen] = useState(false);
+  React.useEffect(() => {
+    let alive = true;
+    loadProductVideoManifest()
+      .then((map) => {
+        const entry = map.get(product.id);
+        if (alive && entry) setVideoUrl(productVideoUrl(entry));
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [product.id]);
 
   const images = useMemo(() => {
     const list = [product.imageUrl, ...((product.photos as string[] | undefined) || [])].filter(Boolean) as string[];
@@ -148,6 +163,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
                 <span className="pdp-stage-empty">No photo uploaded</span>
               )}
             </div>
+            {videoUrl && (
+              <button type="button" className="pdp-video-btn" onClick={() => setVideoOpen(true)}>
+                <span aria-hidden="true">▶</span> Watch video
+              </button>
+            )}
           </div>
 
           {/* Head: brand, title, rating, price */}
@@ -282,6 +302,15 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
         </button>
         <button type="button" className="pdp-sticky-buy" disabled={!showActions} onClick={() => add(true)}>Buy Now</button>
       </div>
+
+      {videoOpen && videoUrl && (
+        <div className="pdp-video-overlay" role="dialog" aria-modal="true" aria-label={'Video: ' + product.name} onClick={() => setVideoOpen(false)}>
+          <div className="pdp-video-box" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="pdp-video-close" onClick={() => setVideoOpen(false)} aria-label="Close video">✕</button>
+            <video src={videoUrl} controls autoPlay playsInline preload="none" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
