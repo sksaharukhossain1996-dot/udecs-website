@@ -4,6 +4,9 @@ import {prepareIndexMutation} from '../../public/catalog-index-core.mjs';
 import { validateFulfilment } from '../lib/orderEmailSafety';
 import {
   collection,
+  orderBy,
+  limit,
+  query,
   doc,
   getDocs,
   getDoc,
@@ -274,7 +277,11 @@ export function subscribeToOrders(
   onUpdate: (orders: Order[]) => void,
   onError?: (err: any) => void
 ) {
-  return onSnapshot(collection(db, 'orders'), { includeMetadataChanges: true }, (snapshot) => {
+  // Firestore reads are billed per document. The dashboard only needs the newest
+  // orders, so the listener is capped instead of pulling the whole collection on
+  // every open. Older orders stay reachable through the paged order routes.
+  const recentOrders = query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(200));
+  return onSnapshot(recentOrders, { includeMetadataChanges: true }, (snapshot) => {
     // Cached/local writes are not a verified server order list.
     if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
     onUpdate(snapshot.docs.map(item => ({ ...item.data(), id: item.id }) as Order));

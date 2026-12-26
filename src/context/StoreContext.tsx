@@ -344,6 +344,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   useEffect(() => {
     setServerOrders([]);
     if (!firebaseUser || !ADMIN_EMAILS.includes(firebaseUser.email?.toLowerCase() || '')) return;
+    // Boss ka kharcha: orders ka listener sirf management portal par chalta hai.
+    // Storefront par signed-in hone se poora orders collection padhna band.
+    const path = window.location.pathname;
+    if (!/\/(staff|admin)(\.html)?$/.test(path)) return;
     return subscribeToOrders(setServerOrders, () => setServerOrders([]));
   }, [firebaseUser?.uid]);
 
