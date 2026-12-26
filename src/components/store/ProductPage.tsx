@@ -56,6 +56,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   // (autoplay nahi), taaki page slow na ho. Manifest se product ka video milta hai.
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const [videoTime, setVideoTime] = useState(0);
+  const [videoDur, setVideoDur] = useState(0);
   React.useEffect(() => {
     let alive = true;
     loadProductVideoManifest()
@@ -309,7 +313,49 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
         <div className="pdp-video-overlay" role="dialog" aria-modal="true" aria-label={'Video: ' + product.name} onClick={() => setVideoOpen(false)}>
           <div className="pdp-video-box" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="pdp-video-close" onClick={() => setVideoOpen(false)} aria-label="Close video">✕</button>
-            <video src={videoUrl} controls autoPlay playsInline preload="none" />
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              autoPlay
+              playsInline
+              preload="metadata"
+              onLoadedMetadata={(e) => setVideoDur(e.currentTarget.duration || 0)}
+              onTimeUpdate={(e) => setVideoTime(e.currentTarget.currentTime)}
+              onPlay={() => setVideoPlaying(true)}
+              onPause={() => setVideoPlaying(false)}
+              onEnded={() => setVideoPlaying(false)}
+            />
+            <div className="pdp-video-bar">
+              <button
+                type="button"
+                className="pdp-video-play"
+                aria-label={videoPlaying ? 'Pause video' : 'Play video'}
+                onClick={() => {
+                  const v = videoRef.current;
+                  if (!v) return;
+                  if (v.paused) { void v.play(); } else { v.pause(); }
+                }}
+              >
+                {videoPlaying ? '❚❚' : '▶'}
+              </button>
+              <input
+                className="pdp-video-seek"
+                type="range"
+                min={0}
+                max={Math.max(1, Math.round(videoDur))}
+                step={1}
+                value={Math.min(Math.round(videoTime), Math.round(videoDur) || 0)}
+                aria-label="Video progress"
+                onChange={(e) => {
+                  const v = videoRef.current;
+                  if (!v) return;
+                  const t = Number(e.target.value);
+                  v.currentTime = t;
+                  setVideoTime(t);
+                }}
+              />
+              <span className="pdp-video-time">{Math.floor(videoTime)}s / {Math.round(videoDur)}s</span>
+            </div>
           </div>
         </div>
       )}
