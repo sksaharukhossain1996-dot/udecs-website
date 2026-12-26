@@ -636,7 +636,7 @@ Order a new batch from the factory promptly.`;
                   WhatsApp Quick Buy Button (Quick Order)
                 </h4>
                 <p className="text-xs text-[#565F52]">
-                  Enables "Order on WhatsApp" 1-click button on product pages and cart, allowing buyers to complete checkout directly in WhatsApp chat.
+                  Adds the "Order on WhatsApp" button on product pages. It opens WhatsApp with the product name, SKU and price pre-filled. The cart has no WhatsApp button yet.
                 </p>
               </div>
               <div className="pt-2 border-t border-[#CBCFB9] flex items-center justify-between text-[11px] text-[#565F52]">
