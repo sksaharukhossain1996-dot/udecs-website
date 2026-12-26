@@ -156,18 +156,20 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
               ))}
               {images.length === 0 && <div className="pdp-thumb pdp-thumb-on" aria-hidden="true" />}
             </div>
-            <div className="pdp-stage">
-              {images.length > 0 ? (
-                <img src={images[imgIndex]} alt={product.name} />
-              ) : (
-                <span className="pdp-stage-empty">No photo uploaded</span>
+            <div className="pdp-stage-col">
+              <div className="pdp-stage">
+                {images.length > 0 ? (
+                  <img src={images[imgIndex]} alt={product.name} />
+                ) : (
+                  <span className="pdp-stage-empty">No photo uploaded</span>
+                )}
+              </div>
+              {videoUrl && (
+                <button type="button" className="pdp-video-btn" onClick={() => setVideoOpen(true)}>
+                  <span aria-hidden="true">▶</span> Watch video
+                </button>
               )}
             </div>
-            {videoUrl && (
-              <button type="button" className="pdp-video-btn" onClick={() => setVideoOpen(true)}>
-                <span aria-hidden="true">▶</span> Watch video
-              </button>
-            )}
           </div>
 
           {/* Head: brand, title, rating, price */}

@@ -124,3 +124,5 @@
 .pdp-video-box video{display:block;width:100%;height:auto;max-height:92vh;background:#000}
 .pdp-video-close{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;cursor:pointer}
 @media (min-width:900px){.pdp-video-box{width:min(380px,40vw)}}
+.pdp-stage-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pdp-stage-col .pdp-video-btn{align-self:flex-start}
