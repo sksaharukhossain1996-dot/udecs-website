@@ -33,6 +33,7 @@ type CallRow = {
   summary?: string;
   transcript?: string;
   transcriptStatus?: string;
+  transcriptError?: string;
   ownerWhatsApp?: string;
   ownerEmail?: string;
   error?: string;
@@ -504,7 +505,14 @@ export function AdminCalls() {
             )}
 
             <h4 style={{ margin: '16px 0 8px', fontSize: 12, letterSpacing: '.5px', textTransform: 'uppercase', color: '#64748b' }}>What was said</h4>
-            {open.summary || open.transcript ? (
+            {String(open.transcriptStatus || '').toLowerCase() === 'failed' ? (
+              <div>
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#991b1b', fontWeight: 600 }}>
+                  Transcription failed for this call.{open.transcriptError ? ' ' + open.transcriptError : ' The reason was not recorded.'}
+                </div>
+                <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 8 }}>The call and its recording are fine. Nothing is filled in to cover the gap.</div>
+              </div>
+            ) : open.summary || open.transcript ? (
               <div>
                 {open.summary ? <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#334155' }}>{open.summary}</div> : null}
                 {open.transcript ? (
