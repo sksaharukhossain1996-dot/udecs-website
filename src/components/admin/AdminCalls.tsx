@@ -30,6 +30,9 @@ type CallRow = {
   source?: string;
   dry?: boolean;
   callerReply?: string;
+  summary?: string;
+  transcript?: string;
+  transcriptStatus?: string;
   ownerWhatsApp?: string;
   ownerEmail?: string;
   error?: string;
@@ -501,12 +504,25 @@ export function AdminCalls() {
             )}
 
             <h4 style={{ margin: '16px 0 8px', fontSize: 12, letterSpacing: '.5px', textTransform: 'uppercase', color: '#64748b' }}>What was said</h4>
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#334155' }}>
-              Transcript is not switched on yet. The call log stores duration, status and the recording link; turning speech into text needs a worker change (about {money(0.05)} per minute with Cloudflare Whisper, roughly 200 free minutes a day).
-            </div>
-            <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 8 }}>
-              Until it is on, listen to the recording before acting on anything a customer said. No summary on this screen is generated, so nothing here is a guess.
-            </div>
+            {open.summary || open.transcript ? (
+              <div>
+                {open.summary ? <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#334155' }}>{open.summary}</div> : null}
+                {open.transcript ? (
+                  <details style={{ marginTop: 8 }}>
+                    <summary style={{ cursor: 'pointer', fontSize: 12.5, color: '#1d4ed8', fontWeight: 700 }}>Full transcript</summary>
+                    <div style={{ marginTop: 6, background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, color: '#334155', whiteSpace: 'pre-wrap' }}>{open.transcript}</div>
+                  </details>
+                ) : null}
+                <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 8 }}>Made from the recording by Whisper in our worker. Check the transcript before acting on it, especially for Bangla.</div>
+              </div>
+            ) : (
+              <div>
+                <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#334155' }}>
+                  No transcript for this call yet. {open.recordingUrl ? 'Listen to the recording, or run transcription once it is switched on.' : 'This call has no recording.'}
+                </div>
+                <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 8 }}>Nothing on this screen is generated or guessed. If there is no text here, the call has not been transcribed.</div>
+              </div>
+            )}
           </div>
         </div>
       )}
