@@ -234,6 +234,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                 <span>Customer Support: udecs.store@gmail.com</span>
               </a>
 
+              <a
+                href="tel:+918065588424"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#CC9A2E]" />
+                <span>Call support: +91 80 6558 8424</span>
+              </a>
+
               <div className="pt-1 text-[11px] text-[#B9BFAE]">
                 Domain: <b className="text-white font-mono">{company.domain}</b>
               </div>

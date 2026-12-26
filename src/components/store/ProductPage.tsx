@@ -1,4 +1,4 @@
-import {ORDER_WHATSAPP_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
+import {ORDER_WHATSAPP_DISPLAY,CALL_SUPPORT_DISPLAY,orderWaLink} from '../../lib/whatsappNumbers';
 import { loadProductVideoManifest, productVideoUrl } from '../../lib/productVideos';
 import { applySeo } from '../../firebase/seoService';
 import React, { useMemo, useState } from 'react';
@@ -290,7 +290,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
                 <li><a href="/shipping-policy.html">Delivery areas and charges</a></li>
                 <li><a href="/return-refund-policy.html">Returns and refund policy</a></li>
                 <li><a href="/payment-policy.html">Accepted payment options</a></li>
-                <li>Questions before ordering: WhatsApp a person on {ORDER_WHATSAPP_DISPLAY}.</li>
+                <li>Questions before ordering: WhatsApp a person on {ORDER_WHATSAPP_DISPLAY} or call {CALL_SUPPORT_DISPLAY}.</li>
               </ul>
             </section>
           </div>
