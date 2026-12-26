@@ -117,10 +117,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       title: t('menuContact'),
       items: [
-        { label: 'Orders WhatsApp +91 86605 80564', href: 'https://wa.me/918660580564', external: true },
-        { label: t('menuWhatsApp'), href: 'https://wa.me/919845485437?text=Hi%20UDECS%2C%20I%20need%20support', external: true },
-        { label: `${t('menuCall')} +91 9845485437`, href: 'tel:+919845485437' },
-        { label: `Call support +91 80 6558 8424`, href: 'tel:+918065588424' },
+        { label: 'Orders WhatsApp: +91 86605 80564', href: 'https://wa.me/918660580564', external: true },
+        { label: 'WhatsApp support: +91 98454 85437', href: 'https://wa.me/919845485437?text=Hi%20UDECS%2C%20I%20need%20support', external: true },
+        { label: 'Call support: +91 80 6558 8424', href: 'tel:+918065588424' },
         { label: t('menuEmail'), href: 'mailto:udecs.store@gmail.com' },
         { label: 'Instagram', href: 'https://www.instagram.com/udecs.store', external: true },
         { label: 'Facebook', href: 'https://www.facebook.com/people/Udecscom/61592413603341/', external: true },

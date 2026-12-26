@@ -201,13 +201,31 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
             </h4>
             <div className="space-y-2 text-xs">
               <a
+                href="https://wa.me/918660580564"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#25D366]" />
+                <span>Orders WhatsApp: +91 86605 80564</span>
+              </a>
+
+              <a
                 href={`https://wa.me/${company.whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#25D366]" />
-                <span>Support WhatsApp: {company.whatsapp}</span>
+                <span>WhatsApp support: {company.whatsapp}</span>
+              </a>
+
+              <a
+                href="tel:+918065588424"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#CC9A2E]" />
+                <span>Call support: +91 80 6558 8424</span>
               </a>
 
               <a
@@ -227,29 +245,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
               </a>
 
               <a
-                href="https://wa.me/918660580564"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-white transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-[#25D366]" />
-                <span>Orders WhatsApp: +91 86605 80564</span>
-              </a>
-
-              <a
                 href="mailto:udecs.store@gmail.com"
                 className="flex items-center gap-1.5 hover:text-white transition-colors break-all"
               >
                 <Mail className="w-3.5 h-3.5 text-[#CC9A2E]" />
                 <span>Customer Support: udecs.store@gmail.com</span>
-              </a>
-
-              <a
-                href="tel:+918065588424"
-                className="flex items-center gap-1.5 hover:text-white transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-[#CC9A2E]" />
-                <span>Call support: +91 80 6558 8424</span>
               </a>
 
               <div className="pt-1 text-[11px] text-[#B9BFAE]">
