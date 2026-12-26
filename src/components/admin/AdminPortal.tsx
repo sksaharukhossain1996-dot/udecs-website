@@ -8,6 +8,7 @@ import "./classic-elite.css";
 const CLASSIC_MENU: { tab: AdminTab; label: string }[] = [
   { tab: 'overview', label: 'Overview' },
   { tab: 'orders', label: 'Orders' },
+  { tab: 'calls', label: 'Calls' },
   { tab: 'product_listing', label: 'Product Listing' },
   { tab: 'inventory', label: 'Inventory' },
   { tab: 'gst', label: 'GST Reports' },
@@ -51,6 +52,7 @@ const AdminOverview = React.lazy(() => import('./AdminOverview').then((m) => ({ 
   AdminQuotation = React.lazy(() => import('../../quotation/AdminQuotation').then((m) => ({ default: (m as any).AdminQuotation }))),
   AdminRfqInbox = React.lazy(() => import('./AdminRfqInbox').then((m) => ({ default: (m as any).AdminRfqInbox }))),
   AdminOrders = React.lazy(() => import('./AdminOrders').then((m) => ({ default: (m as any).AdminOrders }))),
+  AdminCalls = React.lazy(() => import('./AdminCalls').then((m) => ({ default: (m as any).AdminCalls }))),
   AdminProductListings = React.lazy(() => import('./AdminProductListings').then((m) => ({ default: (m as any).AdminProductListings }))),
   StockUpdate = React.lazy(() => import('../../stock-stage/StockUpdate').then((m) => ({ default: (m as any).StockUpdate }))),
   AdminInventory = React.lazy(() => import('./AdminInventory').then((m) => ({ default: (m as any).AdminInventory }))),
@@ -429,6 +431,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
           {currentTab === 'website_control' && <AdminWebsiteControl />}
           {currentTab === 'whatsapp_automation' && <AdminWhatsAppAutomation />}
           {currentTab === 'orders' && <AdminOrders />}
+          {currentTab === 'calls' && <AdminCalls />}
           {currentTab === 'b2b_quotation' && <AdminQuotation onDirtyChange={value=>{dirty.current=value}} seed={quotationSeed} onSeedUsed={()=>setQuotationSeed(null)}/>}
           {currentTab === 'rfq' && <AdminRfqInbox onCreateQuotation={row=>{if(!allowLeave())return;setQuotationSeed(row);setCurrentTab('b2b_quotation')}} />}
           {CUSTOMER_SUPPORT_ENABLED && currentTab === 'customers' && <CustomerPortalTab enabled/>}

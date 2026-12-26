@@ -35,6 +35,7 @@ export type AdminTab =
   | 'website_control'
   | 'whatsapp_automation'
   | 'orders'
+  | 'calls'
   | 'rfq'
   | 'b2b_quotation'
   | 'customers'

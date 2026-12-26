@@ -1,7 +1,7 @@
 import React,{useState}from'react';
 import{saveExport}from'./exportFile';
 import{useStore}from'../context/StoreContext';
-const TITLES:Record<string,string>={erp:'ERP',orders:'Orders & Logistics',hr:'HR & Payroll',notifications:'Notifications',settings:'PayU & Settings',whatsapp_automation:'WhatsApp Hub',gmail:'Gmail Hub'};
+const TITLES:Record<string,string>={erp:'ERP',orders:'Orders & Logistics',calls:'Calls',hr:'HR & Payroll',notifications:'Notifications',settings:'PayU & Settings',whatsapp_automation:'WhatsApp Hub',gmail:'Gmail Hub'};
 async function logo(){const r=await fetch('/UDECS_Logo_Export.png');if(!r.ok)throw Error('Original logo unavailable. Export stopped.');const b=await r.blob();return new Promise<string>((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result));f.onerror=rej;f.readAsDataURL(b)});}
 const clean=(s:string|null|undefined)=>(s||'').replace(/\s+/g,' ').trim();
 const SECRET=/password|salt|secret|token|api.?key/i;
