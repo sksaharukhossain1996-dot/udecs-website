@@ -285,8 +285,13 @@
   async function loadOrders() {
     $('order-rows').innerHTML = '<tr><td colspan="5" class="muted">Loading orders…</td></tr>';
     try {
-      const snap = await getDocs(collection(db, 'orders'));
-      const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let orders = null;
+      try { const oc = JSON.parse(sessionStorage.getItem('udecs_admin_orders') || 'null'); if (oc && Array.isArray(oc.o) && Date.now() - oc.t < 300000) orders = oc.o; } catch (_) {}
+      if (!orders) {
+        const snap = await getDocs(collection(db, 'orders'));
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        try { sessionStorage.setItem('udecs_admin_orders', JSON.stringify({ t: Date.now(), o: orders })); } catch (_) {}
+      }
       const tsOf = o => o.createdAt?.seconds ? o.createdAt.seconds * 1000 : (typeof o.createdAt === 'string' ? (Date.parse(o.createdAt) || 0) : 0);
       orders.sort((a, b) => tsOf(b) - tsOf(a));
       $('orders-note').textContent = '';
