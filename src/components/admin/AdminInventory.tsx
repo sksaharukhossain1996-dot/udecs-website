@@ -40,6 +40,7 @@ export const AdminInventory: React.FC = () => {
   const [editProd, setEditProd] = useState<Product | null>(null);
   const [delProd, setDelProd] = useState<Product | null>(null);
   const [actBusy, setActBusy] = useState(false);
+  const [rowSaved, setRowSaved] = useState<string>('');
   const [actMsg, setActMsg] = useState('');
 
   // Boss 5:43 PM: stock/alert writes server par jaate hain, audit bhi banta hai,
@@ -141,6 +142,7 @@ export const AdminInventory: React.FC = () => {
       setStockView(v => ({ ...v, [p.id]: vv }));
       setDraft(dd => { const n = { ...dd }; delete n[p.id]; return n; });
       setInvMsg('Saved for ' + p.name + ': stock ' + vv.stock + ', price Rs' + vv.price + ', MRP Rs' + vv.originalPrice + ' (confirmed on server).');
+      setRowSaved(p.id); window.setTimeout(() => setRowSaved(cur => (cur === p.id ? '' : cur)), 1800);
     } catch (e: any) { setInvMsg(String(e?.message || e)); }
     finally { setActBusy(false); }
   }
@@ -598,10 +600,10 @@ export const AdminInventory: React.FC = () => {
                           type="button"
                           onClick={() => void saveFields(prod)}
                           disabled={actBusy || prod.stockManaged === false}
-                          className="px-2 py-1 text-[10px] font-bold bg-[#3C6656] text-white rounded hover:bg-[#2f5344] disabled:opacity-40 min-h-[28px]"
+                          className={'px-2 py-1 text-[10px] font-bold text-white rounded disabled:opacity-40 min-h-[28px] ' + (rowSaved === prod.id ? 'bg-[#A87C1F] hover:bg-[#A87C1F]' : 'bg-[#3C6656] hover:bg-[#2f5344]')}
                           title="Save stock, price and MRP for this row"
                         >
-                          Save
+                          {rowSaved === prod.id ? 'Saved' : 'Save'}
                         </button>
                         <RowActions
                           onEdit={() => setEditProd(prod)}
