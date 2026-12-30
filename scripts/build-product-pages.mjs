@@ -15,6 +15,22 @@ const chunks = await Promise.all(Array.from({ length: CHUNK_COUNT }, async (_, i
 }));
 const current = chunks.flat();
 if (!current.length || new Set(current.map(x => x.id)).size !== current.length || current.some(x => !validProductId(x.id) || !x.name || !x.sku)) throw Error('Invalid product route set');
+// Live price/stock for structured data and a server-rendered price line.
+// Fail-soft: if the public catalog is unreachable the pages build exactly as before.
+const priceById = new Map();
+try {
+  const catalogRes = await fetch('https://udecs-orders-api.sksaharukhossain1996.workers.dev/api/public/catalog', { headers: { Origin: 'https://udecs.store' }, signal: AbortSignal.timeout(30000) });
+  if (catalogRes.ok) {
+    const { products = [] } = await catalogRes.json();
+    for (const p of products) {
+      const price = Number(p.price), stock = Number(p.stock ?? 0);
+      if (!p.id || !Number.isFinite(price) || price <= 0) continue;
+      priceById.set(p.id, { price, inStock: stock > 0 && p.supplierInStock !== false });
+    }
+    console.log(`Public catalog prices loaded for ${priceById.size} products`);
+  } else console.warn('Public catalog unavailable', catalogRes.status);
+} catch (err) { console.warn('Public catalog fetch failed:', err.message); }
+
 const template = await readFile('dist/index.html', 'utf8');
 const sitemap = await readFile('public/sitemap.xml', 'utf8');
 const origin = 'https://udecs.store';
@@ -57,20 +73,35 @@ const related = id => {
   const ids = pilotItems.filter(other => other !== id && pilot.get(other).group === pilot.get(id).group).slice(0, 3);
   return `<nav aria-label="Related products" style="${style}"><h2>Related products</h2>${list(ids)}<p><a href="${collection}">Browse Kitchen &amp; Home</a></p></nav>`;
 };
-const fallback = (item, fullName, featured) => featured ?
-  `<main class="product-route-initial" style="${style}"><p><a href="/">UDECS STORE</a> / <a href="${collection}">Kitchen &amp; Home</a></p><h1>${html(featured.name)}</h1><img src="${html(featured.image)}" alt="${html(featured.name)}" style="width:100%;max-width:360px;height:auto"><p>${html(featured.description)}</p><h2>Product details</h2><ul>${featured.specs.map(spec => `<li>${html(spec)}</li>`).join('')}</ul><p>SKU ${html(item.sku)}</p><p>Current price and availability load from the store.</p></main>` :
-  `<main class="product-route-initial"><p><a href="/">UDECS STORE</a> / Catalog</p><h1>${html(fullName)}</h1><p>SKU ${html(item.sku)}</p><p>Current product details load from the store.</p><p><a href="/#products">Browse the catalog</a></p></main>`;
+const fallback = (item, fullName, featured, priceLine = 'Current price and availability load from the store.') => featured ?
+  `<main class="product-route-initial" style="${style}"><p><a href="/">UDECS STORE</a> / <a href="${collection}">Kitchen &amp; Home</a></p><h1>${html(featured.name)}</h1><img src="${html(featured.image)}" alt="${html(featured.name)}" style="width:100%;max-width:360px;height:auto"><p>${html(featured.description)}</p><h2>Product details</h2><ul>${featured.specs.map(spec => `<li>${html(spec)}</li>`).join('')}</ul><p>SKU ${html(item.sku)}</p><p>${priceLine}</p></main>` :
+  `<main class="product-route-initial"><p><a href="/">UDECS STORE</a> / Catalog</p><h1>${html(fullName)}</h1><p>SKU ${html(item.sku)}</p><p>${priceLine}</p><p><a href="/#products">Browse the catalog</a></p></main>`;
 const beforeBody = (page, content) => {
   if (!page.includes('</body>')) throw Error('Page template missing closing body');
   return page.replace('</body>', () => `${content}\n</body>`);
 };
 const rows = [];
+const buildDay = new Date().toISOString().slice(0, 10);
 for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
   const path = productPath(item.id), url = origin + path;
   const name = item.supplier === 'rajkot' ? item.name.replace(/ali\s*rajkot|rajkot/gi, 'UDECS') : item.name;
   const featured = pilot.get(item.id);
   const title = `${featured?.name || name} | UDECS STORE`;
   const description = featured?.description || `View ${name} at UDECS STORE. Check current product details and availability.`;
+  const live = priceById.get(item.id);
+  const priceLine = live ? `Price ₹${live.price} (GST included). ${live.inStock ? 'In stock, ships from our warehouse.' : 'Currently out of stock.'}` : 'Current price and availability load from the store.';
+  const ld = live ? {
+    '@context': 'https://schema.org', '@type': 'Product',
+    name: featured?.name || name, sku: item.sku || item.id, url,
+    ...(featured?.image ? { image: [featured.image] } : {}),
+    brand: { '@type': 'Brand', name: 'UDECS STORE' },
+    offers: {
+      '@type': 'Offer', url, price: String(live.price), priceCurrency: 'INR',
+      itemCondition: 'https://schema.org/NewCondition',
+      availability: live.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: { '@type': 'Organization', name: 'UDECS STORE' }
+    }
+  } : null;
   const tags = new Map([
     ['title', [/\s*<title>[^<]*<\/title>/, `\n    <title>${html(title)}</title>`]],
     ['canonical', [/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`]],
@@ -78,7 +109,8 @@ for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
     ['og:title', [/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${html(title)}">`]],
     ['og:description', [/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${html(description)}">`]],
     ['og:url', [/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`]],
-    ['root', [/<div id="root"><\/div>/, `<div id="root">${fallback(item,name,featured)}</div>`]],
+    ['root', [/<div id="root"><\/div>/, `<div id="root">${fallback(item,name,featured,priceLine)}</div>`]],
+    ['jsonld', [/<\/head>/, ld ? `\n    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>\n  </head>` : '</head>']],
   ]);
   let page = template;
   for (const [key, [regex, replacement]] of tags) {
@@ -89,7 +121,7 @@ for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
   const dir = `dist${path}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}index.html`, page);
-  rows.push(`  <url><loc>${url}</loc></url>`);
+  rows.push(`  <url><loc>${url}</loc><lastmod>${buildDay}</lastmod></url>`);
 }
 if (pilotItems.length) {
   const group = name => `<ul class="collection-grid">${pilotItems.filter(id => pilot.get(id).group === name).map(id => {
