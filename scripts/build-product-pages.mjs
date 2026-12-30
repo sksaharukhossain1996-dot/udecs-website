@@ -31,6 +31,36 @@ try {
   } else console.warn('Public catalog unavailable', catalogRes.status);
 } catch (err) { console.warn('Public catalog fetch failed:', err.message); }
 
+// Authoritative prices/stock from the product docs themselves (batchGet, 100 per call).
+// The public catalog covers only part of the route set, so this fills the rest.
+try {
+  const dbPath = `projects/${cfg.projectId}/databases/${cfg.dbId || cfg.firestoreDatabaseId || '(default)'}`;
+  const ids = current.map(x => x.id);
+  for (let i = 0; i < ids.length; i += 100) {
+    const slice = ids.slice(i, i + 100);
+    const res = await fetch(`${base.replace(/\/documents$/, '')}:batchGet?key=${encodeURIComponent(cfg.apiKey)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ documents: slice.map(id => `${dbPath}/documents/products/${id}`) }),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!res.ok) { console.warn('batchGet failed', res.status); break; }
+    const rows = await res.json();
+    for (const row of rows) {
+      const f = row?.found?.fields;
+      if (!f) continue;
+      const id = (row.found.name || '').split('/').pop();
+      if (priceById.has(id)) continue;
+      const num = v => v?.integerValue ?? v?.doubleValue ?? (v?.stringValue != null ? Number(v.stringValue) : undefined);
+      const price = num(f.price), stock = num(f.stock);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      const hidden = f.hidden?.booleanValue === true, gv = f.gatewayVerification?.booleanValue === true, gstExtra = f.gstExtra?.booleanValue === true;
+      if (hidden || gv || gstExtra) continue;
+      priceById.set(id, { price, inStock: Number.isFinite(stock) ? stock > 0 : true });
+    }
+  }
+  console.log(`Prices after Firestore batchGet: ${priceById.size}`);
+} catch (err) { console.warn('Firestore price batch failed:', err.message); }
+
 const template = await readFile('dist/index.html', 'utf8');
 const sitemap = await readFile('public/sitemap.xml', 'utf8');
 const origin = 'https://udecs.store';
