@@ -181,21 +181,21 @@
 
   // ---------- Products (public read) ----------
   // Read-saving: the product list is read only for a signed-in admin, and a copy is kept
-  // for 10 minutes in this tab, so refreshes and sign-in changes do not re-read ~1,100 products.
+  // for 12 hours on this device (localStorage), so opening the page again does not re-read ~1,500 products.
   let productsLoading = false;
   async function loadProducts(force) {
     if (!isAdmin || productsLoading) return;
     productsLoading = true;
     try {
       let cached = null;
-      try { cached = JSON.parse(sessionStorage.getItem('udecs_admin_products') || 'null'); } catch (_) {}
-      if (!force && cached && Date.now() - cached.t < 600000 && Array.isArray(cached.p)) {
+      try { cached = JSON.parse(localStorage.getItem('udecs_admin_products') || 'null'); } catch (_) {}
+      if (!force && cached && Date.now() - cached.t < 43200000 && Array.isArray(cached.p)) {
         products = cached.p;
       } else {
         const snap = await getDocs(collection(db, 'products'));
         products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         products.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        try { sessionStorage.setItem('udecs_admin_products', JSON.stringify({ t: Date.now(), p: products })); } catch (_) {}
+        try { localStorage.setItem('udecs_admin_products', JSON.stringify({ t: Date.now(), p: products })); } catch (_) {}
       }
     } catch (e) {
       productsLoading = false;
@@ -286,11 +286,11 @@
     $('order-rows').innerHTML = '<tr><td colspan="5" class="muted">Loading orders…</td></tr>';
     try {
       let orders = null;
-      try { const oc = JSON.parse(sessionStorage.getItem('udecs_admin_orders') || 'null'); if (oc && Array.isArray(oc.o) && Date.now() - oc.t < 300000) orders = oc.o; } catch (_) {}
+      try { const oc = JSON.parse(localStorage.getItem('udecs_admin_orders') || 'null'); if (oc && Array.isArray(oc.o) && Date.now() - oc.t < 1800000) orders = oc.o; } catch (_) {}
       if (!orders) {
         const snap = await getDocs(collection(db, 'orders'));
         orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        try { sessionStorage.setItem('udecs_admin_orders', JSON.stringify({ t: Date.now(), o: orders })); } catch (_) {}
+        try { localStorage.setItem('udecs_admin_orders', JSON.stringify({ t: Date.now(), o: orders })); } catch (_) {}
       }
       const tsOf = o => o.createdAt?.seconds ? o.createdAt.seconds * 1000 : (typeof o.createdAt === 'string' ? (Date.parse(o.createdAt) || 0) : 0);
       orders.sort((a, b) => tsOf(b) - tsOf(a));
