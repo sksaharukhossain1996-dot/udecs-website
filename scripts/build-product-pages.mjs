@@ -45,10 +45,11 @@ try {
     });
     if (!res.ok) { console.warn('batchGet failed', res.status); break; }
     const rows = await res.json();
+    let added = 0;
     for (const row of rows) {
       const f = row?.found?.fields;
       if (!f) continue;
-      const id = (row.found.name || '').split('/').pop();
+      const id = (row.found?.name || '').split('/').pop();
       if (priceById.has(id)) continue;
       const num = v => v?.integerValue ?? v?.doubleValue ?? (v?.stringValue != null ? Number(v.stringValue) : undefined);
       const price = num(f.price), stock = num(f.stock);
@@ -56,6 +57,7 @@ try {
       const hidden = f.hidden?.booleanValue === true, gv = f.gatewayVerification?.booleanValue === true, gstExtra = f.gstExtra?.booleanValue === true;
       if (hidden || gv || gstExtra) continue;
       priceById.set(id, { price, inStock: Number.isFinite(stock) ? stock > 0 : true });
+      added++;
     }
   }
   console.log(`Prices after Firestore batchGet: ${priceById.size}`);
