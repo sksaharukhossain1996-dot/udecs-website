@@ -153,7 +153,9 @@ for (const item of current.sort((a,b) => a.id.localeCompare(b.id,'en'))) {
   const dir = `dist${path}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}index.html`, page);
-  rows.push(`  <url><loc>${url}</loc><lastmod>${buildDay}</lastmod></url>`);
+  // Only advertise pages that can show a real price. A page without a price is a thin
+  // page and pulls the whole site down; the page itself stays live for direct visits.
+  if (live) rows.push(`  <url><loc>${url}</loc><lastmod>${buildDay}</lastmod></url>`);
 }
 if (pilotItems.length) {
   const group = name => `<ul class="collection-grid">${pilotItems.filter(id => pilot.get(id).group === name).map(id => {
@@ -172,4 +174,4 @@ if (pilotItems.length) {
 }
 await writeFile('dist/product-routes.json', JSON.stringify(current.map(x=>x.id)));
 await writeFile('dist/sitemap.xml', sitemap.replace('</urlset>', `${rows.join('\n')}\n</urlset>`));
-console.log(`Generated ${current.length} static product pages and ${rows.length} additional sitemap entries; ${pilotItems.length} SEO pilot pages.`);
+console.log(`Generated ${current.length} static product pages; ${rows.length} of them priced and listed in the sitemap; ${pilotItems.length} SEO pilot pages.`);
