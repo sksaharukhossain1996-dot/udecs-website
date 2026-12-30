@@ -38,7 +38,7 @@ try {
   const ids = current.map(x => x.id);
   for (let i = 0; i < ids.length; i += 100) {
     const slice = ids.slice(i, i + 100);
-    const res = await fetch(`${base.replace(/\/documents$/, '')}:batchGet?key=${encodeURIComponent(cfg.apiKey)}`, {
+    const res = await fetch(`${base}:batchGet?key=${encodeURIComponent(cfg.apiKey)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ documents: slice.map(id => `${dbPath}/documents/products/${id}`) }),
       signal: AbortSignal.timeout(20000)
