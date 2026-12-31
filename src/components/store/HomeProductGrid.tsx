@@ -11,6 +11,21 @@ interface HomeProductGridProps {
   onBuy: (product: Product) => void;
 }
 
+// Photo missing or dead link: show the neutral product icon instead of a broken-image frame.
+function SafeThumb({ src, icon }: { src?: string; icon?: string }) {
+  const [bad, setBad] = React.useState(false);
+  if (!src || bad) return <ProductIcon name={icon} className="h-6 w-6" />;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      className="h-full w-full object-contain p-1"
+      onError={() => setBad(true)}
+    />
+  );
+}
+
 const SUPPORT_WA = 'https://wa.me/919845485437';
 const SHOWN = 12;
 const FETCH = 16;
@@ -97,11 +112,7 @@ export const HomeProductGrid: React.FC<HomeProductGridProps> = ({ onOpenProduct,
       className={`${size} flex shrink-0 items-center justify-center overflow-hidden rounded-lg`}
       style={{ background: '#f4f6fa', border: `1px solid ${LINE}` }}
     >
-      {p.imageUrl ? (
-        <img src={p.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
-      ) : (
-        <ProductIcon name={p.imageIcon} className="h-6 w-6" />
-      )}
+      <SafeThumb src={p.imageUrl} icon={(p as any).imageIcon} />
     </div>
   );
 

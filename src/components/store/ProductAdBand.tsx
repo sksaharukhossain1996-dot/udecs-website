@@ -1,5 +1,6 @@
 import React, { useMemo, useRef } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { SafeProductImage } from '../common/SafeProductImage';
 import { productPath } from '../../lib/productSeo.mjs';
 import { usePagedCatalog } from './catalogPaging';
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
@@ -63,11 +64,7 @@ export const ProductAdBand: React.FC = () => {
               <a className="adx-card" role="listitem" key={p.id} href={productPath(p.id)}>
                 <span className="adx-tag">Ad</span>
                 <span className="adx-photo">
-                  {p.imageUrl ? (
-                    <img src={p.imageUrl} alt={p.name} loading="lazy" decoding="async" />
-                  ) : (
-                    <span className="adx-noimg">UDECS</span>
-                  )}
+                  <SafeProductImage src={p.imageUrl} alt={p.name} fallback="Photo coming soon" />
                 </span>
                 <span className="adx-name">{p.name}</span>
                 <span className="adx-foot">

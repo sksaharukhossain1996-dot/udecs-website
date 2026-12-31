@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { SafeProductImage } from '../common/SafeProductImage';
 import { productPath } from '../../lib/productSeo.mjs';
 import { usePagedCatalog } from './catalogPaging';
 import { ArrowRight, Search, ShoppingBag, Store } from 'lucide-react';
@@ -114,11 +115,7 @@ export const ShopNowPage: React.FC = () => {
             {items.map((p) => (
               <a className="sn-card" key={p.id} href={productPath(p.id)}>
                 <span className="sn-photo">
-                  {p.imageUrl ? (
-                    <img src={p.imageUrl} alt={p.name} loading="lazy" decoding="async" />
-                  ) : (
-                    <span className="sn-noimg">UDECS</span>
-                  )}
+                  <SafeProductImage src={p.imageUrl} alt={p.name} fallback="Photo coming soon" />
                 </span>
                 <span className="sn-sku">{p.sku}</span>
                 <span className="sn-name">{p.name}</span>
