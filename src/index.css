@@ -194,8 +194,8 @@ body > nav[aria-label="Shop by category"] a:hover{ text-decoration: underline; }
    Keep one launcher (MYSA) bottom-right - WhatsApp support is inside the MYSA panel -
    and give the page room at the end so nothing is permanently covered. */
 @media (max-width: 500px){
-  .mysa-root .wa-support{ display: none !important; }
-  .mysa-root .launcher{
+  html body .mysa-root .wa-support{ display: none !important; }
+  html body .mysa-root .launcher.launcher{
     left: auto !important;
     right: 12px !important;
     bottom: 16px !important;
@@ -206,7 +206,7 @@ body > nav[aria-label="Shop by category"] a:hover{ text-decoration: underline; }
     padding: 0 !important;
     border-radius: 50% !important;
   }
-  .mysa-root .panel{
+  html body .mysa-root .panel.panel{
     left: 8px !important;
     right: 8px !important;
     width: auto !important;
