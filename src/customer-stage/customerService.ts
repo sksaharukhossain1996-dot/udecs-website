@@ -44,7 +44,14 @@ export async function saveCustomerContact(name:string,phone:string,gender:string
  return contact;
 }
 
-export async function getCustomerContact(uid:string):Promise<CustomerContact|null>{
+export type CustomerProfileDraft={name:string;phone:string;email:string;gender:string;address:string;extra?:CustomerExtra;warning:string};
+
+// Reads the saved record without judging where it was written. Records arrive from the
+// customer portal, the admin panel and the order service, so provenance is not a reason to
+// reject one; only the identity that owns the record is checked. Anything unusable in the
+// saved values is returned as a warning naming the field, so the form stays editable and the
+// customer can correct it and save instead of being locked out.
+export async function readCustomerProfile(uid:string):Promise<CustomerProfileDraft|null>{
  const user=auth.currentUser;
  const isEmailUser=!!(user?.emailVerified&&user.email);
  const isPhoneUser=!!(!isEmailUser&&user?.phoneNumber);
@@ -52,12 +59,28 @@ export async function getCustomerContact(uid:string):Promise<CustomerContact|nul
  const snapshot=await getDocFromServer(doc(db,'customers',uid));
  if(auth.currentUser?.uid!==uid)throw new Error('Account changed. Sign in again before continuing.');
  if(!snapshot.exists())return null;
- const data=snapshot.data();
- if(data.source!=='mysa'||data.noticeVersion!=='customer-profile-v2')throw new Error('Saved customer details could not be verified. Please review your details.');
- if(isEmailUser){
-  if(data.email!==user.email||data.phoneVerified!==false)throw new Error('Saved customer details could not be verified. Please review your details.');
-  return {...validateCustomerContact(data.name,data.phone,data.email,data.gender,data.address),extra:readExtra(data)};
- }
- if(data.email!==''||data.phone!==user.phoneNumber||data.phoneVerified!==true)throw new Error('Saved customer details could not be verified. Please review your details.');
- return {...validateCustomerPhoneContact(data.name,data.phone,data.gender,data.address),extra:readExtra(data)};
+ const data:any=snapshot.data()||{};
+ if(data.deleted===true)throw new Error('These saved details are archived. Contact UDECS support to restore them.');
+ const savedEmail=String(data.email??'').trim(),savedPhone=String(data.phone??'').trim();
+ const email=isEmailUser?user.email!:'';
+ const phone=isPhoneUser?user.phoneNumber!:(savedPhone||'');
+ const name=String(data.name??'').trim();
+ const gender=String(data.gender??'prefer_not_to_say');
+ const address=String(data.address??'').trim();
+ let warning='';
+ if(isEmailUser&&savedEmail&&savedEmail.toLowerCase()!==email.toLowerCase())
+  warning='The saved email '+savedEmail+' is not the email you signed in with ('+email+'). We kept the signed-in email; press Save to update the record.';
+ if(name.length<2)warning=warning||'Your saved name is missing. Enter your name and save.';
+ else if(!/^\+?[0-9]{7,15}$/.test(phone))warning=warning||'Your saved phone number is missing or not valid. Enter a phone number with country code and save.';
+ else if(address.length<5)warning=warning||'Your saved address is incomplete. Enter your full address and save.';
+ return {name,phone,email,gender,address,extra:readExtra(data),warning};
+}
+
+export async function getCustomerContact(uid:string):Promise<CustomerContact|null>{
+ const draft=await readCustomerProfile(uid);
+ if(!draft)return null;
+ const user=auth.currentUser!;
+ if(user.emailVerified&&user.email)
+  return {...validateCustomerContact(draft.name,draft.phone,draft.email,draft.gender,draft.address),extra:draft.extra};
+ return {...validateCustomerPhoneContact(draft.name,draft.phone,draft.gender,draft.address),extra:draft.extra};
 }

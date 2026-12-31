@@ -25,7 +25,7 @@ export function CustomerDashboard({uid,onEdit,children}:{uid:string;onEdit:()=>v
  const [photo,setPhoto]=useState<string>(()=>{try{return localStorage.getItem(avatarKey(uid))||''}catch{return ''}});
  const onPhoto=async(e:React.ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;setErr('');try{const d=await resizeAvatar(f);localStorage.setItem(avatarKey(uid),d);setPhoto(d);}catch(er){setErr(er instanceof Error?er.message:'Photo could not be saved.');}};
  const removePhoto=()=>{try{localStorage.removeItem(avatarKey(uid))}catch{}setPhoto('');};
- useEffect(()=>{let alive=true;getCustomerContact(uid).then(v=>{if(alive)setC(v)}).catch(()=>{if(alive)setErr('Your saved details could not be loaded. Please refresh.')});return()=>{alive=false}},[uid]);
+ useEffect(()=>{let alive=true;getCustomerContact(uid).then(v=>{if(alive)setC(v)}).catch(e=>{if(alive)setErr(e instanceof Error?e.message:'Your saved details could not be loaded. Please refresh.')});return()=>{alive=false}},[uid]);
  const user=customerAuth.currentUser;
  const method=user?.providerData.some(p=>p.providerId==='google.com')?'Google':user?.providerData.some(p=>p.providerId==='password')?'Email and password':user?.phoneNumber?'Mobile OTP':'Email link';
  const list=c?parseAddresses(c.address):[];const legacy=c?legacyAddress(c.address):'';

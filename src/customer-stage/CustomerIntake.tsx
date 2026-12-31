@@ -6,7 +6,7 @@ import{INDIAN_STATES}from'./indianStates';
 import{EXTRA_LIVE,LANGUAGES,PAY_OPTIONS,emptyExtra,type CustomerExtra}from'./customerExtra';
 import './customer-stage.css';
 import {customerAuth,customerSignIn,customerSignOut,customerStartPhoneSignIn,customerConfirmPhoneCode,customerWhatsAppOtpStart,customerWhatsAppOtpVerify,customerEmailOtpStart,customerEmailOtpVerify,watchCustomerIdentity,customerResendVerification,customerRefreshUser} from './customerIdentity';
-import {getCustomerContact,saveCustomerContact} from './customerService';
+import {readCustomerProfile,saveCustomerContact} from './customerService';
 interface Props {googleFirst?:boolean;enabled?:boolean;reviewExisting?:boolean;onSaved:()=>void}
 export function CustomerIntake({enabled=false,googleFirst=false,reviewExisting=false,onSaved}:Props){
  const [profileChecked,setProfileChecked]=useState(false);
@@ -26,8 +26,8 @@ export function CustomerIntake({enabled=false,googleFirst=false,reviewExisting=f
    const request=++current;setProfileChecked(false);setPendingVerify(user&&!user.emailVerified&&!user.phoneNumber?(user.email||''):'');setEmail(user?.emailVerified?(user.email||''):'');setAuthPhone(user?.phoneNumber||'');setName('');setPhone('');setGender('prefer_not_to_say');setAddress('');resetAddrs();setConsent(false);setError('');setOtpSent(false);setOtpCode('');
    if(!user?.emailVerified&&!user?.phoneNumber){setBusy(false);return;}
    setBusy(true);
-   try{const saved=await getCustomerContact(user.uid);if(!alive||request!==current)return;setProfileChecked(true);if(saved){if(reviewExisting){setName(saved.name);setPhone(saved.phone);setGender(saved.gender);if(saved.extra)setExtra(saved.extra);setAddress(saved.address);loadAddrs(saved.address);}else onSaved();}else if(user.displayName)setName(user.displayName);}
-   catch(err){if(alive&&request===current)setError(err instanceof Error?err.message:'Saved registration could not be checked.');}
+   try{const saved=await readCustomerProfile(user.uid);if(!alive||request!==current)return;setProfileChecked(true);if(saved){setName(saved.name);setPhone(saved.phone);setGender(saved.gender);if(saved.extra)setExtra(saved.extra);setAddress(saved.address);loadAddrs(saved.address);if(saved.warning)setError(saved.warning);else if(!reviewExisting)onSaved();}else if(user.displayName)setName(user.displayName);}
+   catch(err){if(alive&&request===current){setProfileChecked(true);setError(err instanceof Error?err.message:'Saved registration could not be checked. Enter your details below and save.');}}
    finally{if(alive&&request===current)setBusy(false);}
   });
   return()=>{alive=false;current++;unsubscribe();};
