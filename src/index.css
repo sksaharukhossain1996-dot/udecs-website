@@ -189,3 +189,30 @@ body > nav[aria-label="Shop by category"] a{
   text-decoration: none;
 }
 body > nav[aria-label="Shop by category"] a:hover{ text-decoration: underline; }
+
+/* Mobile: two floating widgets sat on top of product cards and table text.
+   Keep one launcher (MYSA) bottom-right - WhatsApp support is inside the MYSA panel -
+   and give the page room at the end so nothing is permanently covered. */
+@media (max-width: 500px){
+  .mysa-root .wa-support{ display: none !important; }
+  .mysa-root .launcher{
+    left: auto !important;
+    right: 12px !important;
+    bottom: 16px !important;
+    top: auto !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  .mysa-root .panel{
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    bottom: 76px !important;
+    top: auto !important;
+    max-height: calc(100dvh - 100px) !important;
+  }
+  body{ padding-bottom: 84px; }
+}
