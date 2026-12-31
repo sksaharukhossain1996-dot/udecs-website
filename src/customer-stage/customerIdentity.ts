@@ -1,5 +1,5 @@
 import {getApps,initializeApp} from 'firebase/app';
-import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail,updatePassword} from 'firebase/auth';
+import {getAuth,setPersistence,browserSessionPersistence,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut,isSignInWithEmailLink,signInWithEmailLink,RecaptchaVerifier,signInWithPhoneNumber,type ConfirmationResult,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithCustomToken,sendEmailVerification,sendPasswordResetEmail,updatePassword} from 'firebase/auth';
 import {initializeFirestore} from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 // Named client isolates customer sign-in from the existing staff listener/provider.
@@ -25,9 +25,20 @@ async function claimWelcome(user:import('firebase/auth').User){
 export const watchCustomerIdentity=(callback:Parameters<typeof onAuthStateChanged>[1])=>onAuthStateChanged(customerAuth,async(u)=>{if(u){try{await u.reload();if(u.emailVerified)await u.getIdToken(true);}catch{}void claimWelcome(u);}(callback as (u:import('firebase/auth').User|null)=>void)(customerAuth.currentUser);});
 
 export const isCustomerEmailLink=()=>isSignInWithEmailLink(customerAuth,window.location.href);
+// The link mail is minted and sent by the order service (our own HTML through Resend),
+// not by Firebase's default template. The Firebase link itself is still the credential,
+// so signInWithEmailLink below verifies it exactly as before.
 export async function sendCustomerEmailLink(email:string){
  const value=email.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))throw Error('Enter your email address.');
- await sendSignInLinkToEmail(customerAuth,value,{url:window.location.origin+'/?customer-portal=1',handleCodeInApp:true});
+ let payload:any={};
+ try{
+  const r=await fetch(ORDER_ORIGIN+'/api/auth/signin-mail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:value})});
+  payload=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(String(payload?.error||'Sign-in link could not be sent. Use the email code instead.'));
+ }catch(e:any){
+  if(e?.message&&/sign-in|email|link/i.test(e.message))throw e;
+  throw Error('Sign-in link could not be sent. Check your connection, or use the email code instead.');
+ }
  sessionStorage.setItem('udecs-email-link-address',value);
 }
 export async function completeCustomerEmailLink(email:string){
