@@ -20,6 +20,7 @@ function SafeThumb({ src, icon }: { src?: string; icon?: string }) {
       src={src}
       alt=""
       loading="lazy"
+      crossOrigin="anonymous"
       className="h-full w-full object-contain p-1"
       onError={() => setBad(true)}
     />

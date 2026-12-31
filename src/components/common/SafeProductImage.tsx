@@ -39,5 +39,13 @@ export function SafeProductImage({
       </span>
     );
   }
-  return <img src={src} alt={alt || ''} loading="lazy" decoding="async" className={className} onError={() => setBad(true)} />;
+  return <img
+      src={src}
+      alt={alt || ''}
+      loading="lazy"
+      decoding="async"
+      crossOrigin="anonymous"
+      className={className}
+      onError={() => setBad(true)}
+    />;
 }
