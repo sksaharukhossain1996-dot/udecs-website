@@ -195,7 +195,7 @@ body > nav[aria-label="Shop by category"] a:hover{ text-decoration: underline; }
    and give the page room at the end so nothing is permanently covered. */
 @media (max-width: 500px){
   html body .mysa-root .wa-support{ display: none !important; }
-  html body .mysa-root .launcher.launcher{
+  html body .mysa-root button.launcher.launcher[aria-expanded]{
     left: auto !important;
     right: 12px !important;
     bottom: 16px !important;
