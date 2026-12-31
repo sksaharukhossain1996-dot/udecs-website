@@ -30,7 +30,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { generateWhatsAppLink, buildOrderPlacedMessage } from '../../services/whatsappService';
-import { isAppCheckout } from '../../lib/serviceability';
+import { checkDeliveryAddress, isAppCheckout } from '../../lib/serviceability';
 
 // ---- Delivery rate card: iThink Logistics (Xpressbees Surface) from origin 721152 (Panskura, WB)
 // Card captured from the owner's iThink panel on 28 Sep 2026; +7.5% fuel surcharge; COD extra.
@@ -216,6 +216,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     if (!formData.name || !formData.email || !formData.phone || !formData.address) {
       alert('Please fill in all mandatory billing and shipping fields.');
       return;
+    }
+    if (isAppCheckout(window.location.pathname)) {
+      const check = checkDeliveryAddress({ name: formData.name, phone: formData.phone, address: formData.address, city: formData.city, state: formData.state, pincode: formData.pincode });
+      if (!check.ok) { setLoginError(check.message); return; }
     }
 
     if (quoteShipping) {
