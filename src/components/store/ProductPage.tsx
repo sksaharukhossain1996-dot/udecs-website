@@ -43,7 +43,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   const available = wholesaleAvailability(product);
   // Boss 13:18: a product with no stock must not be orderable. Supplier-managed
   // rows (stockManaged === false) keep their own availability rule.
-  const inStock = (Number(product.stock) || 0) > 0 || (product as any).stockManaged === false;
+  // Availability must be one rule for the label and the buttons. Unknown stock is not
+  // "out of stock": these rows are supplier-shipped, so they read as availability on order.
+  const heldStock = Number(product.stock) || 0;
+  const stockManagedFlag = product.stockManaged === true;
+  const supplierOut = product.supplierInStock === false;
+  const inStock = supplierOut ? false : stockManagedFlag ? heldStock > 0 : heldStock > 0 || product.supplierInStock === true;
   const qtyCap = maxOrderQty(product);
   const capped = Number.isFinite(qtyCap);
   const showActions = available && inStock && (!listingRoute || product.shippingMode !== 'quote');
@@ -80,7 +85,6 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   const mrp = Number((product as any).originalPrice) || 0;
   const wholesale = Number(product.wholesalePrice) || 0;
   const gst = Number(product.gstRate) || 0;
-  const stock = Number(product.stock) || 0;
   const weight = Number((product as any).weightKg) || 0;
   // There is no review system wired to the catalogue yet, so the seeded rating
   // values must never reach a customer. Only show the line when the caller can
@@ -115,13 +119,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
   // Product page SEO comes from the dashboard template when the owner has saved one.
   React.useEffect(() => { void applySeo(window.location.pathname, { name: product.name, price: product.price }); }, [product.id, product.name, product.price]);
 
-  const stockLine = product.stockManaged
-    ? stock > 0
-      ? 'In stock · ' + stock + ' available'
-      : 'Out of stock'
-    : product.supplierInStock
-      ? 'Supplier in stock · availability confirmed on order'
-      : 'Out of stock';
+  const stockLine = !inStock
+    ? 'Out of stock'
+    : stockManagedFlag
+      ? 'In stock · ' + heldStock + ' available'
+      : 'Availability confirmed on order';
 
   const add = (buyNow: boolean) => {
     if (!showActions) return;
@@ -215,7 +217,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({ product: productProp, 
           {/* Buy box */}
           <aside className="pdp-buy" aria-label="Buy this product">
             <div className="pdp-buy-price">{displayPrice(price)}</div>
-            <p className="pdp-buy-stock">{listingRoute ? (product.stockManaged === false ? (product.supplierInStock === false ? 'Out of stock' : 'Availability confirmed on order') : (available ? 'In stock' : 'Out of stock')) : stockLine}</p>
+            <p className="pdp-buy-stock">{listingRoute ? (!inStock ? 'Out of stock' : stockManagedFlag ? 'In stock' : 'Availability confirmed on order') : stockLine}</p>
             <p className="pdp-buy-deliv">{product.shippingMode === 'quote' ? 'Delivery cost is confirmed before ordering.' : 'Delivery options and charges depend on your PIN.'}</p>
 
             <div className="pdp-qty">
