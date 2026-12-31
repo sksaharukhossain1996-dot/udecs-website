@@ -45,7 +45,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTracking, onOpenAdmin }) =
                   alt="UDECS™ logo"
                   width={997}
                   height={958}
-                  className="block h-auto w-[148px] sm:w-[168px] max-w-full object-contain"
+                  className="block h-12 sm:h-14 w-auto max-w-[168px] object-contain"
                   loading="eager"
                   decoding="async"
                 />

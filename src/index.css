@@ -169,3 +169,23 @@
 /* Boss 13:09: order journeys get a green WhatsApp order button (order line only). */
 .pdp-wa-order{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:12px 16px;border-radius:10px;background:#25D366;color:#08351b;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 1px 0 rgba(0,0,0,.15)}
 .pdp-wa-order:hover{background:#1ebe5b}
+
+/* The storefront app appends a crawl-only "Shop by category" nav after the app root.
+   Left unstyled it showed as an orphan white strip under the dark footer. Style it as
+   part of the footer instead of hiding the links. */
+body > nav[aria-label="Shop by category"]{
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 18px 16px 26px !important;
+  background: #0F1913;
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: .01em;
+}
+body > nav[aria-label="Shop by category"] a{
+  color: #CC9A2E;
+  font-weight: 600;
+  text-decoration: none;
+}
+body > nav[aria-label="Shop by category"] a:hover{ text-decoration: underline; }
