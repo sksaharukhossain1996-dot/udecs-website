@@ -244,10 +244,12 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
                     {/* GST & Wholesale info */}
                     <div className="text-[9px] text-[#565F52] mb-2 flex flex-wrap items-center justify-between gap-1">
-                      <span>{(product as any).gatewayVerification?'Owner verification only - no delivery':`HSN: ${product.hsn}`}</span>
-                      <span className="text-[10px] bg-[#E4E8D9] px-1.5 py-0.5 rounded text-[#182620]">
-                        {(product as any).gatewayVerification?'No tax invoice':`GST ${product.gstRate}%`}
-                      </span>
+                      <span>{(product as any).gatewayVerification?'Owner verification only - no delivery':(product.hsn?`HSN: ${product.hsn}`:'')}</span>
+                      {((product as any).gatewayVerification||Number(product.gstRate)>0)&&(
+                        <span className="text-[10px] bg-[#E4E8D9] px-1.5 py-0.5 rounded text-[#182620]">
+                          {(product as any).gatewayVerification?'No tax invoice':`GST ${product.gstRate}%`}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -270,7 +272,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                           {Math.round((1 - product.price / product.originalPrice) * 100)}% OFF
                         </span>
                       )}
-                      {!(product as any).gatewayVerification&&product.wholesalePrice && (product.supplier==='rajkot'||product.minWholesaleQty>1) && (
+                      {!(product as any).gatewayVerification&&Number(product.wholesalePrice)>0 && (product.supplier==='rajkot'||product.minWholesaleQty>1) && (
                         <div className="text-[10px] text-[#A87C1F] font-medium leading-none mt-1">
                           {language === 'bn' ? 'পাইকারি:' : 'Wholesale:'} {product.supplier === 'rajkot' ? new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',minimumFractionDigits:2}).format(product.wholesalePrice) : formatPrice(product.wholesalePrice)} ({product.supplier === 'rajkot' ? `Min ${wholesaleMinimumQty(product)} pcs / product` : product.minimumOrderQty ? `Min ${product.minimumOrderQty} pcs` : `${product.minWholesaleQty}+`})
                         </div>
