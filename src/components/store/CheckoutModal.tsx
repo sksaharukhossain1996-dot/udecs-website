@@ -497,12 +497,13 @@ Verification required
 
                   <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
                     {checkoutItems.map((item, idx) => {
+                      const wp = Number(item.product.wholesalePrice);
                       const isWs =
-                        item.isWholesale ||
-                        item.quantity >= item.product.minWholesaleQty;
-                      const price = isWs
-                        ? item.product.wholesalePrice
-                        : item.product.price;
+                        wp > 0 &&
+                        (item.isWholesale === true ||
+                          (Number(item.product.minWholesaleQty) > 1 &&
+                            item.quantity >= Number(item.product.minWholesaleQty)));
+                      const price = isWs ? wp : Number(item.product.price);
                       return (
                         <div
                           key={idx}
