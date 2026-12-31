@@ -30,6 +30,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { generateWhatsAppLink, buildOrderPlacedMessage } from '../../services/whatsappService';
+import { isAppCheckout } from '../../lib/serviceability';
 
 // ---- Delivery rate card: iThink Logistics (Xpressbees Surface) from origin 721152 (Panskura, WB)
 // Card captured from the owner's iThink panel on 28 Sep 2026; +7.5% fuel surcharge; COD extra.
@@ -329,6 +330,13 @@ GSTIN: ${formData.gstin || 'not provided'}`;
                 <h4 className="text-sm font-bold text-[#0F1913] uppercase tracking-wider font-heading border-b border-[#CBCFB9] pb-1">
                   1. {language === 'bn' ? 'গ্রাহকের তথ্য ও ডেলিভারি ঠিকানা' : 'Customer & Shipping Address'}
                 </h4>
+
+                {isAppCheckout(window.location.pathname)&&<div className="rounded border border-[#CBCFB9] bg-[#F7F8F3] p-3 text-sm leading-relaxed">
+                  <p className="font-semibold text-[#0F1913]">Where we deliver</p>
+                  <p>All India, by courier. Orders reach in <b>5-7 days from dispatch</b>. Remote or limited-courier PIN codes can take a little longer.</p>
+                  <p>We deliver inside India only. We do not ship outside India.</p>
+                  <p>Retail returns within 7 days of delivery on unused products. Wholesale (B2B) orders have no return after dispatch.</p>
+                </div>}
 
                 {savedAddrs.length>0&&<div><label className="block text-xs font-semibold text-[#182620] mb-1">Saved addresses</label><select className="w-full p-2 border rounded text-sm bg-white" defaultValue={savedAddrs.find((a:any)=>a.isDefault)?.id||savedAddrs[0].id} onChange={e=>{const a=savedAddrs.find((x:any)=>x.id===e.target.value);if(a)applySaved(a)}}>{savedAddrs.map((a:any)=><option key={a.id} value={a.id}>{a.isDefault?"\u2714 ":""}{a.label}: {a.address.slice(0,40)}, {a.pincode}</option>)}</select></div>}
                 <div>
