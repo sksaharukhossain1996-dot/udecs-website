@@ -96,6 +96,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     whatsappConfig,
   } = useStore();
 
+  // Cart revalidated cleanly against the live catalogue: an old failure message no longer
+  // describes this cart, so clear it instead of leaving a stale red line on screen.
+  React.useEffect(()=>{ if(cartValidation==='ready') setOrderError(''); },[cartValidation]);
   const [checkedDirect,setCheckedDirect]=useState<typeof directItem>(null);
   const [catalogReady,setCatalogReady]=useState(false);
   useEffect(()=>{let active=true;setCheckedDirect(null);setCatalogReady(false);if(!isOpen)return; (async()=>{if(directItem){const p=(await readProductsByIds([directItem.product.id]))[0];if(!p||!wholesaleAvailability(p))throw Error("Item unavailable");if(active)setCheckedDirect({...directItem,product:p});}else if(!await refreshCart())throw Error("Catalog unavailable");if(active)setCatalogReady(true);})().catch(()=>{if(active)setCatalogReady(false)});return()=>{active=false}},[isOpen,directItem]);
@@ -304,7 +307,6 @@ GSTIN: ${formData.gstin || 'not provided'}`;
         </div>
 
         {!catalogReady&&<p role="status" className="rounded border p-3">Checking current prices and stock. If this does not finish, close checkout and retry. No order can be submitted yet.</p>}
-        {wasRecovered&&<p className="rounded border p-3">Your earlier saved order was recovered. No second order was placed. Your current cart was kept.</p>}
         {/* STEP 1: Details & Billing Form */}
         {checkoutStep === 'details'&&!quoteShipping&&(!identityReady||!isVerifiedGoogleCustomer(customer))&&<section className="space-y-4 p-4"><h3 className="text-xl font-bold">Sign in before ordering</h3><p>Sign in with Google or use an email link from the customer portal. Your cart stays here while you sign in.</p><p className="text-sm">Google sign-in shares your basic profile and email, not your Gmail inbox. It does not verify your phone number.</p><button type="button" disabled={!identityReady||loginBusy} onClick={signInForOrder} className="w-full rounded bg-[#182620] p-3 text-white">{!identityReady?'Checking customer sign-in...':loginBusy?'Opening Google...':'Sign in with Google to continue'}</button><a href="/?customer-portal=1" className="block underline">Sign up / log in by email link</a>{loginError&&<p role="alert">{loginError}</p>}</section>}
         {checkoutStep === 'details'&&!quoteShipping&&identityReady&&isVerifiedGoogleCustomer(customer)&&(!registrationChecked||!registrationReady)&&<section className="space-y-3 p-4"><h3 className="text-xl font-bold">Complete customer registration</h3><p>{!registrationChecked?'Checking saved customer details...':'Save your name, contact and delivery address before purchasing. Your cart stays here.'}</p><a className="block underline" href="/?customer-portal=1">Open customer registration</a>{loginError&&<p role="alert">{loginError}</p>}</section>}
@@ -313,8 +315,14 @@ GSTIN: ${formData.gstin || 'not provided'}`;
             {!quoteShipping&&<p className="rounded border p-3">Signed in as {customer?.email}. Your order email uses this verified account.</p>}
             {loginError&&<p role="alert">{loginError}</p>}
             {orderError&&<p role="alert">{orderError}</p>}
-            {recoverOnLoad&&<p className="rounded border p-3">An earlier order request may still need confirmation. This checkout will check that reference before creating any new order.</p>}
-            {attempt.current&&<p className="rounded border p-3">An earlier request is not yet confirmed. Retrying sends those original details, not edited fields. Do not pay until an order is confirmed.</p>}
+            {/* One notice at a time - three stacked grey boxes read as three problems. */}
+            {!orderError&&(attempt.current
+              ? <p className="rounded border p-3">An earlier request is not yet confirmed. Retrying sends those original details, not edited fields. Do not pay until an order is confirmed.</p>
+              : wasRecovered
+                ? <p className="rounded border p-3">Your earlier saved order was recovered. No second order was placed. Your current cart was kept.</p>
+                : recoverOnLoad
+                  ? <p className="rounded border p-3">An earlier order request may still need confirmation. This checkout will check that reference before creating any new order.</p>
+                  : null)}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
               {/* Customer and Shipping Details */}
               <div className="md:col-span-7 space-y-4">
