@@ -25,14 +25,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const money = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
   const taxPrice=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
   const estimatedTaxable = money(cart.reduce((sum,item)=>{
-    const unit=item.isWholesale||item.quantity>=item.product.minWholesaleQty?item.product.wholesalePrice:item.product.price;
+    const unit=(item.isWholesale&&Number(item.product.wholesalePrice)>0)||(Number(item.product.minWholesaleQty)>1&&item.quantity>=item.product.minWholesaleQty&&Number(item.product.wholesalePrice)>0)?Number(item.product.wholesalePrice):Number(item.product.price);
     const total=money(unit*item.quantity);
-    return sum+(item.product.supplier==='rajkot'&&item.product.gstExtra?total:money(total/(1+item.product.gstRate/100)));
+    return sum+(item.product.supplier==='rajkot'&&item.product.gstExtra?total:money(total/(1+(Number(item.product.gstRate)||0)/100)));
   },0));
   const estimatedGst = money(cart.reduce((sum,item)=>{
-    const unit=item.isWholesale||item.quantity>=item.product.minWholesaleQty?item.product.wholesalePrice:item.product.price;
+    const unit=(item.isWholesale&&Number(item.product.wholesalePrice)>0)||(Number(item.product.minWholesaleQty)>1&&item.quantity>=item.product.minWholesaleQty&&Number(item.product.wholesalePrice)>0)?Number(item.product.wholesalePrice):Number(item.product.price);
     const total=money(unit*item.quantity);
-    return sum+(item.product.supplier==='rajkot'&&item.product.gstExtra?money(total*item.product.gstRate/100):money(total-money(total/(1+item.product.gstRate/100))));
+    return sum+(item.product.supplier==='rajkot'&&item.product.gstExtra?money(total*(Number(item.product.gstRate)||0)/100):money(total-money(total/(1+(Number(item.product.gstRate)||0)/100))));
   },0));
 
   return (
@@ -80,11 +80,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             ) : (
               cart.map(({ product, quantity, isWholesale }) => {
+                const wholesalePrice = Number(product.wholesalePrice);
                 const isWholesaleApplied =
-                  isWholesale || quantity >= product.minWholesaleQty;
+                  (isWholesale && wholesalePrice > 0) ||
+                  (Number(product.minWholesaleQty) > 1 && quantity >= Number(product.minWholesaleQty) && wholesalePrice > 0);
                 const unitPrice = isWholesaleApplied
-                  ? product.wholesalePrice
-                  : product.price;
+                  ? wholesalePrice
+                  : Number(product.price);
                 const itemTotal = unitPrice * quantity;
 
                 return (

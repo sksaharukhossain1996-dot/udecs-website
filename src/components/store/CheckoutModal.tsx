@@ -157,22 +157,25 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const quoteShipping = checkoutItems.some(item => item.product.shippingMode === 'quote');
   const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
   // Calculate totals & GST
-  const subtotal = checkoutItems.reduce((sum, item) => {
-    const isWholesale =
-      item.isWholesale || item.quantity >= item.product.minWholesaleQty;
-    const price = isWholesale ? item.product.wholesalePrice : item.product.price;
-    return sum + price * item.quantity;
-  }, 0);
+  // Wholesale rate applies only when the product actually offers one (min qty above 1
+  // and a real wholesale price). A 0/absent wholesale price must never become the unit price.
+  const unitPriceOf = (item: { isWholesale?: boolean; quantity: number; product: any }) => {
+    const wp = Number(item.product.wholesalePrice);
+    const minQty = Number(item.product.minWholesaleQty);
+    const applies = wp > 0 && (item.isWholesale === true || (minQty > 1 && item.quantity >= minQty));
+    return applies ? wp : Number(item.product.price);
+  };
+  const subtotal = checkoutItems.reduce((sum, item) => sum + unitPriceOf(item) * item.quantity, 0);
 
   // Is Intrastate (West Bengal) or Interstate (Outside WB)
   const isWestBengal = formData.state.toLowerCase().includes('bengal');
   const taxableAmount = gatewayVerification?0:roundMoney(checkoutItems.reduce((sum, item) => {
-    const price = item.isWholesale || item.quantity >= item.product.minWholesaleQty ? item.product.wholesalePrice : item.product.price;
-    return sum + (item.product.supplier==='rajkot'&&item.product.gstExtra ? price * item.quantity : roundMoney(price * item.quantity / (1 + item.product.gstRate / 100)));
+    const price = unitPriceOf(item);
+    return sum + (item.product.supplier==='rajkot'&&item.product.gstExtra ? price * item.quantity : roundMoney(price * item.quantity / (1 + (Number(item.product.gstRate)||0) / 100)));
   }, 0));
   const totalGst = gatewayVerification?0:roundMoney(checkoutItems.reduce((sum, item) => {
-    const price = item.isWholesale || item.quantity >= item.product.minWholesaleQty ? item.product.wholesalePrice : item.product.price;
-    return sum + (item.product.supplier==='rajkot'&&item.product.gstExtra ? roundMoney(price * item.quantity * item.product.gstRate / 100) : price * item.quantity - roundMoney(price * item.quantity / (1 + item.product.gstRate / 100)));
+    const price = unitPriceOf(item);
+    return sum + (item.product.supplier==='rajkot'&&item.product.gstExtra ? roundMoney(price * item.quantity * (Number(item.product.gstRate)||0) / 100) : price * item.quantity - roundMoney(price * item.quantity / (1 + (Number(item.product.gstRate)||0) / 100)));
   }, 0));
   const cgst = isWestBengal ? roundMoney(totalGst / 2) : 0;
   const sgst = isWestBengal ? roundMoney(totalGst - cgst) : 0;
@@ -213,7 +216,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
     if (quoteShipping) {
       const lines = checkoutItems.map(item => {
-        const price = item.isWholesale || item.quantity >= item.product.minWholesaleQty ? item.product.wholesalePrice : item.product.price;
+        const price = unitPriceOf(item);
         return `${item.product.sku}: ${customerProductTitle(item.product, language)}, ${item.quantity} pcs, INR ${price}/piece, GST ${item.product.gstRate}% ${item.product.supplier==='rajkot'&&item.product.gstExtra ? 'extra' : 'included'}`;
       });
       const message = `Wholesale order request (not paid or confirmed)
