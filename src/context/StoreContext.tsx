@@ -732,10 +732,12 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce((sum, item) => {
-    const unitPrice =
-      item.isWholesale || item.quantity >= item.product.minWholesaleQty
-        ? item.product.wholesalePrice
-        : item.product.price;
+    // Wholesale rate sirf tab jab product me asli wholesale price ho aur min qty 1 se zyada ho.
+    const wholesalePrice = Number(item.product.wholesalePrice);
+    const minQty = Number(item.product.minWholesaleQty);
+    const wholesaleApplies =
+      wholesalePrice > 0 && (item.isWholesale === true || (minQty > 1 && item.quantity >= minQty));
+    const unitPrice = wholesaleApplies ? wholesalePrice : Number(item.product.price);
     return sum + unitPrice * item.quantity;
   }, 0);
 
