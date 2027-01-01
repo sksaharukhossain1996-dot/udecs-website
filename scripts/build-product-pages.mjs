@@ -16,26 +16,36 @@ const chunks = await Promise.all(Array.from({ length: CHUNK_COUNT }, async (_, i
 const current = chunks.flat();
 if (!current.length || new Set(current.map(x => x.id)).size !== current.length || current.some(x => !validProductId(x.id) || !x.name || !x.sku)) throw Error('Invalid product route set');
 // Live price/stock for structured data and a server-rendered price line.
-// Fail-soft: if the public catalog is unreachable the pages build exactly as before.
+// The same response is the storefront's own listed catalog, and every listed product
+// needs a page: the search index only carries part of the catalog, so its routes are
+// extended with every product the store lists. Fail-soft: if the public catalog is
+// unreachable the pages build exactly as before.
 const priceById = new Map();
+const listedRoutes = new Map();
 try {
-  const catalogRes = await fetch('https://udecs-orders-api.sksaharukhossain1996.workers.dev/api/public/catalog', { headers: { Origin: 'https://udecs.store' }, signal: AbortSignal.timeout(30000) });
+  const catalogRes = await fetch('https://udecs-orders-api.sksaharukhossain1996.workers.dev/api/public/catalog', { headers: { Origin: 'https://udecs.store' }, signal: AbortSignal.timeout(60000) });
   if (catalogRes.ok) {
     const { products = [] } = await catalogRes.json();
     for (const p of products) {
       const price = Number(p.price), stock = Number(p.stock ?? 0);
       if (!p.id || !Number.isFinite(price) || price <= 0) continue;
       priceById.set(p.id, { price, inStock: stock > 0 && p.supplierInStock !== false });
+      if (!validProductId(p.id) || !p.name || !p.sku) continue;
+      listedRoutes.set(p.id, { id: p.id, name: String(p.name), nameBn: String(p.nameBn || p.name), sku: String(p.sku), category: String(p.category || ''), hsn: String(p.hsn || ''), supplier: String(p.supplier || '') });
     }
-    console.log(`Public catalog prices loaded for ${priceById.size} products`);
+    console.log(`Public catalog loaded: ${priceById.size} prices, ${listedRoutes.size} listed routes`);
   } else console.warn('Public catalog unavailable', catalogRes.status);
 } catch (err) { console.warn('Public catalog fetch failed:', err.message); }
+const routeIds = new Set(current.map(x => x.id));
+let addedRoutes = 0;
+for (const [id, entry] of listedRoutes) if (!routeIds.has(id)) { routeIds.add(id); current.push(entry); addedRoutes++; }
+console.log(`Route set: ${current.length} products (${current.length - addedRoutes} from the search index, ${addedRoutes} added from the listed catalog)`);
 
 // Authoritative prices/stock from the product docs themselves (batchGet, 100 per call).
 // The public catalog covers only part of the route set, so this fills the rest.
 try {
   const dbPath = `projects/${cfg.projectId}/databases/${cfg.dbId || cfg.firestoreDatabaseId || '(default)'}`;
-  const ids = current.map(x => x.id);
+  const ids = current.map(x => x.id).filter(id => !priceById.has(id));
   for (let i = 0; i < ids.length; i += 100) {
     const slice = ids.slice(i, i + 100);
     const res = await fetch(`${base}:batchGet?key=${encodeURIComponent(cfg.apiKey)}`, {
