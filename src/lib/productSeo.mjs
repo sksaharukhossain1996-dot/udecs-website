@@ -1,6 +1,6 @@
-export const validProductId = id => typeof id==='string' && /^[A-Za-z0-9_-]{1,120}$/.test(id);
+export const validProductId = id => typeof id==='string' && /^[A-Za-z0-9_+-]{1,120}$/.test(id);
 export const productPath = id => validProductId(id) ? `/products/${id}/` : '';
-export const routeProductId = path => /^\/products\/([A-Za-z0-9_-]{1,120})(?:\/|\/index\.html)?$/.exec(path)?.[1] || '';
+export const routeProductId = path => /^\/products\/([A-Za-z0-9_+-]{1,120})(?:\/|\/index\.html)?$/.exec(path)?.[1] || '';
 export const html = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function legacyProduct(index, hash) {
   const raw = new URLSearchParams(hash.split('?')[1] || '').get('product') ?? (hash.match(/^#product=([^&?]+)/)||[])[1];
